@@ -1,9 +1,10 @@
 # app/main.py
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_required, current_user
-from .models import Article, Comment, User, Message, db
+from .models import Article, Comment, User, Message
 from werkzeug.utils import secure_filename
 import os
+from .__init__ import db
 
 main = Blueprint('main', __name__)
 

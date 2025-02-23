@@ -2,7 +2,9 @@
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_required, current_user
 from functools import wraps
-from .models import Article, User, db
+from .models import Article, User
+from .__init__ import db
+
 
 admin = Blueprint('admin', __name__)
 
