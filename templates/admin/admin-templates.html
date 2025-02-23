@@ -1,0 +1,110 @@
+<!-- templates/admin/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <h3>Pending Articles</h3>
+        <div class="list-group">
+            {% for article in pending_articles %}
+            <div class="list-group-item">
+                <h5>{{ article.title }}</h5>
+                <p>By {{ article.author.username }} on {{ article.created_at.strftime('%Y-%m-%d') }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('main.article', id=article.id) }}" class="btn btn-sm btn-info">View</a>
+                    <a href="{{ url_for('admin.approve_article', article_id=article.id) }}" class="btn btn-sm btn-success">Approve</a>
+                    <a href="{{ url_for('admin.edit_article', article_id=article.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{{ url_for('admin.delete_article', article_id=article.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <h3>Manage Users</h3>
+        <div class="list-group">
+            {% for user in users %}
+            <div class="list-group-item">
+                <h5>{{ user.username }}</h5>
+                <p>{{ user.email }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                    {% if user != current_user %}
+                    <a href="{{ url_for('admin.delete_user', user_id=user.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- templates/admin/edit_article.html -->
+{% extends "base.html" %}
+
+{% block title %}Edit Article{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Edit Article</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{ article.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Content</label>
+                        <textarea class="form-control" id="content" name="content" rows="10" required>{{ article.content }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="video_embed" class="form-label">Video Embed Code</label>
+                        <textarea class="form-control" id="video_embed" name="video_embed" rows="3">{{ article.video_embed }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Article</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- templates/admin/edit_user.html -->
+{% extends "base.html" %}
+
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Edit User</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_admin" name="is_admin" {% if user.is_admin %}checked{% endif %}>
+                        <label class="form-check-label" for="is_admin">Admin Access</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
