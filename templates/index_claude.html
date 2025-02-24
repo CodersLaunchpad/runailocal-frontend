@@ -2,10 +2,10 @@
 
 {% block content %}
 <section class="mb-5">
-    <h1 class="mb-4">Search Your Daily News</h1>
-    <div class="input-group mb-3">
-        <input type="text" id="searchInput" class="form-control" placeholder="Search Your News Here" aria-label="Search">
-        <button class="btn btn-outline-secondary" type="button" id="searchButton">
+    <h1 class="mb-4 fw-bold">Search Your Daily News</h1>
+    <div class="search-container">
+        <input type="text" id="searchInput" class="form-control search-input" placeholder="Search Your News Here">
+        <button class="search-btn" type="button" id="searchButton">
             <i class="fas fa-search"></i>
         </button>
     </div>
@@ -13,25 +13,32 @@
 
 <!-- Featured Article -->
 <section class="mb-5">
-    <div class="position-relative rounded overflow-hidden shadow-sm">
+    <div class="featured-article-container rounded shadow-sm overflow-hidden">
         {% for article in featured_articles[:1] %}
         <div class="featured-article" style="background-image: url('{{ url_for('static', filename='images/card-payment.jpg') }}');">
-            <div class="featured-overlay p-4 text-white">
-                <span class="badge bg-primary mb-2">FinTech</span>
-                <h2 class="mb-3">{{ article.title }}</h2>
-                <p class="mb-4">{{ article.date }} • {{ article.read_time }}</p>
-                <div class="d-flex align-items-center mb-3">
-                    <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="Author" class="rounded-circle me-2" width="40" height="40">
-                    <div>
-                        <p class="mb-0 fw-bold">{{ article.author }}</p>
-                        <p class="mb-0 small">AI News Editor</p>
+            <div class="featured-overlay">
+                <div class="tag-container">
+                    <span class="fintech-tag">FinTech</span>
+                </div>
+                <div class="featured-content">
+                    <h2 class="featured-title">{{ article.title }}</h2>
+                    <p class="featured-date mb-4">{{ article.date }} • {{ article.read_time }}</p>
+                    
+                    <div class="author-container d-flex align-items-center">
+                        <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="Author" class="rounded-circle me-2" width="48" height="48">
+                        <div>
+                            <p class="author-name mb-0">{{ article.author }}</p>
+                            <p class="author-title mb-0">AI News Editor</p>
+                        </div>
                     </div>
                 </div>
-                <a href="#" class="btn btn-sm btn-light">Read More</a>
             </div>
         </div>
         {% endfor %}
-        <button class="btn bookmark-btn position-absolute top-0 end-0 m-3 bg-white">
+        <div class="read-more-container">
+            <a href="#" class="read-more-btn">Read More</a>
+        </div>
+        <button class="bookmark-btn">
             <i class="far fa-bookmark"></i>
         </button>
     </div>
@@ -45,8 +52,8 @@
         <div class="col">
             <div class="card h-100 position-relative">
                 <img src="{{ url_for('static', filename='images/ai-globe.jpg') }}" class="card-img-top" alt="News Image">
-                <span class="badge bg-primary position-absolute top-0 start-0 m-2">{{ article.category }}</span>
-                <button class="btn bookmark-btn position-absolute top-0 end-0 m-2 bg-white">
+                <span class="badge category-badge">{{ article.category }}</span>
+                <button class="bookmark-btn article-bookmark">
                     <i class="far fa-bookmark"></i>
                 </button>
                 <div class="card-body">
@@ -86,8 +93,8 @@
         <div class="col">
             <div class="card h-100 position-relative">
                 <img src="{{ url_for('static', filename='images/ai-globe.jpg') }}" class="card-img-top" alt="News Image">
-                <span class="badge bg-primary position-absolute top-0 start-0 m-2">{{ article.category }}</span>
-                <button class="btn bookmark-btn position-absolute top-0 end-0 m-2 bg-white">
+                <span class="badge category-badge">{{ article.category }}</span>
+                <button class="bookmark-btn article-bookmark">
                     <i class="far fa-bookmark"></i>
                 </button>
                 <div class="card-body">

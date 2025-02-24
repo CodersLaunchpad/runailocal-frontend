@@ -18,22 +18,34 @@ def generate_fake_news():
     
     description = "In the ever-evolving tech landscape, artificial intelligence continues to lead the charge with groundbreaking advancements..."
     
-    today = datetime.now()
+    # Use exact date shown in screenshots
+    featured_date = "June 27, 2024"
     
     articles = []
     for i in range(20):
         days_ago = random.randint(0, 10)
-        date = today - timedelta(days=days_ago)
+        date = datetime.now() - timedelta(days=days_ago)
         formatted_date = date.strftime("%B %d, %Y")
+        
+        # For the featured article, use the specific date and read time from the screenshot
+        if i == 0:
+            date_str = featured_date
+            read_time = "10 Minutes To Read"
+            followers = "1 Million Followers"
+        else:
+            date_str = formatted_date
+            read_time = f"{random.randint(5, 20)} Minutes To Read"
+            followers = f"{random.randint(100, 950)}K Followers"
         
         articles.append({
             "id": i + 1,
-            "title": random.choice(titles),
-            "category": random.choice(categories),
+            "title": titles[1] if i == 0 else random.choice(titles),
+            "category": "FinTech" if i == 0 else random.choice(categories),
             "author": "Saif Rana",
+            "followers": followers,
             "description": description,
-            "date": formatted_date,
-            "read_time": f"{random.randint(5, 20)} Minutes To Read",
+            "date": date_str,
+            "read_time": read_time,
             "likes": random.randint(50, 200),
             "comments": random.randint(10, 50),
             "featured": i < 3  # First 3 articles are featured
