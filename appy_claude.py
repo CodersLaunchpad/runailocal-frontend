@@ -91,5 +91,20 @@ def category(category):
                           articles=filtered_articles,
                           categories=["All", "LLM", "Computer Vision", "Text To Speech", "FinTech", "Quantum"])
 
+@app.route('/news/<article_id>')
+def news_article(article_id):
+    # In a real app, you would fetch the article data from a database
+    # This is just dummy data for demonstration
+    article_data = {
+        'title': 'In A Groundbreaking Development For Consumers And Businesses Alike...',
+        'author': 'Avi Naser',
+        'date': 'June 27, 2025',
+        'read_time': '10 Minutes To Read',
+        'comments_count': 100,
+        # Add other article data here
+    }
+    
+    return render_template('article_page.html', article=article_data)
+
 if __name__ == '__main__':
     app.run(debug=True, port=5050)
