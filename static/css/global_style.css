@@ -3213,7 +3213,7 @@ html {
     width: -moz-fit-content;
     width: fit-content;
     min-width: 360px;
-    max-width: 33%;
+    max-width: 31%;
     padding: 16px;
     display: flex;
     position: relative;
@@ -4459,3 +4459,84 @@ html {
     display: inline-block;
     margin-top: 10px;
   }
+
+  .swiper-slide {
+    overflow: hidden;
+    transform: scale(0.92)!important;
+}
+
+.swiper-slide img {
+    width: 100%;
+}
+
+.swiper-slide-active {
+    opacity: 1;
+    z-index: 1;
+    transform: scale(1)!important;
+}
+
+.swiper-slide-active img{
+    opacity: 100%;
+}
+
+.swiper-slide-active .slider-text {
+        opacity: 1;
+}
+
+.swiper-pagination-bullet {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #F1F1F1;
+  margin: 0 5px;
+  border-radius: 50%;
+  }
+
+.swiper-pagination-bullet.swiper-pagination-bullet-active {
+  background: #88F452;
+  }
+
+  .swiper-button-next {
+    position: absolute;
+    inset: auto -1% 50% auto;
+    z-index: 1;
+    display: flex
+;
+    width: 3rem;
+    height: 3rem;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background-color: rgb(248, 255, 233);
+    transition-property: background-color;
+    transition-duration: 300ms;
+    transition-timing-function: ease;
+    color: rgb(11, 12, 11);
+    cursor: pointer;
+}
+
+.swiper-button-prev {
+    position: absolute;
+    inset: auto auto 50% -1%;
+    z-index: 1;
+    display: flex
+;
+    width: 3rem;
+    height: 3rem;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background-color: rgb(248, 255, 233);
+    transition-property: background-color;
+    transition-duration: 300ms;
+    transition-timing-function: ease;
+    color: rgb(11, 12, 11);
+    cursor: pointer;
+}
+
+.swiper-pagination {
+    position: absolute;
+    left: 50%;
+    bottom: -2rem;
+    transform: translate(-50%, 0px);
+}
