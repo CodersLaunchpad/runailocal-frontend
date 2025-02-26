@@ -134,14 +134,23 @@ Articles &amp; Insights{% endblock %} {% block content %}
           </article>
           {% endfor %}
         </div>
-
       </div>
     </div>
     <div class="swiper-button-next">
-      <img src="{{url_for('static', filename='icons/chevron right.svg')}}" width="16" height="16" alt=""/>
+      <img
+        src="{{url_for('static', filename='icons/chevron right.svg')}}"
+        width="16"
+        height="16"
+        alt=""
+      />
     </div>
     <div class="swiper-button-prev">
-      <img src="{{url_for('static', filename='icons/chevron left.svg')}}" width="16" height="16" alt=""/>
+      <img
+        src="{{url_for('static', filename='icons/chevron left.svg')}}"
+        width="16"
+        height="16"
+        alt=""
+      />
     </div>
     <div class="swiper-pagination"></div>
   </div>
@@ -173,63 +182,70 @@ Articles &amp; Insights{% endblock %} {% block content %}
               />
             </button>
           </div>
-          <img
-            src="{{ article.image }}"
-            loading="lazy"
-            alt="{{ article.title }}"
-            class="article-thumbnail"
-          />
-          <div class="article-content-wrap">
-            <div class="article-author-wrap">
-              <div class="article-author-details">
-                <img
-                  src="{{ article.author.profile_picture }}"
-                  loading="lazy"
-                  width="36"
-                  height="36"
-                  alt="{{ article.author.name }}"
-                  class="dy-author-img"
-                />
-                <div class="article-author-name">{{ article.author.name }}</div>
+          <a
+            href="{{ url_for('article', article_id=article.id) }}"
+            class="article-link"
+          >
+            <img
+              src="{{ article.image }}"
+              loading="lazy"
+              alt="{{ article.title }}"
+              class="article-thumbnail"
+            />
+            <div class="article-content-wrap">
+              <div class="article-author-wrap">
+                <div class="article-author-details">
+                  <img
+                    src="{{ article.author.profile_picture }}"
+                    loading="lazy"
+                    width="36"
+                    height="36"
+                    alt="{{ article.author.name }}"
+                    class="dy-author-img"
+                  />
+                  <div class="article-author-name">
+                    {{ article.author.name }}
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-likes-count">{{ article.read_time }}</span>
+                    minutes to read
+                  </div>
+                </div>
               </div>
-              <div class="article-small-info-wrap">
-                <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
-                  loading="lazy"
-                  alt=""
-                />
-                <div class="small-text">
-                  <span class="dy-likes-count">{{ article.read_time }}</span>
-                  minutes to read
+              <h3 class="dy-post-title">{{ article.title }}</h3>
+              <p class="dy-post-summary">{{ article.excerpt }}</p>
+              <div class="social-count-wrap">
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-like-count">{{ article.likes }}</span> Likes
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-comment-count">{{ article.comments }}</span>
+                    Comments
+                  </div>
                 </div>
               </div>
             </div>
-            <h3 class="dy-post-title">{{ article.title }}</h3>
-            <p class="dy-post-summary">{{ article.excerpt }}</p>
-            <div class="social-count-wrap">
-              <div class="article-small-info-wrap">
-                <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
-                  loading="lazy"
-                  alt=""
-                />
-                <div class="small-text">
-                  <span class="dy-like-count">{{ article.likes }}</span> Likes
-                </div>
-              </div>
-              <div class="article-small-info-wrap">
-                <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
-                  loading="lazy"
-                  alt=""
-                />
-                <div class="small-text">
-                  <span class="dy-comment-count">{{ article.comments }}</span>
-                  Comments
-                </div>
-              </div>
-            </div>
-          </div>
+          </a>
         </article>
         {% endfor %}
       </div>
@@ -315,66 +331,73 @@ Articles &amp; Insights{% endblock %} {% block content %}
               />
             </button>
           </div>
-          <img
-            src="{{ article.image }}"
-            loading="lazy"
-            alt="{{ article.title }}"
-            class="article-thumbnail"
-          />
-          <div class="article-content-wrap">
-            <div class="article-author-wrap">
-              <a
-                href="{{ url_for('author', author_id=article.author.id) }}"
-                class="article-author-details w-inline-block"
-              >
-                <img
-                  src="{{ article.author.profile_picture }}"
-                  loading="lazy"
-                  width="36"
-                  height="36"
-                  alt="{{ article.author.name }}"
-                  class="dy-author-img"
-                />
-                <div class="article-author-name">{{ article.author.name }}</div>
-              </a>
-              <div class="article-small-info-wrap">
-                <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
-                  loading="lazy"
-                  alt=""
-                />
-                <div class="small-text">
-                  <span class="dy-likes-count">{{ article.read_time }}</span>
-                  minutes to read
+          <a
+            href="{{ url_for('article', article_id=article.id) }}"
+            class="article-link"
+          >
+            <img
+              src="{{ article.image }}"
+              loading="lazy"
+              alt="{{ article.title }}"
+              class="article-thumbnail"
+            />
+            <div class="article-content-wrap">
+              <div class="article-author-wrap">
+                <a
+                  href="{{ url_for('author', author_id=article.author.id) }}"
+                  class="article-author-details w-inline-block"
+                >
+                  <img
+                    src="{{ article.author.profile_picture }}"
+                    loading="lazy"
+                    width="36"
+                    height="36"
+                    alt="{{ article.author.name }}"
+                    class="dy-author-img"
+                  />
+                  <div class="article-author-name">
+                    {{ article.author.name }}
+                  </div>
+                </a>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-likes-count">{{ article.read_time }}</span>
+                    minutes to read
+                  </div>
+                </div>
+              </div>
+              <h3 class="dy-post-title">{{ article.title }}</h3>
+              <p class="dy-post-summary">{{ article.excerpt }}</p>
+              <div class="social-count-wrap">
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-like-count">{{ article.likes }}</span> Likes
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-comment-count">{{ article.comments }}</span>
+                    Comments
+                  </div>
                 </div>
               </div>
             </div>
-            <h3 class="dy-post-title">{{ article.title }}</h3>
-            <p class="dy-post-summary">{{ article.excerpt }}</p>
-            <div class="social-count-wrap">
-              <div class="article-small-info-wrap">
-                <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
-                  loading="lazy"
-                  alt=""
-                />
-                <div class="small-text">
-                  <span class="dy-like-count">{{ article.likes }}</span> Likes
-                </div>
-              </div>
-              <div class="article-small-info-wrap">
-                <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
-                  loading="lazy"
-                  alt=""
-                />
-                <div class="small-text">
-                  <span class="dy-comment-count">{{ article.comments }}</span>
-                  Comments
-                </div>
-              </div>
-            </div>
-          </div>
+          </a>
         </article>
         {% endfor %}
       </div>
