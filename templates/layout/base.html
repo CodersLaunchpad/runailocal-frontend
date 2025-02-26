@@ -1,50 +1,70 @@
 <!DOCTYPE html>
 <html lang="en">
   {% include 'components/head.html' %}
-  <body>
-    <h1 class="visually-hidden">{% block visually_hidden_title %}Run AI Local{% endblock %}</h1>
-    {% include 'components/navbar.html' %}
-    
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-messages-container">
-          {% for category, message in messages %}
-            <div class="flash-message {{ category }}">
-              {{ message }}
-              <button class="close-flash">&times;</button>
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-    
-    {% block content %}
+  <body style="min-height: 100svh">
+    <h1 class="visually-hidden">
+      {% block visually_hidden_title %}Run AI Local{% endblock %}
+    </h1>
+    {% include 'components/navbar.html' %} {% with messages =
+    get_flashed_messages(with_categories=true) %} {% if messages %}
+    <div class="flash-messages-container">
+      {% for category, message in messages %}
+      <div class="flash-message {{ category }}">
+        {{ message }}
+        <button class="close-flash">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% endwith %} {% block content %}
     <!-- Page content goes here -->
-    {% endblock %}
-    
-    {% include 'components/footer.html' %}
-    
-    {% block scripts %}
+    {% endblock %} {% include 'components/footer.html' %} {% block scripts %}
     <!-- Page-specific scripts go here -->
     {% endblock %}
-    
+
     <script>
       // Handle flash message close buttons
-      document.addEventListener('DOMContentLoaded', function() {
-        const closeButtons = document.querySelectorAll('.close-flash');
-        closeButtons.forEach(button => {
-          button.addEventListener('click', function() {
-            this.parentElement.style.display = 'none';
+      document.addEventListener("DOMContentLoaded", function () {
+        const closeButtons = document.querySelectorAll(".close-flash");
+        closeButtons.forEach((button) => {
+          button.addEventListener("click", function () {
+            this.parentElement.style.display = "none";
           });
         });
-        
+
         // Auto-hide flash messages after 5 seconds
-        setTimeout(function() {
-          const flashMessages = document.querySelectorAll('.flash-message');
-          flashMessages.forEach(message => {
-            message.style.display = 'none';
+        setTimeout(function () {
+          const flashMessages = document.querySelectorAll(".flash-message");
+          flashMessages.forEach((message) => {
+            message.style.display = "none";
           });
         }, 5000);
+
+        // Initialize dropdown functionality
+        const dropdownToggle = document.querySelector(".profile-toggle");
+        const dropdownList = document.querySelector(".profile-dropdown");
+
+        if (dropdownToggle && dropdownList) {
+          dropdownToggle.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Toggle dropdown visibility
+            dropdownToggle.classList.toggle("w--open");
+            dropdownList.classList.toggle("w--open");
+          });
+
+          // Close dropdown when clicking outside
+          document.addEventListener("click", function (e) {
+            if (
+              dropdownToggle.classList.contains("w--open") &&
+              !dropdownToggle.contains(e.target) &&
+              !dropdownList.contains(e.target)
+            ) {
+              dropdownToggle.classList.remove("w--open");
+              dropdownList.classList.remove("w--open");
+            }
+          });
+        }
       });
     </script>
   </body>
