@@ -19,6 +19,14 @@ class DataStore:
                 "password": "password123",  # In a real app, this would be hashed
                 "profile_picture": "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg",
                 "followers": 1000000
+            },
+            {
+                "id": 2,
+                "name": "Asil Nasiri",
+                "email": "demo@runai.local",
+                "password": "password123",  # In a real app, this would be hashed
+                "profile_picture": "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg",
+                "followers": 8000
             }
         ]
         
@@ -38,16 +46,16 @@ class DataStore:
         self.articles = [
             {
                 "id": 1,
-                "title": "In a groundbreaking development for consumers and businesses alike, the latest advancements in card payment technology are set to revolutionize the way we transact.",
-                "excerpt": "In an exciting leap forward for both consumers and businesses, the latest innovations in card payment technology are poised to transform our transaction experiences. With cutting-edge features like contactless payments, mobile wallets, and robust security enhancements, the financial transaction landscape is evolving at a rapid pace.",
-                "content": "Full article content here...",
+                "title": "A designer’s guide to writing effective copy (& why it matters more than you think)",
+                "excerpt": "The dashboard is the hub for millions of businesses to take action. We’ve launched dozens of new features in the Dashboard...",
+                "content": """<div><div><h2>What’s a Rich Text element?</h2><p>The rich text element allows you to create and format headings, paragraphs, blockquotes, images, and video all in one place instead of having to add and format them individually. Just double-click and easily create content.</p><h4>Static and dynamic content editing</h4><p>A rich text element can be used with static or dynamic content. For static content, just drop it into any page and begin editing. For dynamic content, add a rich text field to any collection and then connect a rich text element to that field in the settings panel. Voila!</p><h4>How to customize formatting for each rich text</h4><p>Headings, paragraphs, blockquotes, figures, images, and figure captions can all be styled after a class is added to the <a href="http://google.com">rich text</a> element using the "When inside of" nested selector system.</p></div><div ><p>Believe it or not, copywriting is one of the most important content-creation skills a designer can possess. If you think about it, design exists to support and deliver content—not the other way aroderstand the purpose that it serves), you’ll be able to better serve your clients and ultimately create better designs. In this article, we’ll cover some helpful copywriting tips for designers to help you build better experiences.</p><p><strong>First things first, understand the nature of the copy you’re writing for. There are some subtle differences between sales (or persuasive) copywriting and UX writing.</strong></p><p>‍</p><ul role="list"><li>Why consistent writing makes you a better designer</li><li>5 soft skills every product designer should master</li><li>The UX Writing Starter-Kit</li></ul><p>‍</p><figure><div><img src="https://cdn.prod.website-files.com/633da0dadd112e64795ba9e1/637b59790376a8662fa4e6de_image%202.png" loading="lazy" alt=""></div><figcaption>illustration by Camille Pagni</figcaption></figure><p>‍</p></div></div>""",
                 "image": "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bd8c124044d94fd0c4d519_sumup-W3q_BxS5_68-unsplash%20(1).jpg",
                 "date": datetime(2025, 2, 25),
                 "read_time": 20,
                 "likes": 156,
                 "comments": 42,
                 "featured": True,
-                "author_id": 1,
+                "author_id": 2,
                 "category_id": 3  # Education
             },
             {
@@ -155,9 +163,32 @@ class DataStore:
             {"id": 1, "user_id": 1, "article_id": 2, "date_bookmarked": datetime.now()}
         ]
         
-        # Comments data
+        # Comments data - initialize with sample comments for the first article
         self.comments = [
-            {"id": 1, "content": "Great article!", "date_posted": datetime.now(), "user_id": 1, "article_id": 1}
+            {
+                "id": 1, 
+                "content": "Great article! I especially liked the part about contactless payments and how they've become more important post-pandemic.", 
+                "date_posted": datetime(2025, 2, 25, 15, 30), 
+                "user_id": 1, 
+                "article_id": 1,
+                "parent_id": None
+            },
+            {
+                "id": 2, 
+                "content": "I'm curious about how blockchain might impact payment processing in the next few years. Any thoughts on this?", 
+                "date_posted": datetime(2025, 2, 25, 16, 45), 
+                "user_id": 1, 
+                "article_id": 1,
+                "parent_id": None
+            },
+            {
+                "id": 3, 
+                "content": "Blockchain has huge potential for reducing transaction fees and increasing security. I think we'll see major adoption by banks within 2-3 years.", 
+                "date_posted": datetime(2025, 2, 25, 17, 20), 
+                "user_id": 1, 
+                "article_id": 1,
+                "parent_id": 2
+            }
         ]
     
     # Helper methods to work with the data
@@ -371,12 +402,205 @@ def article(article_id):
     if is_logged_in():
         is_bookmarked = data_store.is_article_bookmarked(session['user_id'], article_id)
     
+    # Get comments for this article - using the fixed function
+    comments = get_comments_for_article(article_id)
+    
+    # Check if user is following the author
+    is_following = False
+    if is_logged_in():
+        is_following = is_user_following_author(session['user_id'], article["author_id"])
+    
     return render_template(
         'article.html', 
         article=enriched_article, 
         related_articles=enriched_related,
-        is_bookmarked=is_bookmarked
+        is_bookmarked=is_bookmarked,
+        comments=comments,
+        is_following=is_following,
+        current_user=get_current_user()
     )
+
+@app.route('/post_comment/<int:article_id>', methods=['POST'])
+def post_comment(article_id):
+    if not is_logged_in():
+        return redirect(url_for('login'))
+    
+    content = request.form.get('comment_content')
+    if content:
+        # Add comment to data store
+        new_comment_id = max([c["id"] for c in data_store.comments]) + 1 if data_store.comments else 1
+        data_store.comments.append({
+            "id": new_comment_id,
+            "content": content,
+            "date_posted": datetime.now(),
+            "user_id": session['user_id'],
+            "article_id": article_id,
+            "parent_id": None  # Top-level comment
+        })
+        
+        # Update comment count on article
+        article = data_store.get_article_by_id(article_id)
+        if article:
+            article["comments"] += 1
+    
+    return redirect(url_for('article', article_id=article_id))
+
+@app.route('/post_reply/<int:comment_id>', methods=['POST'])
+def post_reply(comment_id):
+    if not is_logged_in():
+        return redirect(url_for('login'))
+    
+    comment = get_comment_by_id(comment_id)
+    if not comment:
+        flash('Comment not found', 'error')
+        return redirect(url_for('new_home'))
+    
+    content = request.form.get('reply_content')
+    if content:
+        # Add reply to data store
+        new_reply_id = max([c["id"] for c in data_store.comments]) + 1 if data_store.comments else 1
+        data_store.comments.append({
+            "id": new_reply_id,
+            "content": content,
+            "date_posted": datetime.now(),
+            "user_id": session['user_id'],
+            "article_id": comment["article_id"],
+            "parent_id": comment_id
+        })
+        
+        # Update comment count on article
+        article = data_store.get_article_by_id(comment["article_id"])
+        if article:
+            article["comments"] += 1
+    
+    return redirect(url_for('article', article_id=comment["article_id"]))
+
+@app.route('/like', methods=['POST'])
+def like_article():
+    if not is_logged_in():
+        return jsonify({'success': False, 'message': 'You must be logged in to like articles'}), 401
+    
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Check if article exists
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # In a real application, you would have a likes table
+    # Here we'll just increment the likes count for simplicity
+    # In a real app, you'd check if the user has already liked and toggle
+    article["likes"] += 1
+    
+    return jsonify({'success': True, 'action': 'added', 'likes': article["likes"]})
+
+@app.route('/follow', methods=['POST'])
+def follow_author():
+    if not is_logged_in():
+        return jsonify({'success': False, 'message': 'You must be logged in to follow authors'}), 401
+    
+    data = request.json
+    author_id = data.get('author_id')
+    
+    if not author_id:
+        return jsonify({'success': False, 'message': 'Author ID is required'}), 400
+    
+    # Check if author exists
+    author = data_store.get_user_by_id(author_id)
+    if not author:
+        return jsonify({'success': False, 'message': 'Author not found'}), 404
+    
+    # In a real application, you would have a follows table
+    # Here we'll just increment the followers count for simplicity
+    # In a real app, you'd check if the user is already following and toggle
+    if is_user_following_author(session['user_id'], author_id):
+        # Unfollow logic
+        author["followers"] -= 1
+        # Remove from follows table (not implemented in this demo)
+        action = 'unfollowed'
+    else:
+        # Follow logic
+        author["followers"] += 1
+        # Add to follows table (not implemented in this demo)
+        action = 'followed'
+    
+    return jsonify({
+        'success': True, 
+        'action': action, 
+        'followers': author["followers"]
+    })
+
+# Helper functions for the article page
+def get_comments_for_article(article_id):
+    # Check if the comments data structure exists and has the expected keys
+    if not hasattr(data_store, 'comments'):
+        data_store.comments = []
+    
+    # Get top-level comments
+    top_comments = []
+    for c in data_store.comments:
+        # Make sure we have all required keys and matching article_id
+        if (isinstance(c, dict) and 
+            "article_id" in c and 
+            "parent_id" in c and 
+            c["article_id"] == article_id and 
+            c["parent_id"] is None):
+            top_comments.append(c)
+    
+    # Enrich comments with user info and replies
+    enriched_comments = []
+    for comment in top_comments:
+        enriched = dict(comment)
+        user = data_store.get_user_by_id(comment["user_id"])
+        if user:
+            enriched["user"] = {
+                "id": user["id"],
+                "name": user["name"],
+                "profile_picture": user["profile_picture"]
+            }
+        
+        # Get replies for this comment
+        replies = []
+        for c in data_store.comments:
+            if (isinstance(c, dict) and 
+                "parent_id" in c and 
+                c["parent_id"] == comment["id"]):
+                replies.append(c)
+        
+        enriched_replies = []
+        for reply in replies:
+            enriched_reply = dict(reply)
+            reply_user = data_store.get_user_by_id(reply["user_id"])
+            if reply_user:
+                enriched_reply["user"] = {
+                    "id": reply_user["id"],
+                    "name": reply_user["name"],
+                    "profile_picture": reply_user["profile_picture"]
+                }
+            enriched_replies.append(enriched_reply)
+        
+        enriched["replies"] = enriched_replies
+        enriched_comments.append(enriched)
+    
+    return enriched_comments
+
+def get_comment_by_id(comment_id):
+    if not hasattr(data_store, 'comments'):
+        return None
+        
+    for comment in data_store.comments:
+        if isinstance(comment, dict) and "id" in comment and comment["id"] == comment_id:
+            return comment
+    return None
+
+def is_user_following_author(user_id, author_id):
+    # In a real application, you would check a follows table
+    # For this demo, we'll return False as we don't have this functionality implemented
+    return False
 
 @app.route('/bookmark', methods=['POST'])
 def bookmark_article():
