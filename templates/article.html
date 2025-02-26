@@ -32,7 +32,10 @@ Local{% endblock %} {% block content %}
 <div class="author-section">
   <div class="container">
     <div class="post-author-wrap">
-      <div class="flex">
+      <a
+        href="{{ url_for('author', author_id=article.author.id) }}"
+        class="flex author-link"
+      >
         <img
           src="{{ article.author.profile_picture }}"
           loading="lazy"
@@ -59,9 +62,13 @@ Local{% endblock %} {% block content %}
             </div>
           </div>
         </div>
-      </div>
-      <button class="button" onclick="followAuthor({{ article.author.id }})">
-        <div>{{ 'Unfollow' if is_following else 'Follow' }}</div>
+      </a>
+      <button
+        class="button follow-btn"
+        data-author-id="{{ article.author.id }}"
+        onclick="toggleFollow({{ article.author.id }})"
+      >
+        <div>{{ 'Following' if is_following else 'Follow' }}</div>
       </button>
     </div>
   </div>
@@ -385,6 +392,116 @@ Local{% endblock %} {% block content %}
   </div>
 </div>
 {% endblock %} {% block scripts %}
+<!-- <script>
+  function bookmarkArticle(articleId) {
+    fetch('/bookmark', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ article_id: articleId })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Update UI based on bookmark status
+        const bookmarkBtns = document.querySelectorAll(`.bookmark-btn[data-article-id="${articleId}"]`);
+        bookmarkBtns.forEach(btn => {
+          if (data.action === 'added') {
+            btn.classList.add('active');
+            if (btn.querySelector('span')) {
+              btn.querySelector('span').textContent = 'Saved';
+            }
+          } else {
+            btn.classList.remove('active');
+            if (btn.querySelector('span')) {
+              btn.querySelector('span').textContent = 'Save';
+            }
+          }
+        });
+      } else {
+        // Handle error
+        alert('Error: ' + data.message);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+  }
+
+  function likeArticle(articleId) {
+    fetch('/like', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ article_id: articleId })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Update like count
+        const likeCountElements = document.querySelectorAll('.dy-like-count');
+        likeCountElements.forEach(el => {
+          el.textContent = data.likes;
+        });
+        
+        // Toggle like button state
+        const likeBtn = document.querySelector('.like-btn');
+        if (data.action === 'added') {
+          likeBtn.classList.add('active');
+        } else {
+          likeBtn.classList.remove('active');
+        }
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+  }
+
+  
+  function followAuthor(authorId) {
+    fetch("/follow", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ author_id: authorId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on follow status
+          const followBtn = document.querySelector(".post-author-wrap .button");
+          const followerCount = document.querySelector(".dy-follower-count");
+
+          followerCount.textContent = data.followers;
+
+          if (data.action === "followed") {
+            followBtn.querySelector("div").textContent = "Unfollow";
+          } else {
+            followBtn.querySelector("div").textContent = "Follow";
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }
+
+  function showReplyForm(commentId) {
+    const replyForm = document.getElementById(`reply-form-${commentId}`);
+    if (replyForm) {
+      if (replyForm.style.display === "none") {
+        replyForm.style.display = "block";
+      } else {
+        replyForm.style.display = "none";
+      }
+    }
+  }
+</script> -->
+
 <script>
   function bookmarkArticle(articleId) {
     fetch("/bookmark", {
@@ -455,7 +572,7 @@ Local{% endblock %} {% block content %}
       });
   }
 
-  function followAuthor(authorId) {
+  function toggleFollow(authorId) {
     fetch("/follow", {
       method: "POST",
       headers: {
@@ -467,16 +584,28 @@ Local{% endblock %} {% block content %}
       .then((data) => {
         if (data.success) {
           // Update UI based on follow status
-          const followBtn = document.querySelector(".post-author-wrap .button");
-          const followerCount = document.querySelector(".dy-follower-count");
+          const followBtns = document.querySelectorAll(
+            `.follow-btn[data-author-id="${authorId}"]`
+          );
+          const followerCounts =
+            document.querySelectorAll(".dy-follower-count");
 
-          followerCount.textContent = data.followers;
+          // Update all follower count elements
+          followerCounts.forEach((el) => {
+            el.textContent = data.followers;
+          });
 
-          if (data.action === "followed") {
-            followBtn.querySelector("div").textContent = "Unfollow";
-          } else {
-            followBtn.querySelector("div").textContent = "Follow";
-          }
+          // Update all follow buttons
+          followBtns.forEach((btn) => {
+            if (data.action === "followed") {
+              btn.innerHTML = "<div>Following</div>";
+            } else {
+              btn.innerHTML = "<div>Follow</div>";
+            }
+          });
+        } else {
+          // Handle error
+          alert("Error: " + data.message);
         }
       })
       .catch((error) => {

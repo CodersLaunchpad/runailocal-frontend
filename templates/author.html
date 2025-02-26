@@ -31,7 +31,11 @@
           </div>
         </div>
       </div>
-      <button class="primary-btn small">Follow</button>
+      {% if current_user and current_user.id != author.id %}
+        <button class="primary-btn follow-btn" data-author-id="{{ author.id }}" onclick="toggleFollow({{ author.id }})">
+          {{ 'Following' if is_following else 'Follow' }}
+        </button>
+      {% endif %}
     </div>
     
     <div class="stat-wrap">
@@ -91,4 +95,52 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleFollow(authorId) {
+    fetch('/follow', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ author_id: authorId })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Update UI based on follow status
+        const followBtns = document.querySelectorAll(`.follow-btn[data-author-id="${authorId}"]`);
+        const followerCounts = document.querySelectorAll('.dy-follower-count');
+        
+        // Update all follower count elements
+        followerCounts.forEach(el => {
+          el.textContent = data.followers;
+        });
+        
+        // Update all follow buttons
+        followBtns.forEach(btn => {
+          if (data.action === 'followed') {
+            btn.textContent = 'Following';
+            if (btn.classList.contains('primary-btn')) {
+              btn.classList.add('followed');
+            }
+          } else {
+            btn.textContent = 'Follow';
+            if (btn.classList.contains('primary-btn')) {
+              btn.classList.remove('followed');
+            }
+          }
+        });
+      } else {
+        // Handle error
+        alert('Error: ' + data.message);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+  }
+</script>
 {% endblock %}

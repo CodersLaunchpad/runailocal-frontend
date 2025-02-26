@@ -515,17 +515,27 @@ def follow_author():
         return jsonify({'success': False, 'message': 'Author not found'}), 404
     
     # In a real application, you would have a follows table
-    # Here we'll just increment the followers count for simplicity
-    # In a real app, you'd check if the user is already following and toggle
-    if is_user_following_author(session['user_id'], author_id):
+    # Here we'll simulate following status with a new attribute in data_store
+    if not hasattr(data_store, 'follows'):
+        data_store.follows = []
+    
+    # Check if already following
+    is_following = is_user_following_author(session['user_id'], author_id)
+    
+    if is_following:
         # Unfollow logic
-        author["followers"] -= 1
-        # Remove from follows table (not implemented in this demo)
+        data_store.follows = [f for f in data_store.follows 
+                             if not (f['user_id'] == session['user_id'] and f['author_id'] == author_id)]
+        author["followers"] = max(0, author["followers"] - 1)  # Ensure we don't go below 0
         action = 'unfollowed'
     else:
         # Follow logic
+        data_store.follows.append({
+            'user_id': session['user_id'],
+            'author_id': author_id,
+            'date_followed': datetime.now()
+        })
         author["followers"] += 1
-        # Add to follows table (not implemented in this demo)
         action = 'followed'
     
     return jsonify({
@@ -598,9 +608,13 @@ def get_comment_by_id(comment_id):
     return None
 
 def is_user_following_author(user_id, author_id):
-    # In a real application, you would check a follows table
-    # For this demo, we'll return False as we don't have this functionality implemented
-    return False
+    # If follows attribute doesn't exist yet, create it
+    if not hasattr(data_store, 'follows'):
+        data_store.follows = []
+        
+    # Check if user is following the author
+    return any(f['user_id'] == user_id and f['author_id'] == author_id 
+              for f in data_store.follows)
 
 @app.route('/bookmark', methods=['POST'])
 def bookmark_article():
@@ -779,7 +793,18 @@ def author(author_id):
     author_articles = [a for a in data_store.articles if a["author_id"] == author_id]
     enriched_articles = data_store.enrich_articles(author_articles)
     
-    return render_template('author.html', author=author, articles=enriched_articles)
+    # Check if current user is following this author
+    is_following = False
+    if is_logged_in():
+        is_following = is_user_following_author(session['user_id'], author_id)
+    
+    return render_template(
+        'author.html', 
+        author=author, 
+        articles=enriched_articles,
+        is_following=is_following,
+        current_user=get_current_user()
+    )
 
 
 @app.route('/disclaimer')

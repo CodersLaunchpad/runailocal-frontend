@@ -4543,7 +4543,7 @@ html {
     transform: translate(-50%, 0px);
 }
 
-.article-link {
+.article-link, .author-link {
     text-decoration: none;
     color: var(--dark-blue);
 }
