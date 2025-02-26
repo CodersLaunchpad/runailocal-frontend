@@ -12,7 +12,10 @@
   <div class="nav-container">
     <div class="left-nav-wrap">
       <div class="nav-menu-button w-nav-button">
-        <img src="{{url_for('static', filename='icons/hamburger menu.svg')}}" alt="menu" />
+        <img
+          src="{{url_for('static', filename='icons/hamburger menu.svg')}}"
+          alt="menu"
+        />
       </div>
       <a href="{{ url_for('new_home') }}" class="brand w-nav-brand">
         <img
@@ -31,9 +34,17 @@
     <div class="profile-wrap">
       {% if current_user %}
       <div data-hover="false" data-delay="0" class="profile-dd w-dropdown">
-        <div class="profile-toggle w-dropdown-toggle" id="dropdown-toggle" aria-controls="dropdown-list" aria-haspopup="menu" aria-expanded="false" role="button" tabindex="0">
+        <div
+          class="profile-toggle w-dropdown-toggle"
+          id="dropdown-toggle"
+          aria-controls="dropdown-list"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          role="button"
+          tabindex="0"
+        >
           <img
-            src="{{ current_user.profile_picture }}" 
+            src="{{ current_user.profile_picture }}"
             loading="lazy"
             width="36"
             height="36"
@@ -47,10 +58,18 @@
             alt=""
           />
         </div>
-        <nav class="profile-dropdown w-dropdown-list" id="dropdown-list" aria-labelledby="dropdown-toggle">
+        <nav
+          class="profile-dropdown w-dropdown-list"
+          id="dropdown-list"
+          aria-labelledby="dropdown-toggle"
+        >
           <a href="{{ url_for('profile') }}" class="w-dropdown-link">Profile</a>
-          <a href="{{ url_for('settings') }}" class="w-dropdown-link">Settings</a>
-          <a href="{{ url_for('logout') }}" class="red-text w-dropdown-link">Log out</a>
+          <a href="{{ url_for('settings') }}" class="w-dropdown-link"
+            >Settings</a
+          >
+          <a href="{{ url_for('logout') }}" class="red-text w-dropdown-link"
+            >Log out</a
+          >
         </nav>
       </div>
       {% else %}
