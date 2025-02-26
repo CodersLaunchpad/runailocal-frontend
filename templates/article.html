@@ -1,0 +1,498 @@
+{% extends "layout/base.html" %} {% block title %}{{ article.title }} - RunAI
+Local{% endblock %} {% block content %}
+<div class="post-header-section">
+  <img
+    src="{{ article.image }}"
+    loading="lazy"
+    alt="{{ article.title }}"
+    sizes="100vw"
+    class="post-header-img"
+  />
+  <div class="container">
+    <div class="featured-post-text-wrap">
+      <div
+        style="background-color: {{ article.category.color }}"
+        class="category-wrap"
+      >
+        <div class="dy-category">{{ article.category.name }}</div>
+      </div>
+      <h2 class="featured-post-title">{{ article.title }}</h2>
+      <div class="flex y-center gap-12">
+        <div class="large-text">{{ article.date.strftime('%B %d, %Y') }}</div>
+        <div class="circle"></div>
+        <div class="large-text">
+          <span class="dy-likes-count">{{ article.read_time }}</span> minutes to
+          read
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="author-section">
+  <div class="container">
+    <div class="post-author-wrap">
+      <div class="flex">
+        <img
+          src="{{ article.author.profile_picture }}"
+          loading="lazy"
+          width="48"
+          height="48"
+          alt="{{ article.author.name }}"
+          class="dy-author-img"
+        />
+        <div>
+          <h3 class="dy-author-name">{{ article.author.name }}</h3>
+          <div class="flex">
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
+              loading="lazy"
+              width="16"
+              height="16"
+              alt=""
+            />
+            <div class="text-block">
+              <span class="dy-follower-count"
+                >{{ article.author.followers }}</span
+              >
+              Follower{{ 's' if article.author.followers != 1 else '' }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="button" onclick="followAuthor({{ article.author.id }})">
+        <div>{{ 'Unfollow' if is_following else 'Follow' }}</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<section class="article-body-section">
+  <div class="container body-text-wrap">
+    <div class="article-body w-richtext">{{ article.content|safe }}</div>
+
+    <!-- Article actions -->
+    <div class="article-actions">
+      <div class="flex sp-between">
+        <div class="article-small-info-wrap">
+          <button
+            class="icon-button like-btn"
+            onclick="likeArticle({{ article.id }})"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+              loading="lazy"
+              alt="Like"
+            />
+          </button>
+          <div class="small-text">
+            <span class="dy-like-count">{{ article.likes }}</span> Likes
+          </div>
+        </div>
+
+        <button
+          class="icon-button bookmark-btn {{ 'active' if is_bookmarked else '' }}"
+          data-article-id="{{ article.id }}"
+          onclick="bookmarkArticle({{ article.id }})"
+        >
+          <img
+            src="{{url_for('static', filename='icons/saved.svg') if is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+            loading="lazy"
+            alt="add to bookmark"
+          />
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="comments-section">
+  <div class="container">
+    <h2>Comments ({{ comments|length }})</h2>
+    <div class="comments-list-wrap">
+      {% if comments %} {% for comment in comments %}
+      <div class="comment-block">
+        <div class="flex sp-between">
+          <div class="flex y-center">
+            <img
+              src="{{ comment.user.profile_picture }}"
+              loading="lazy"
+              width="48"
+              height="48"
+              alt="{{ comment.user.name }}"
+              class="dy-author-img"
+            />
+            <div>
+              <h3 class="dy-commenter-name">{{ comment.user.name }}</h3>
+              <div class="flex">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec7e6722d4eeba61ee6e4_calendar.svg"
+                  loading="lazy"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+                <div class="text-block">
+                  <span class="dy-comment-date"
+                    >{{ comment.date_posted.strftime('%B %d, %Y') }}</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            class="button display-in-flex"
+            onclick="showReplyForm({{ comment.id }})"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec6f74bfcc86d8e383467_reply.svg"
+              loading="lazy"
+              alt=""
+            />
+            <div>Reply</div>
+          </button>
+        </div>
+        <p class="dy-comment-text">{{ comment.content }}</p>
+
+        {% if comment.replies %} {% for reply in comment.replies %}
+        <div class="sub-comment-block">
+          <div class="comment-line"></div>
+          <div>
+            <div class="flex sp-between">
+              <div class="flex y-center">
+                <img
+                  src="{{ reply.user.profile_picture }}"
+                  loading="lazy"
+                  width="48"
+                  height="48"
+                  alt="{{ reply.user.name }}"
+                  class="dy-author-img"
+                />
+                <div>
+                  <h3 class="dy-commenter-name">{{ reply.user.name }}</h3>
+                  <div class="flex">
+                    <img
+                      src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec7e6722d4eeba61ee6e4_calendar.svg"
+                      loading="lazy"
+                      width="16"
+                      height="16"
+                      alt=""
+                    />
+                    <div class="text-block">
+                      <span class="dy-comment-date"
+                        >{{ reply.date_posted.strftime('%B %d, %Y') }}</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="button display-in-flex"
+                onclick="showReplyForm({{ comment.id }})"
+              >
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec6f74bfcc86d8e383467_reply.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div>Reply</div>
+              </button>
+            </div>
+            <p class="dy-comment-text">{{ reply.content }}</p>
+          </div>
+        </div>
+        {% endfor %} {% endif %}
+
+        <div
+          id="reply-form-{{ comment.id }}"
+          class="reply-form"
+          style="display: none"
+        >
+          <form
+            method="post"
+            action="{{ url_for('post_reply', comment_id=comment.id) }}"
+            class="comment-input-wrap"
+          >
+            <div class="form-block w-form">
+              <input
+                class="comment-input w-input"
+                maxlength="256"
+                name="reply_content"
+                placeholder="Write a reply..."
+                type="text"
+                required
+              />
+            </div>
+            <button type="submit" class="icon-button primary">
+              <img
+                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bed389388e98715a7bb2f9_send.svg"
+                loading="lazy"
+                alt=""
+              />
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %} {% else %}
+      <div class="empty-state">
+        <p>No comments yet. Be the first to share your thoughts!</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if current_user %}
+    <form
+      method="post"
+      action="{{ url_for('post_comment', article_id=article.id) }}"
+      class="comment-input-wrap"
+    >
+      <div class="form-block w-form">
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="comment_content"
+          placeholder="Write a comment..."
+          type="text"
+          required
+        />
+      </div>
+      <button type="submit" class="icon-button primary">
+        <img
+          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bed389388e98715a7bb2f9_send.svg"
+          loading="lazy"
+          alt=""
+        />
+      </button>
+    </form>
+    {% else %}
+    <div class="login-prompt">
+      <p>Please <a href="{{ url_for('login') }}">log in</a> to comment.</p>
+    </div>
+    {% endif %}
+  </div>
+  <img
+    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd895f80f7dd1c612a32ec_bg-circle.svg"
+    loading="lazy"
+    alt=""
+    class="body-bg"
+  />
+</div>
+
+<div class="similar-article-section">
+  <div class="container">
+    <h2 class="section-heading">Similar Articles</h2>
+    <div class="popular-articles w-dyn-list">
+      <div role="list" class="articles-grid w-dyn-items">
+        {% for related_article in related_articles %}
+        <article role="listitem" class="article-card w-dyn-item">
+          <div class="post-header">
+            <div
+              style="background-color: {{ related_article.category.color }}"
+              class="category-wrap"
+            >
+              <div class="dy-category">{{ related_article.category.name }}</div>
+            </div>
+            <button
+              class="icon-button bookmark-btn"
+              data-article-id="{{ related_article.id }}"
+              onclick="bookmarkArticle({{ related_article.id }})"
+            >
+              <img
+                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
+          </div>
+          <a
+            href="{{ url_for('article', article_id=article.id) }}"
+            class="article-link"
+          >
+            <img
+              src="{{ related_article.image }}"
+              loading="lazy"
+              alt="{{ related_article.title }}"
+              class="article-thumbnail"
+            />
+            <div class="article-content-wrap">
+              <div class="article-author-wrap">
+                <a
+                  href="{{ url_for('author', author_id=related_article.author.id) }}"
+                  class="article-author-details w-inline-block"
+                >
+                  <img
+                    src="{{ related_article.author.profile_picture }}"
+                    loading="lazy"
+                    width="36"
+                    height="36"
+                    alt="{{ related_article.author.name }}"
+                    class="dy-author-img"
+                  />
+                  <div class="article-author-name">
+                    {{ related_article.author.name }}
+                  </div>
+                </a>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-likes-count"
+                      >{{ related_article.read_time }}</span
+                    >
+                    minutes to read
+                  </div>
+                </div>
+              </div>
+              <h3 class="dy-post-title">{{ related_article.title }}</h3>
+              <p class="dy-post-summary">{{ related_article.excerpt }}</p>
+              <div class="social-count-wrap">
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-like-count"
+                      >{{ related_article.likes }}</span
+                    >
+                    Likes
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-comment-count"
+                      >{{ related_article.comments }}</span
+                    >
+                    Comments
+                  </div>
+                </div>
+              </div>
+            </div>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function bookmarkArticle(articleId) {
+    fetch("/bookmark", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on bookmark status
+          const bookmarkBtns = document.querySelectorAll(
+            `.bookmark-btn[data-article-id="${articleId}"]`
+          );
+          bookmarkBtns.forEach((btn) => {
+            if (data.action === "added") {
+              btn.classList.add("active");
+              if (btn.querySelector("span")) {
+                btn.querySelector("span").textContent = "Saved";
+              }
+            } else {
+              btn.classList.remove("active");
+              if (btn.querySelector("span")) {
+                btn.querySelector("span").textContent = "Save";
+              }
+            }
+          });
+        } else {
+          // Handle error
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }
+
+  function likeArticle(articleId) {
+    fetch("/like", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update like count
+          const likeCountElements = document.querySelectorAll(".dy-like-count");
+          likeCountElements.forEach((el) => {
+            el.textContent = data.likes;
+          });
+
+          // Toggle like button state
+          const likeBtn = document.querySelector(".like-btn");
+          if (data.action === "added") {
+            likeBtn.classList.add("active");
+          } else {
+            likeBtn.classList.remove("active");
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }
+
+  function followAuthor(authorId) {
+    fetch("/follow", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ author_id: authorId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on follow status
+          const followBtn = document.querySelector(".post-author-wrap .button");
+          const followerCount = document.querySelector(".dy-follower-count");
+
+          followerCount.textContent = data.followers;
+
+          if (data.action === "followed") {
+            followBtn.querySelector("div").textContent = "Unfollow";
+          } else {
+            followBtn.querySelector("div").textContent = "Follow";
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }
+
+  function showReplyForm(commentId) {
+    const replyForm = document.getElementById(`reply-form-${commentId}`);
+    if (replyForm) {
+      if (replyForm.style.display === "none") {
+        replyForm.style.display = "block";
+      } else {
+        replyForm.style.display = "none";
+      }
+    }
+  }
+</script>
+{% endblock %}
