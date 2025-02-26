@@ -1,0 +1,104 @@
+{% extends "layout/base.html" %}
+
+{% block title %}My Profile - RunAI Local{% endblock %}
+
+{% block content %}
+<div class="profile-section">
+  <div class="container profile">
+    <div class="profile-header-wrap">
+      <div class="flex y-center gap-12">
+        <img
+          src="{{ user.profile_picture }}"
+          loading="lazy"
+          width="80"
+          height="80"
+          alt="{{ user.name }}"
+          class="dy-profile-pic"
+        />
+        <div>
+          <h2>{{ user.name }}</h2>
+          <div class="flex y-center">
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
+              loading="lazy"
+              width="16"
+              height="16"
+              alt=""
+            />
+            <div class="username">
+              <span class="dy-follower-count">{{ user.followers }}</span> Followers
+            </div>
+          </div>
+        </div>
+      </div>
+      <a href="{{ url_for('settings') }}" class="button display-in-flex">
+        <img
+          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e924a19aafcf7eb00_settings.svg"
+          loading="lazy"
+          width="24"
+          height="24"
+          alt=""
+        />
+        <div>Edit Profile</div>
+      </a>
+    </div>
+    
+    <div class="stat-wrap">
+      <div class="stat">
+        <div class="dy-posts-count">{{ bookmarked_articles|length if bookmarked_articles else 0 }}</div>
+        <div class="small-text">Saved Articles</div>
+      </div>
+      <div class="stat">
+        <div class="dy-follower-count">{{ user.followers }}</div>
+        <div class="small-text">Followers</div>
+      </div>
+    </div>
+
+    <!-- User's Bookmarked Articles -->
+    <div class="tab-container">
+      <div class="w-tabs">
+        <div class="profile-post-tab-menu w-tab-menu">
+          <a class="profile-posts-tab-button w-inline-block w-tab-link w--current">
+            <div>Saved Articles</div>
+          </a>
+        </div>
+        
+        <div class="w-tab-content">
+          <div class="w-tab-pane w--tab-active">
+            {% if bookmarked_articles %}
+              <div class="post-grid">
+                {% for article in bookmarked_articles %}
+                  <a href="{{ url_for('article', article_id=article.id) }}" class="article-grid-card">
+                    <img src="{{ article.image }}" loading="lazy" alt="{{ article.title }}" class="profile-grid-post-bg">
+                    <div class="dark-blue-hue _100">
+                      <div class="top-left-flex">
+                        <div style="background-color: {{ article.category.color }}" class="category-wrap">
+                          <div class="dy-category">{{ article.category.name }}</div>
+                        </div>
+                      </div>
+                      <div class="content-wrap">
+                        <h3 class="profile-post-grid-title">{{ article.title }}</h3>
+                        <div class="flex y-center">
+                          <div class="small-text white">{{ article.date.strftime('%B %d, %Y') }}</div>
+                          <div class="circle small"></div>
+                          <div class="small-text white">{{ article.read_time }} min read</div>
+                        </div>
+                      </div>
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <h3>No saved articles yet</h3>
+                <p>Bookmark articles to save them for later reading.</p>
+                <a href="{{ url_for('new_home') }}" class="primary-btn">Browse Articles</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

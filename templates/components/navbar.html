@@ -1,0 +1,64 @@
+<!-- navbar.html -->
+<div
+  data-animation="default"
+  data-collapse="all"
+  data-duration="400"
+  data-easing="ease"
+  data-easing2="ease"
+  data-doc-height="1"
+  role="banner"
+  class="navbar w-nav"
+>
+  <div class="nav-container">
+    <div class="left-nav-wrap">
+      <div class="nav-menu-button w-nav-button">
+        <div class="w-icon-nav-menu"></div>
+      </div>
+      <a href="{{ url_for('new_home') }}" class="brand w-nav-brand">
+        <img
+          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd75ea39fc4ad8e1da5ab2_RAL-black-logo.svg"
+          loading="lazy"
+          alt="Run AI Local - Latest updates AI"
+          class="brand-img"
+        />
+      </a>
+    </div>
+    <nav role="navigation" class="w-nav-menu">
+      <a href="{{ url_for('new_home') }}" class="w-nav-link">Home</a>
+      <a href="{{ url_for('about') }}" class="w-nav-link">About</a>
+      <a href="{{ url_for('contact') }}" class="w-nav-link">Contact</a>
+    </nav>
+    <div class="profile-wrap">
+      {% if current_user %}
+      <div data-hover="false" data-delay="0" class="profile-dd w-dropdown">
+        <div class="profile-toggle w-dropdown-toggle">
+          <img
+            src="{{ current_user.profile_picture }}" 
+            loading="lazy"
+            width="36"
+            height="36"
+            alt="{{ current_user.name }}"
+            class="dy-profile-picture"
+          />
+          <div class="dy-user-name mobile-hidden">{{ current_user.name }}</div>
+          <img
+            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e91f68ff2d3cdf761_chevron%20down.svg"
+            loading="lazy"
+            alt=""
+          />
+        </div>
+        <nav class="profile-dropdown w-dropdown-list">
+          <a href="{{ url_for('profile') }}" class="w-dropdown-link">Profile</a>
+          <a href="{{ url_for('settings') }}" class="w-dropdown-link">Settings</a>
+          <a href="{{ url_for('logout') }}" class="red-text w-dropdown-link">Log out</a>
+        </nav>
+      </div>
+      {% else %}
+      <div class="auth-links">
+        <a href="{{ url_for('login') }}" class="w-nav-link">Login</a>
+        <a href="{{ url_for('register') }}" class="w-nav-link">Register</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

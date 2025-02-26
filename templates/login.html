@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - RunAI Local</title>
+    <link href="{{ url_for('static', filename='css/global_style.css') }}" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
+    <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js" type="text/javascript"></script>
+    <script type="text/javascript">
+      WebFont.load({
+        google: { families: ["Blinker:100,200,300,regular,600,700,800,900"] },
+      });
+    </script>
+</head>
+<body>
+    <div class="navbar w-nav">
+        <div class="nav-container">
+            <div class="left-nav-wrap">
+                <div class="nav-menu-button w-nav-button">
+                    <div class="w-icon-nav-menu"></div>
+                </div>
+                <a href="{{ url_for('new_home') }}" class="brand w-nav-brand">
+                    <img
+                        src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd75ea39fc4ad8e1da5ab2_RAL-black-logo.svg"
+                        loading="lazy"
+                        alt="Run AI Local - Latest updates AI"
+                        class="brand-img"
+                    />
+                </a>
+            </div>
+            <nav role="navigation" class="w-nav-menu">
+                <a href="{{ url_for('new_home') }}" class="w-nav-link">Home</a>
+                <a href="{{ url_for('about') }}" class="w-nav-link">About</a>
+                <a href="{{ url_for('contact') }}" class="w-nav-link">Contact</a>
+            </nav>
+        </div>
+    </div>
+
+    <div class="login-section">
+        <div class="container">
+            <div class="login-card">
+                <h2>Log In to RunAI Local</h2>
+                
+                {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="post" action="{{ url_for('login') }}" class="login-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required class="w-input" placeholder="Enter your email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required class="w-input" placeholder="Enter your password">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="login-button">Log In</button>
+                    </div>
+                </form>
+                
+                <div class="login-footer">
+                    <p>Don't have an account? <a href="#">Register</a></p>
+                    <p>Demo credentials: demo@runai.local / password123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <img
+                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc146233c385ee5bc69b6_logo-white.svg"
+                loading="lazy"
+                alt="run ai local logo"
+                class="white-logo"
+            />
+            <div class="flex sp-between">
+                <div class="motto-wrap">
+                    <div class="motto">
+                        Your AI Hub for Local Models &amp; Global Insights!
+                    </div>
+                </div>
+                <div class="link-wrap">
+                    <a href="{{ url_for('new_home') }}" class="link-block w-inline-block">
+                        <div class="link">Home</div>
+                    </a>
+                    <a href="{{ url_for('about') }}" class="link-block w-inline-block">
+                        <div class="link">About Us</div>
+                    </a>
+                    <a href="{{ url_for('login') }}" class="link-block w-inline-block">
+                        <div class="link">Sign In</div>
+                    </a>
+                    <a href="#" class="link-block w-inline-block">
+                        <div class="link">Register</div>
+                    </a>
+                </div>
+            </div>
+            <div class="text-center margin-top">
+                © 2025 Run AI Local. All rights reserved
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
