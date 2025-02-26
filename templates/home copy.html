@@ -1,8 +1,5 @@
-{% extends "layout/base.html" %}
-
-{% block title %}RunAI Local - Latest AI News, Articles &amp; Insights{% endblock %}
-
-{% block content %}
+{% extends "layout/base.html" %} {% block title %}RunAI Local - Latest AI News,
+Articles &amp; Insights{% endblock %} {% block content %}
 <div class="search-bar-section">
   <div class="container flex">
     <h2>Search your daily News</h2>
@@ -35,95 +32,117 @@
 </div>
 <div class="hero-section">
   <!-- Featured Articles Slider -->
-  <div class="swiper-container">
-    <div class="swiper-wrapper">
-      {% for article in featured_articles %}
-        <article class="featured-post-wrap swiper-slide">
-          <div class="w-dyn-list">
-            <div role="list" class="w-dyn-items">
-              <div role="listitem" class="w-dyn-item">
-                <a href="{{ url_for('article', article_id=article.id) }}" class="featured-post w-inline-block">
-                  <img
-                    src="{{ article.image }}"
-                    loading="lazy"
-                    alt="{{ article.title }}"
-                    class="featured-post-bg"
-                  />
-                  <div class="dark-blue-hue">
-                    <div class="top-right-flex">
-                      <button 
+  <div class="swrper_component">
+    <div class="slider_slider-wrapper">
+      <div class="swiper-container">
+        <div class="swiper-wrapper" style="display: flex">
+          {% for article in featured_articles %}
+          <article class="featured-post-wrap swiper-slide">
+            <div class="w-dyn-list">
+              <div role="list" class="w-dyn-items">
+                <div role="listitem" class="w-dyn-item">
+                  <a
+                    href="{{ url_for('article', article_id=article.id) }}"
+                    class="featured-post w-inline-block"
+                  >
+                    <img
+                      src="{{ article.image }}"
+                      loading="lazy"
+                      alt="{{ article.title }}"
+                      class="featured-post-bg"
+                    />
+                    <div class="dark-blue-hue">
+                      <div class="top-right-flex">
+                        <button
                           class="icon-button bookmark-btn"
                           data-article-id="{{ article.id }}"
                           onclick="bookmarkArticle({{ article.id }})"
-                      >
-                        <img
-                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
-                          loading="lazy"
-                          alt="add to bookmark"
-                        />
-                      </button>
-                    </div>
-                  </div>
-                  <div class="featured-post-content">
-                    <div class="featured-post-text-wrap">
-                      <div
-                        style="background-color: {{ article.category.color }}"
-                        class="category-wrap"
-                      >
-                        <div class="dy-category">{{ article.category.name }}</div>
+                        >
+                          <img
+                            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                            loading="lazy"
+                            alt="add to bookmark"
+                          />
+                        </button>
                       </div>
-                      <h2 class="featured-post-title">
-                        {{ article.title }}
-                      </h2>
-                      <div class="flex y-center gap-12">
-                        <div class="large-text">{{ article.date.strftime('%B %d, %Y') }}</div>
-                        <div class="circle"></div>
-                        <div class="large-text">
-                          <span class="dy-likes-count">{{ article.read_time }}</span> minutes to read
+                    </div>
+                    <div class="featured-post-content">
+                      <div class="featured-post-text-wrap">
+                        <div
+                          style="background-color: {{ article.category.color }}"
+                          class="category-wrap"
+                        >
+                          <div class="dy-category">
+                            {{ article.category.name }}
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div class="flex sp-between bottom">
-                      <div class="featured-post-author-card">
-                        <img
-                          src="{{ article.author.profile_picture }}"
-                          loading="lazy"
-                          width="48"
-                          height="48"
-                          alt="{{ article.author.name }}"
-                          class="dy-author-img"
-                        />
-                        <div>
-                          <h3 class="dy-author-name">{{ article.author.name }}</h3>
-                          <div class="flex">
-                            <img
-                              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
-                              loading="lazy"
-                              width="16"
-                              height="16"
-                              alt=""
-                            />
-                            <div class="text-block">
-                              <span class="dy-follower-count">{{ article.author.followers }}</span>
-                              Follower{{ 's' if article.author.followers != 1 }}
-                            </div>
+                        <h2 class="featured-post-title">{{ article.title }}</h2>
+                        <div class="flex y-center gap-12">
+                          <div class="large-text">
+                            {{ article.date.strftime('%B %d, %Y') }}
+                          </div>
+                          <div class="circle"></div>
+                          <div class="large-text">
+                            <span class="dy-likes-count"
+                              >{{ article.read_time }}</span
+                            >
+                            minutes to read
                           </div>
                         </div>
                       </div>
-                      <div class="large-text">
-                        <span class="normal-text">read more</span>
+                      <div class="flex sp-between bottom">
+                        <div class="featured-post-author-card">
+                          <img
+                            src="{{ article.author.profile_picture }}"
+                            loading="lazy"
+                            width="48"
+                            height="48"
+                            alt="{{ article.author.name }}"
+                            class="dy-author-img"
+                          />
+                          <div>
+                            <h3 class="dy-author-name">
+                              {{ article.author.name }}
+                            </h3>
+                            <div class="flex">
+                              <img
+                                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
+                                loading="lazy"
+                                width="16"
+                                height="16"
+                                alt=""
+                              />
+                              <div class="text-block">
+                                <span class="dy-follower-count"
+                                  >{{ article.author.followers }}</span
+                                >
+                                Follower{{ 's' if article.author.followers != 1
+                                }}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="large-text">
+                          <span class="normal-text">read more</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </a>
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
-        </article>
-      {% endfor %}
+          </article>
+          {% endfor %}
+        </div>
+
+      </div>
     </div>
-    <div class="swiper-button-next"></div>
-    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next">
+      <img src="{{url_for('static', filename='icons/chevron right.svg')}}" width="16" height="16" alt=""/>
+    </div>
+    <div class="swiper-button-prev">
+      <img src="{{url_for('static', filename='icons/chevron left.svg')}}" width="16" height="16" alt=""/>
+    </div>
     <div class="swiper-pagination"></div>
   </div>
 </div>
@@ -134,79 +153,84 @@
       <div role="list" class="articles-grid w-dyn-items">
         <!-- Popular Articles Loop -->
         {% for article in popular_articles %}
-          <article role="listitem" class="article-card w-dyn-item">
-            <div class="post-header">
-              <div style="background-color: {{ article.category.color }}" class="category-wrap">
-                <div class="dy-category">{{ article.category.name }}</div>
-              </div>
-              <button 
-                  class="icon-button bookmark-btn"
-                  data-article-id="{{ article.id }}"
-                  onclick="bookmarkArticle({{ article.id }})"
-              >
+        <article role="listitem" class="article-card w-dyn-item">
+          <div class="post-header">
+            <div
+              style="background-color: {{ article.category.color }}"
+              class="category-wrap"
+            >
+              <div class="dy-category">{{ article.category.name }}</div>
+            </div>
+            <button
+              class="icon-button bookmark-btn"
+              data-article-id="{{ article.id }}"
+              onclick="bookmarkArticle({{ article.id }})"
+            >
+              <img
+                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
+          </div>
+          <img
+            src="{{ article.image }}"
+            loading="lazy"
+            alt="{{ article.title }}"
+            class="article-thumbnail"
+          />
+          <div class="article-content-wrap">
+            <div class="article-author-wrap">
+              <div class="article-author-details">
                 <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                  src="{{ article.author.profile_picture }}"
                   loading="lazy"
-                  alt="add to bookmark"
+                  width="36"
+                  height="36"
+                  alt="{{ article.author.name }}"
+                  class="dy-author-img"
                 />
-              </button>
-            </div>
-            <img
-              src="{{ article.image }}"
-              loading="lazy"
-              alt="{{ article.title }}"
-              class="article-thumbnail"
-            />
-            <div class="article-content-wrap">
-              <div class="article-author-wrap">
-                <div class="article-author-details">
-                  <img
-                    src="{{ article.author.profile_picture }}"
-                    loading="lazy"
-                    width="36"
-                    height="36"
-                    alt="{{ article.author.name }}"
-                    class="dy-author-img"
-                  />
-                  <div class="article-author-name">{{ article.author.name }}</div>
-                </div>
-                <div class="article-small-info-wrap">
-                  <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <div class="small-text">
-                    <span class="dy-likes-count">{{ article.read_time }}</span> minutes to read
-                  </div>
-                </div>
+                <div class="article-author-name">{{ article.author.name }}</div>
               </div>
-              <h3 class="dy-post-title">{{ article.title }}</h3>
-              <p class="dy-post-summary">{{ article.excerpt }}</p>
-              <div class="social-count-wrap">
-                <div class="article-small-info-wrap">
-                  <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <div class="small-text">
-                    <span class="dy-like-count">{{ article.likes }}</span> Likes
-                  </div>
-                </div>
-                <div class="article-small-info-wrap">
-                  <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <div class="small-text">
-                    <span class="dy-comment-count">{{ article.comments }}</span> Comments
-                  </div>
+              <div class="article-small-info-wrap">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="small-text">
+                  <span class="dy-likes-count">{{ article.read_time }}</span>
+                  minutes to read
                 </div>
               </div>
             </div>
-          </article>
+            <h3 class="dy-post-title">{{ article.title }}</h3>
+            <p class="dy-post-summary">{{ article.excerpt }}</p>
+            <div class="social-count-wrap">
+              <div class="article-small-info-wrap">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="small-text">
+                  <span class="dy-like-count">{{ article.likes }}</span> Likes
+                </div>
+              </div>
+              <div class="article-small-info-wrap">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="small-text">
+                  <span class="dy-comment-count">{{ article.comments }}</span>
+                  Comments
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
         {% endfor %}
       </div>
     </div>
@@ -225,7 +249,7 @@
       <div class="form-block medium w-form">
         <form
           id="category-search-form"
-          name="category-search-form" 
+          name="category-search-form"
           action="{{ url_for('search_categories') }}"
           method="get"
           class="search-bar mini"
@@ -248,163 +272,183 @@
         </form>
       </div>
     </div>
-    
+
     <!-- Category tabs - when clicked, it should update the articles shown below -->
     <div class="tab-menu">
-      <a href="{{ url_for('new_home', category='all') }}" class="tab w-inline-block {{ 'active' if selected_category == 'all' else '' }}">
+      <a
+        href="{{ url_for('new_home', category='all') }}"
+        class="tab w-inline-block {{ 'active' if selected_category == 'all' else '' }}"
+      >
         <div>All</div>
       </a>
       {% for category in categories %}
-        <a href="{{ url_for('new_home', category=category|lower|replace(' ', '-')) }}" class="tab w-inline-block {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}">
-          <div>{{ category }}</div>
-        </a>
+      <a
+        href="{{ url_for('new_home', category=category|lower|replace(' ', '-')) }}"
+        class="tab w-inline-block {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
+      >
+        <div>{{ category }}</div>
+      </a>
       {% endfor %}
     </div>
-    
+
     <div class="popular-articles w-dyn-list">
       <div role="list" class="articles-grid w-dyn-items">
         <!-- Category-filtered articles loop -->
         {% for article in category_articles %}
-          <article role="listitem" class="article-card w-dyn-item">
-            <div class="post-header">
-              <div style="background-color: {{ article.category.color }}" class="category-wrap">
-                <div class="dy-category">{{ article.category.name }}</div>
-              </div>
-              <button 
-                  class="icon-button bookmark-btn"
-                  data-article-id="{{ article.id }}"
-                  onclick="bookmarkArticle({{ article.id }})"
+        <article role="listitem" class="article-card w-dyn-item">
+          <div class="post-header">
+            <div
+              style="background-color: {{ article.category.color }}"
+              class="category-wrap"
+            >
+              <div class="dy-category">{{ article.category.name }}</div>
+            </div>
+            <button
+              class="icon-button bookmark-btn"
+              data-article-id="{{ article.id }}"
+              onclick="bookmarkArticle({{ article.id }})"
+            >
+              <img
+                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
+          </div>
+          <img
+            src="{{ article.image }}"
+            loading="lazy"
+            alt="{{ article.title }}"
+            class="article-thumbnail"
+          />
+          <div class="article-content-wrap">
+            <div class="article-author-wrap">
+              <a
+                href="{{ url_for('author', author_id=article.author.id) }}"
+                class="article-author-details w-inline-block"
               >
                 <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                  src="{{ article.author.profile_picture }}"
                   loading="lazy"
-                  alt="add to bookmark"
+                  width="36"
+                  height="36"
+                  alt="{{ article.author.name }}"
+                  class="dy-author-img"
                 />
-              </button>
-            </div>
-            <img
-              src="{{ article.image }}"
-              loading="lazy"
-              alt="{{ article.title }}"
-              class="article-thumbnail"
-            />
-            <div class="article-content-wrap">
-              <div class="article-author-wrap">
-                <a href="{{ url_for('author', author_id=article.author.id) }}" class="article-author-details w-inline-block">
-                  <img
-                    src="{{ article.author.profile_picture }}"
-                    loading="lazy"
-                    width="36"
-                    height="36"
-                    alt="{{ article.author.name }}"
-                    class="dy-author-img"
-                  />
-                  <div class="article-author-name">{{ article.author.name }}</div>
-                </a>
-                <div class="article-small-info-wrap">
-                  <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <div class="small-text">
-                    <span class="dy-likes-count">{{ article.read_time }}</span> minutes to read
-                  </div>
-                </div>
-              </div>
-              <h3 class="dy-post-title">{{ article.title }}</h3>
-              <p class="dy-post-summary">{{ article.excerpt }}</p>
-              <div class="social-count-wrap">
-                <div class="article-small-info-wrap">
-                  <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <div class="small-text">
-                    <span class="dy-like-count">{{ article.likes }}</span> Likes
-                  </div>
-                </div>
-                <div class="article-small-info-wrap">
-                  <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
-                    loading="lazy"
-                    alt=""
-                  />
-                  <div class="small-text">
-                    <span class="dy-comment-count">{{ article.comments }}</span> Comments
-                  </div>
+                <div class="article-author-name">{{ article.author.name }}</div>
+              </a>
+              <div class="article-small-info-wrap">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="small-text">
+                  <span class="dy-likes-count">{{ article.read_time }}</span>
+                  minutes to read
                 </div>
               </div>
             </div>
-          </article>
+            <h3 class="dy-post-title">{{ article.title }}</h3>
+            <p class="dy-post-summary">{{ article.excerpt }}</p>
+            <div class="social-count-wrap">
+              <div class="article-small-info-wrap">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="small-text">
+                  <span class="dy-like-count">{{ article.likes }}</span> Likes
+                </div>
+              </div>
+              <div class="article-small-info-wrap">
+                <img
+                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="small-text">
+                  <span class="dy-comment-count">{{ article.comments }}</span>
+                  Comments
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
         {% endfor %}
       </div>
-      
+
       <!-- Pagination -->
       {% if category_articles|length > 0 and total_pages > 1 %}
-        <div role="navigation" aria-label="List" class="w-pagination-wrapper pagination">
-          <div aria-label="Page {{ current_page }} of {{ total_pages }}" role="heading" class="w-page-count page-count">
-            {{ current_page }} / {{ total_pages }}
-          </div>
-          {% if current_page < total_pages %}
-            <a
-              href="{{ url_for('new_home', category=selected_category, page=current_page+1) }}"
-              aria-label="Next Page"
-              class="w-pagination-next icon-button animated"
-            >
-              <div class="hidden w-inline-block">Next</div>
-              <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e91f68ff2d3cdf761_chevron%20down.svg"
-                loading="lazy"
-                alt=""
-                class="arrow-right"
-              />
-            </a>
-          {% endif %}
+      <div
+        role="navigation"
+        aria-label="List"
+        class="w-pagination-wrapper pagination"
+      >
+        <div
+          aria-label="Page {{ current_page }} of {{ total_pages }}"
+          role="heading"
+          class="w-page-count page-count"
+        >
+          {{ current_page }} / {{ total_pages }}
         </div>
+        {% if current_page < total_pages %}
+        <a
+          href="{{ url_for('new_home', category=selected_category, page=current_page+1) }}"
+          aria-label="Next Page"
+          class="w-pagination-next icon-button animated"
+        >
+          <div class="hidden w-inline-block">Next</div>
+          <img
+            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e91f68ff2d3cdf761_chevron%20down.svg"
+            loading="lazy"
+            alt=""
+            class="arrow-right"
+          />
+        </a>
+        {% endif %}
+      </div>
       {% endif %}
     </div>
   </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
   function bookmarkArticle(articleId) {
-    fetch('/bookmark', {
-      method: 'POST',
+    fetch("/bookmark", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({ article_id: articleId })
+      body: JSON.stringify({ article_id: articleId }),
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        alert('Article bookmarked!');
-      } else {
-        alert('Error: ' + data.message);
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          alert("Article bookmarked!");
+        } else {
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
   }
-  
+
   // Initialize Swiper for Featured Articles
-  document.addEventListener('DOMContentLoaded', function() {
-    new Swiper('.swiper-container', {
+  document.addEventListener("DOMContentLoaded", function () {
+    new Swiper(".swiper-container", {
       slidesPerView: 1,
       spaceBetween: 30,
       loop: true,
       pagination: {
-        el: '.swiper-pagination',
+        el: ".swiper-pagination",
         clickable: true,
       },
       navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
       },
       autoplay: {
         delay: 5000,
