@@ -83,8 +83,35 @@
       rel="apple-touch-icon"
     />
     <!-- Additional Stylesheets and Scripts -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/swiper-bundle.min.css') }}">
-    <script src="{{ url_for('static', filename='js/swiper-bundle.min.js') }}" defer></script>
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" /> -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js" defer></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script>
+        const swiperMulti = new Swiper('.swiper-container', {
+          loop: true,
+          speed: 800,
+          spaceBetween: 24,
+          //autoplay: {
+             // delay: 3000,
+          //},
+          navigation: {
+              nextEl: '.swiper-button-next',
+              prevEl: '.swiper-button-prev',
+          },
+          breakpoints: {
+            480: {
+              slidesPerView: 2,
+              spaceBetween: 20
+            },
+            768: {
+              slidesPerView: 3,
+              spaceBetween: 25
+            },
+          }
+      });
+    </script>
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <!-- <script src="{{ url_for('static', filename='js/dropdown.js') }}" defer></script> -->
     {% block extra_head %}{% endblock %}
   </head>
