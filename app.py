@@ -400,7 +400,7 @@ def bookmark_article():
 
 @app.route('/register')
 def register():
-    return render_template('login.html')
+    return render_template('register.html')
 
 @app.route('/search-categories')
 def search_categories():
@@ -608,10 +608,137 @@ def contact():
 
 @app.route('/profile')
 def profile():
+    """View the current user's profile"""
     if not is_logged_in():
         return redirect(url_for('login'))
     
-    return render_template('profile.html', user=get_current_user())
+    user_id = session['user_id']
+    user = data_store.get_user_by_id(user_id)
+    
+    if not user:
+        flash('User not found', 'error')
+        return redirect(url_for('new_home'))
+    
+    # Get user's articles
+    user_articles = [a for a in data_store.articles if a["author_id"] == user_id]
+    user_articles = sorted(user_articles, key=lambda x: x["date"], reverse=True)
+    enriched_articles = data_store.enrich_articles(user_articles)
+    
+    # Get bookmarked articles
+    bookmarked_articles = data_store.get_bookmarks_by_user(user_id)
+    bookmarked_articles = data_store.enrich_articles(bookmarked_articles)
+    
+    return render_template(
+        'profile.html',
+        user=user,
+        user_articles=enriched_articles,
+        bookmarked_articles=bookmarked_articles,
+        is_own_profile=True,
+        current_user=user
+    )
+
+@app.route('/profile/<int:user_id>')
+def view_profile(user_id):
+    """View another user's profile"""
+    user = data_store.get_user_by_id(user_id)
+    
+    if not user:
+        flash('User not found', 'error')
+        return redirect(url_for('new_home'))
+    
+    # Get user's articles
+    user_articles = [a for a in data_store.articles if a["author_id"] == user_id]
+    user_articles = sorted(user_articles, key=lambda x: x["date"], reverse=True)
+    enriched_articles = data_store.enrich_articles(user_articles)
+    
+    # Check if current user is following this user
+    is_following = False
+    is_own_profile = False
+    
+    if is_logged_in():
+        current_user_id = session['user_id']
+        is_own_profile = current_user_id == user_id
+        
+        # In a real app, you would check a followers table
+        # This is just a placeholder
+        is_following = False
+    
+    return render_template(
+        'profile.html',
+        user=user,
+        user_articles=enriched_articles,
+        bookmarked_articles=[],
+        is_following=is_following,
+        is_own_profile=is_own_profile,
+        current_user=get_current_user()
+    )
+
+@app.route('/api/follow', methods=['POST'])
+def follow_user():
+    """API endpoint to follow/unfollow a user"""
+    if not is_logged_in():
+        return jsonify({'success': False, 'message': 'You must be logged in'}), 401
+    
+    data = request.json
+    user_id = data.get('user_id')
+    action = data.get('action')
+    
+    if not user_id or not action:
+        return jsonify({'success': False, 'message': 'Missing parameters'}), 400
+    
+    target_user = data_store.get_user_by_id(int(user_id))
+    if not target_user:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    
+    # Update follower count
+    if action == 'follow':
+        target_user['followers'] += 1
+    elif action == 'unfollow':
+        target_user['followers'] = max(0, target_user['followers'] - 1)
+    else:
+        return jsonify({'success': False, 'message': 'Invalid action'}), 400
+    
+    # In a real app, you would update a followers table
+    
+    return jsonify({
+        'success': True,
+        'action': action,
+        'new_count': target_user['followers']
+    })
+
+@app.route('/api/user_articles')
+def api_user_articles():
+    """API endpoint to get paginated user articles for AJAX requests"""
+    user_id = request.args.get('user_id', type=int)
+    page = request.args.get('page', 1, type=int)
+    view = request.args.get('view', 'grid')
+    
+    if not user_id:
+        return jsonify({'success': False, 'message': 'User ID is required'}), 400
+    
+    # Get articles by this user
+    user_articles = [a for a in data_store.articles if a["author_id"] == user_id]
+    user_articles = sorted(user_articles, key=lambda x: x["date"], reverse=True)
+    
+    # Determine page size based on view type
+    page_size = 6 if view == 'grid' else 10
+    
+    # Calculate pagination
+    start_idx = (page - 1) * page_size
+    end_idx = start_idx + page_size
+    
+    paginated_articles = user_articles[start_idx:end_idx]
+    enriched_articles = data_store.enrich_articles(paginated_articles)
+    
+    # Convert datetime objects to strings for JSON serialization
+    for article in enriched_articles:
+        article['date'] = article['date'].strftime('%B %d, %Y')
+    
+    return jsonify({
+        'success': True,
+        'articles': enriched_articles,
+        'has_more': end_idx < len(user_articles)
+    })
 
 @app.route('/categories')
 def categories():
