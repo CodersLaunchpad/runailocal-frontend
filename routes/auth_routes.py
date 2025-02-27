@@ -3,8 +3,11 @@ from flask import Flask, render_template, jsonify, request, session, redirect, u
 from flask import Blueprint
 from functools import wraps
 import jwt  # Assuming JWT is used for token encoding/decoding
-auth_blueprint = Blueprint('auth', __name__)
 import time
+from settings import settings
+
+auth_blueprint = Blueprint('auth', __name__)
+
 
 @auth_blueprint.route('/auth/login', methods=['POST'])
 def api_login():
@@ -14,20 +17,29 @@ def api_login():
         if 'email' not in data or 'password' not in data:
             return jsonify({'error': 'Missing Email or password'}), 400
 
-        email = data['email']
-        password = data['password']
+        username_form = data['username']
+        email_form = data['email']
+        password_form = data['password']
 
         # Assuming IP and LOG_TOKEN are defined somewhere
         # headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + LOG_TOKEN}
-        headers = {'Content-Type': 'application/json'}
-        payload = {'email': email, 'password': password}
+        headers = {'Content-Type': 'application/x-www-form-urlencoded'}
+        payload = {
+            # 'email': email_form, 
+            'username': username_form,
+            'password': password_form
+        }
 
-        response = requests.post(f'{IP}/api/v1/users/login', json=payload, headers=headers)
+        print("payload to send: ", payload)
+
+        # response = requests.post(f'{settings.API_URL}/auth/token', json=payload, headers=headers)
+        response = requests.post(f'{settings.API_URL}/auth/token', data=payload, headers=headers)
 
         if response.status_code == 200:
             #print(response.json())
             access_token = response.json().get('access_token')
-            refresh_token = response.json().get('refresh_token')
+            # refresh_token = response.json().get('refresh_token')
+            refresh_token = response.json().get('access_token')
 
             session.clear()
 
@@ -37,12 +49,14 @@ def api_login():
 
             # Optional: Decode the access token to extract user-specific information
             decoded_access_token = jwt.decode(access_token, options={"verify_signature": False})
-            role = decoded_access_token.get('role')
-            org_id = decoded_access_token.get('org_id')
+            role = decoded_access_token.get('type')
+            user_id = decoded_access_token.get('id')
+            username = decoded_access_token.get('sub')
 
             # Include role and org_id in session if needed
             session['role'] = role
-            session['org_id'] = org_id
+            session['user_id'] = user_id
+            session['username'] = username
             session['isLoggedIn'] = "true"
             
 
@@ -51,17 +65,22 @@ def api_login():
                 'access_token': access_token,
                 'refresh_token': refresh_token,
                 'role': role,  # Include role in response
-                'org_id': org_id  # Include org_id in response
+                'user_id': user_id,  # Include org_id in response
+                'username': username  # Include org_id in response
             }
+            print("Token Data is: ", response_data)
             #return redirect(url_for('home')) 
             return jsonify({"success": True}), 200
             #return jsonify(response_data), 200
         # elif response.status_code == 500:
         #     return jsonify({'error': 'Failed to authenticate with the external API', 'backend': response.json()}), 500
         else:
+            print("Something not right: ", response.json())
             return jsonify(response.json()), response.status_code
-    except requests.RequestException as e:
+    # except requests.RequestException as e:
+    except Exception as e:
         # Handle request exceptions (e.g., connection errors)
+        print("Error: ", str(e))
         return jsonify({'error': str(e)}), response.status_code
 
 

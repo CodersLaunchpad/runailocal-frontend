@@ -139,7 +139,7 @@
                 type="submit"
                 data-wait="Please wait..."
                 class="auth-primary-btn w-button"
-                value="Register"
+                value="Sign In"
               />
             </form>
             <div class="w-form-done">
@@ -167,7 +167,7 @@
     ></script>
     
     <!-- Include the global JavaScript file -->
-    <script src="{{ url_for('static', filename='js/global.js') }}" type="text/javascript"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}" type="text/javascript"></script>
     
     <!-- Add our custom registration script -->
     <script type="text/javascript">
@@ -188,12 +188,12 @@
           // Get form data
           const formData = {
             username: document.getElementById('Username').value,
-            // email: document.getElementById('Email').value,
+            email: document.getElementById('Email').value,
             password: document.getElementById('Password').value
           };
           
           // Send fetch request to your Flask backend
-          fetch('/register', {
+          fetch('/auth/login', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
