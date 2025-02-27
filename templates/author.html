@@ -1,4 +1,4 @@
-{% extends "layout/base.html" %} {% block title %}{{ author.name }} - RunAI
+{% extends "layout/base.html" %} {% block title %}{{ author.name }} - AI Expert & Contributor | RunAI
 Local{% endblock %} {% block content %}
 <div class="profile-section">
   <div class="container profile">
@@ -13,19 +13,13 @@ Local{% endblock %} {% block content %}
           class="dy-profile-pic"
         />
         <div>
-          <h2>{{ author.name }}</h2>
+          <h2>{{ author.first_name +' ' + author.last_name }}</h2>
           <div class="flex y-center">
-            <img
-              src="{{url_for('static', filename='icons/users.svg')}}"
-              loading="lazy"
-              width="16"
-              height="16"
-              alt=""
-            />
             <div class="username">
-              <span class="dy-follower-count">{{ author.followers }}</span>
-              Followers
+              @
+              <span class="dy-follower-count">{{ author.username }}</span>
             </div>
+            <div class="bio">{{ author.bio }}</div>
           </div>
         </div>
       </div>
