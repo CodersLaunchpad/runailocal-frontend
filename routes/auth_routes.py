@@ -6,6 +6,7 @@ import jwt  # Assuming JWT is used for token encoding/decoding
 import time
 from settings import settings
 
+
 auth_blueprint = Blueprint('auth', __name__)
 
 
@@ -110,13 +111,15 @@ def api_register():
         role_default = "normal"
         password_form = data['password']
         confirmedPassword_form = data['confirmedPassword']
-
-        # Assuming IP and LOG_TOKEN are defined somewhere
-        # headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + LOG_TOKEN}
+        
+        # Get profile picture from form data if it exists
+        profile_picture_data = data.get('profilePicture')
+        
+        # Prepare the headers for the API request
         headers = {'Content-Type': 'application/json'}
-        # headers = {'Content-Type': 'application/x-www-form-urlencoded'}
+        
+        # Prepare the basic payload
         payload = {
-            # 'email': email_form, 
             'first_name': firstName_form,
             'last_name': lastName_form,
             'username': username_form,
@@ -125,18 +128,26 @@ def api_register():
             'user_type': role_default,
             'password': password_form,
             'is_active': True,
-
         }
+        
+        # If profile picture was uploaded, add it to the payload
+        if profile_picture_data:
+            # The profile picture is already base64 encoded from the frontend
+            payload['profile_picture'] = profile_picture_data
+        else:
+            # Generate initials for avatar if no profile picture is provided
+            initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
+            
+            # We'll just send the initials to the API and let it generate the avatar
+            # Alternatively, we could generate the avatar here and send the base64
+            payload['profile_picture_initials'] = initials
 
         print("payload to send: ", payload)
 
         response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
-        # response = requests.post(f'{settings.API_URL}/users/register', data=payload, headers=headers)
 
         if response.status_code == 200:
-            #print(response.json())
             access_token = response.json().get('access_token')
-            # refresh_token = response.json().get('refresh_token')
             refresh_token = response.json().get('access_token')
 
             session.clear()
@@ -158,34 +169,34 @@ def api_register():
             session['isLoggedIn'] = "true"
             
             # Add additional user info to the session for navbar display
-            # This simulates our user object that would be used in templates
             session['name'] = username
-            session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
             
-
+            # Use the profile picture from the response if available, otherwise use default
+            if 'profile_picture_url' in response.json():
+                session['profile_picture'] = response.json().get('profile_picture_url')
+            else:
+                # Fallback to default
+                session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
+            
             # Prepare the response to send to the frontend
             response_data = {
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'role': role,  # Include role in response
-                'user_id': user_id,  # Include org_id in response
-                'username': username,  # Include org_id in response
+                'role': role,
+                'user_id': user_id,
+                'username': username,
                 'success': True
             }
             print("Token Data is: ", response_data)
-            #return redirect(url_for('home')) 
             return jsonify(response_data), 200
-            #return jsonify(response_data), 200
-        # elif response.status_code == 500:
-        #     return jsonify({'error': 'Failed to authenticate with the external API', 'backend': response.json()}), 500
         else:
             print("Something not right: ", response.json())
             return jsonify(response.json()), response.status_code
-    # except requests.RequestException as e:
     except Exception as e:
         # Handle request exceptions (e.g., connection errors)
         print("Error: ", str(e))
         return jsonify({'error': str(e)}), 500
+    
 
 @auth_blueprint.route('/auth/check-availability', methods=['GET'])
 def flask_check_availability():
