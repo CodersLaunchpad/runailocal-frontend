@@ -4466,10 +4466,35 @@ html {
     position: relative;
 }
 
+.slider_slider-wrapper {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 30px;
+}
+
+.swiper-wrapper {
+  display:flex;
+}
+
   .swiper-slide {
     overflow: hidden;
     transform: scale(0.92)!important;
-    opacity: 0.7;
+}
+
+.swiper-slide {
+  position: relative;
+  z-index: 0;
+  flex: 0 0 auto;
+  transition-property: transform;
+  transition-duration: 300ms;
+  transition-timing-function: ease;
+}
+
+.slider-image {
+  opacity: 0.2;
+    transition-property: opacity;
+    transition-duration: 500ms;
+    transition-timing-function: ease;
 }
 
 .swiper-slide-active {
