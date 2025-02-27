@@ -1,11 +1,16 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash
+from settings import settings
 from datetime import datetime
 import json
 import os
 import random
+from routes import dummy_blueprint, auth_blueprint
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key'
+
+app.register_blueprint(dummy_blueprint)
+app.register_blueprint(auth_blueprint)
 
 # Dictionary-based data storage
 class DataStore:

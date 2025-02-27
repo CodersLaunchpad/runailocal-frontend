@@ -94,3 +94,36 @@ function showToast(message) {
         }, 300);
     }, 3000);
 }
+
+//toggle button disable/enable state (to prevent multiple fetch requests being sent whilst user is waiting)
+/*
+HOW TO USE:
+    // To disable a button:
+    const loginButton = document.getElementById('login-button');
+    toggleButtonState(loginButton, true, 'Logging in...');
+
+    // To re-enable it:
+    toggleButtonState(loginButton, false);
+*/
+function toggleButtonState(button, isDisabled, loadingText = null) {
+    const originalText = button.value;
+    
+    if (isDisabled) {
+      button.disabled = true;
+      if (loadingText) {
+        // Store the original text as a data attribute if it's not already there
+        if (!button.dataset.originalText) {
+          button.dataset.originalText = originalText;
+        }
+        button.value = loadingText;
+      }
+    } else {
+      button.disabled = false;
+      // Restore original text if it was changed
+      if (button.dataset.originalText) {
+        button.value = button.dataset.originalText;
+        // Clean up the data attribute
+        delete button.dataset.originalText;
+      }
+    }
+  }

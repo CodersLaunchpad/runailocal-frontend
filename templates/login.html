@@ -8,9 +8,9 @@
 >
   <head>
     <meta charset="utf-8" />
-    <title>register</title>
-    <meta content="register" property="og:title" />
-    <meta content="register" property="twitter:title" />
+    <title>Login - RunAILocal</title>
+    <meta content="Login - RunAILocal" property="og:title" />
+    <meta content="Login - RunAILocal" property="twitter:title" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <meta content="Webflow" name="generator" />
     <link
@@ -75,7 +75,7 @@
         <div class="auth-container">
           <div>
             <div class="bold-text text-32">Welcome</div>
-            <h2 class="auth-heading">Create an Account</h2>
+            <h2 class="auth-heading">Log Into Your Account</h2>
           </div>
           <div class="w-form">
             <form
@@ -150,7 +150,7 @@
             </div>
           </div>
           <div class="black-70-text">
-            have an account? <a href="#" class="auth-link">Login here</a>
+            Not got an account? <a href="/register" class="auth-link">Sign up here</a>
           </div>
         </div>
       </div>
@@ -165,5 +165,86 @@
       src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/js/webflow.7c6259c4.f1d3e05765761444.js"
       type="text/javascript"
     ></script>
+    
+    <!-- Include the global JavaScript file -->
+    <script src="{{ url_for('static', filename='js/global.js') }}" type="text/javascript"></script>
+    
+    <!-- Add our custom registration script -->
+    <script type="text/javascript">
+      // The toggleButtonState function is now imported from global.js
+
+      // Add event listener when DOM is fully loaded
+      document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('email-form');
+        const submitButton = form.querySelector('input[type="submit"]');
+        
+        form.addEventListener('submit', function(event) {
+          // Prevent the default form submission
+          event.preventDefault();
+          
+          // Disable the button and change text (using function from global.js)
+          toggleButtonState(submitButton, true, 'Loading...');
+          
+          // Get form data
+          const formData = {
+            username: document.getElementById('Username').value,
+            // email: document.getElementById('Email').value,
+            password: document.getElementById('Password').value
+          };
+          
+          // Send fetch request to your Flask backend
+          fetch('/register', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+          })
+          .then(response => {
+            if (!response.ok) {
+              // If the server response was not ok, throw an error
+              return response.json().then(data => {
+                throw new Error(data.message || 'Registration failed');
+              });
+            }
+            return response.json();
+          })
+          .then(data => {
+            // Handle successful registration
+            console.log('Registration successful:', data);
+            
+            // Show success message
+            const successMessage = document.querySelector('.w-form-done');
+            const formBlock = document.querySelector('.w-form');
+            
+            if (successMessage && formBlock) {
+              formBlock.style.display = 'none';
+              successMessage.style.display = 'block';
+            }
+            
+            // Redirect user or perform other actions based on the response
+            // For example, redirect to login or dashboard:
+            // window.location.href = '/login';
+          })
+          .catch(error => {
+            // Handle errors
+            console.error('Registration error:', error);
+            
+            // Show error message
+            const errorMessage = document.querySelector('.w-form-fail');
+            const errorText = errorMessage.querySelector('div');
+            
+            if (errorMessage && errorText) {
+              errorText.textContent = error.message || 'Something went wrong while submitting the form.';
+              errorMessage.style.display = 'block';
+            }
+          })
+          .finally(() => {
+            // Re-enable the button regardless of outcome (using function from global.js)
+            toggleButtonState(submitButton, false);
+          });
+        });
+      });
+    </script>
   </body>
 </html>
