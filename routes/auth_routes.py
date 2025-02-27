@@ -219,7 +219,8 @@ def api_register():
     
 @auth_blueprint.route('/logout')
 def logout():
-    session.pop('user_id', None)
+    # session.pop('user_id', None)
+    session.clear()
     return redirect(url_for('article.home'))
 
 
