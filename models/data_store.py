@@ -6,16 +6,22 @@ class DataStore:
         self.users = [
             {
                 "id": 1,
-                "name": "Saif Rana",
+                "username": "saif_r",
+                "first_name":"Saif",
+                "last_name":"Rana",
                 "email": "demo@runai.local",
                 "password": "password123",  # In a real app, this would be hashed
+                "bio":"He is a good guy talking about AI",
                 "profile_picture": "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg",
                 "followers": 1000000
             },
             {
                 "id": 2,
-                "name": "Asil Nasiri",
+                "username": "asil_bastaki",
+                "first_name":"Asil",
+                "last_name":"Nasiri",
                 "email": "demo@runai.local",
+                "bio":"No bio",
                 "password": "password123",  # In a real app, this would be hashed
                 "profile_picture": "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg",
                 "followers": 8000
@@ -267,7 +273,10 @@ class DataStore:
         if author:
             enriched["author"] = {
                 "id": author["id"],
-                "name": author["name"],
+                "username": author["username"],
+                "first_name": author["first_name"],
+                "last_name": author["last_name"],
+                "bio": author["bio"],
                 "profile_picture": author["profile_picture"],
                 "followers": author["followers"]
             }

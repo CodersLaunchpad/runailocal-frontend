@@ -61,7 +61,7 @@ def api_login():
             
             # Add additional user info to the session for navbar display
             # This simulates our user object that would be used in templates
-            session['name'] = username
+            session['username'] = username
             session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
             
 
