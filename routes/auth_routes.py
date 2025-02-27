@@ -187,6 +187,50 @@ def api_register():
         print("Error: ", str(e))
         return jsonify({'error': str(e)}), 500
 
+@auth_blueprint.route('/auth/check-availability', methods=['GET'])
+def flask_check_availability():
+    # Get the check type and value from the query parameters
+    check_type = request.args.get('check_type')
+    value = request.args.get('value')
+
+    # Validate parameters
+    if not check_type or not value:
+        return jsonify({
+            "available": False,
+            "message": "Missing required parameters: check_type and value are needed."
+        }), 400
+
+    # Look up the mapping from the Pydantic settings
+    mapping = settings.check_mapping.get(check_type)
+    if not mapping:
+        return jsonify({
+            "available": False,
+            "message": "Invalid check type provided."
+        }), 400
+
+    # Prepare the parameters for the FastAPI endpoint
+    fastapi_params = {
+        "collection": mapping["collection"],
+        "field": mapping["field"],
+        "value": value
+    }
+
+    fastapi_url = f"{settings.API_URL}/auth/check-availability"  # Assuming API_URL is also in your settings
+    try:
+        response = requests.get(fastapi_url, params=fastapi_params)
+        if response.status_code == 200:
+            data = response.json()
+            return jsonify(data), 200
+        else:
+            return jsonify({
+                "available": False,
+                "message": "Error contacting availability service."
+            }), response.status_code
+    except Exception:
+        return jsonify({
+            "available": False,
+            "message": "Unable to check availability currently."
+        }), 500
 
 
 def token_required(f):

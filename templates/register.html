@@ -93,7 +93,8 @@
                     src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                     loading="lazy"
                     alt=""
-                  /><input
+                  />
+                  <input
                     class="comment-input w-input"
                     maxlength="256"
                     name="First-Name"
@@ -109,7 +110,8 @@
                     src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                     loading="lazy"
                     alt=""
-                  /><input
+                  />
+                  <input
                     class="comment-input w-input"
                     maxlength="256"
                     name="Last-Name"
@@ -126,7 +128,8 @@
                   src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                   loading="lazy"
                   alt=""
-                /><input
+                />
+                <input
                   class="comment-input w-input"
                   maxlength="256"
                   name="Username"
@@ -136,13 +139,16 @@
                   id="Username"
                   required=""
                 />
+                <!-- This span will show the username availability status -->
+                <span id="username-status" style="font-size: 0.9em; margin-left: 8px;"></span>
               </div>
               <div class="general-input-wrap">
                 <img
                   src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                   loading="lazy"
                   alt=""
-                /><input
+                />
+                <input
                   class="comment-input w-input"
                   maxlength="256"
                   name="Email"
@@ -152,13 +158,16 @@
                   id="Email"
                   required=""
                 />
+                <!-- This span will show the email availability status -->
+                <span id="email-status" style="font-size: 0.9em; margin-left: 8px;"></span>
               </div>
               <div class="general-input-wrap">
                 <img
                   src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                   loading="lazy"
                   alt=""
-                /><input
+                />
+                <input
                   class="comment-input w-input"
                   maxlength="256"
                   name="Region"
@@ -174,7 +183,8 @@
                   src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                   loading="lazy"
                   alt=""
-                /><input
+                />
+                <input
                   class="comment-input w-input"
                   maxlength="256"
                   name="Password"
@@ -190,7 +200,8 @@
                   src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
                   loading="lazy"
                   alt=""
-                /><input
+                />
+                <input
                   class="comment-input w-input"
                   maxlength="256"
                   name="Confirm-Password"
@@ -201,8 +212,8 @@
                   required=""
                 />
               </div>
-              <label class="w-checkbox checkbox-field"
-                ><input
+              <label class="w-checkbox checkbox-field">
+                <input
                   type="checkbox"
                   name="terms-and-conditions"
                   id="terms-and-conditions"
@@ -214,9 +225,10 @@
                   for="terms-and-conditions"
                   >I confirm that I have read and agree to the
                   <a href="#" class="auth-link">terms and conditions.</a></span
-                ></label
-              ><label class="w-checkbox checkbox-field"
-                ><input
+                >
+              </label>
+              <label class="w-checkbox checkbox-field">
+                <input
                   type="checkbox"
                   name="copyright-guidelines"
                   id="copyright-guidelines"
@@ -229,8 +241,9 @@
                   >I confirm that I will not post any content that infringes on
                   copyright and that I will adhere to the copyright
                   guidelines.</span
-                ></label
-              ><input
+                >
+              </label>
+              <input
                 type="submit"
                 data-wait="Please wait..."
                 class="auth-primary-btn w-button"
@@ -260,88 +273,122 @@
       src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/js/webflow.7c6259c4.f1d3e05765761444.js"
       type="text/javascript"
     ></script>
-
     <!-- Include the global JavaScript file -->
     <script src="{{ url_for('static', filename='js/script.js') }}" type="text/javascript"></script>
     
-    <!-- Add our custom login script -->
+    <!-- Add our custom registration and availability checking script -->
     <script type="text/javascript">
-      // Add event listener when DOM is fully loaded
+      // Debounce function to limit the rate of API calls on keyup events
+      function debounce(func, wait) {
+        let timeout;
+        return function(...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+      }
+      
       document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('email-form');
         if (!form) return;
         
+        // --- Availability Check Code ---
+        const usernameInput = document.getElementById('Username');
+        const emailInput = document.getElementById('Email');
+        const usernameStatus = document.getElementById('username-status');
+        const emailStatus = document.getElementById('email-status');
+        
+        // Helper function to check availability
+        function checkAvailability(checkType, value, statusElem) {
+          // Clear status if value is empty
+          if (!value.trim()) {
+            statusElem.textContent = '';
+            return;
+          }
+          fetch(`/auth/check-availability?check_type=${checkType}&value=${encodeURIComponent(value)}`)
+            .then(response => response.json())
+            .then(data => {
+              statusElem.textContent = data.message;
+              statusElem.style.color = data.available ? 'green' : 'red';
+            })
+            .catch(err => {
+              statusElem.textContent = 'Error checking availability';
+              statusElem.style.color = 'red';
+            });
+        }
+        
+        // Add event listeners with debouncing (500ms)
+        usernameInput.addEventListener('keyup', debounce(function(e) {
+          checkAvailability('username', e.target.value, usernameStatus);
+        }, 500));
+        
+        emailInput.addEventListener('keyup', debounce(function(e) {
+          checkAvailability('useremail', e.target.value, emailStatus);
+        }, 500));
+        
+        // --- End Availability Check Code ---
+        
+        // Registration form submit handling (existing code)
         const submitButton = form.querySelector('input[type="submit"]');
         
         form.addEventListener('submit', function(event) {
-          // Prevent the default form submission
           event.preventDefault();
           
-          // Disable the button and change text (using function from global.js)
+          // Disable the submit button and update text
           toggleButtonState(submitButton, true, 'Signing in...');
           
-          // Get form data
+          // Gather form data
           const formData = {
             firstName: document.getElementById('First-Name').value,
             lastName: document.getElementById('Last-Name').value,
-            username: document.getElementById('Username').value,
-            email: document.getElementById('Email').value,
+            username: usernameInput.value,
+            email: emailInput.value,
             region: document.getElementById('Region').value,
             password: document.getElementById('Password').value,
             confirmedPassword: document.getElementById('Confirm-Password').value
           };
           
-          // Send fetch request to your Flask backend
+          // Send fetch request to your Flask backend for registration
           fetch('/auth/register', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify(formData),
-            credentials: 'same-origin' // Important for session cookies
+            credentials: 'same-origin'
           })
           .then(response => {
             if (!response.ok) {
               return response.json().then(data => {
-                throw new Error(data.error || 'Login failed');
+                throw new Error(data.error || 'Registration failed');
               });
             }
             return response.json();
           })
           .then(data => {
             if (data.success) {
-              // Show success message
               const successMessage = document.querySelector('.w-form-done');
-              const formBlock = document.querySelector('.email-form');
-              
+              const formBlock = document.querySelector('.auth-form-section');
               if (successMessage && formBlock) {
                 formBlock.style.display = 'none';
                 successMessage.style.display = 'block';
               }
-              
-              // Redirect to home page on successful login after a short delay
               setTimeout(function() {
                 window.location.href = '/';
               }, 1500);
             } else {
-              throw new Error(data.error || 'Login failed');
+              throw new Error(data.error || 'Registration failed');
             }
           })
           .catch(error => {
-            // Handle errors
-            console.error('Login error:', error);
-            
-            // Show error message
+            console.error('Registration error:', error);
             const errorMessage = document.querySelector('.w-form-fail');
             const errorText = errorMessage.querySelector('div');
-            
             if (errorMessage && errorText) {
-              errorText.textContent = error.message || 'Something went wrong while logging in.';
+              errorText.textContent = error.message || 'Something went wrong while registering.';
               errorMessage.style.display = 'block';
             }
           })
           .finally(() => {
-            // Re-enable the button regardless of outcome
             toggleButtonState(submitButton, false);
           });
         });
