@@ -3302,6 +3302,7 @@ html {
     align-items: center;
     text-decoration: none;
     display: flex;
+    flex-grow: 1;
   }
   
   .article-author-name {
@@ -3564,7 +3565,8 @@ html {
   }
   
   .profile-section {
-    margin-top: 21px;
+    margin-top: 20px;
+    margin-bottom: 20px;
   }
   
   .dy-profile-pic {
@@ -3579,7 +3581,7 @@ html {
   
   .profile-header-wrap {
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 10px;
     display: flex;
   }
@@ -3656,6 +3658,10 @@ html {
   
   .content-wrap {
     position: relative;
+    height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 16px;
   }
   
   .profile-post-grid-title {
@@ -3701,8 +3707,8 @@ html {
     justify-content: center;
     align-items: center;
     max-width: 200px;
-    margin-left: auto;
-    margin-right: auto;
+    /* margin-left: auto; */
+    /* margin-right: auto; */
     padding: 10px 24px;
     font-weight: 400;
     display: flex;
