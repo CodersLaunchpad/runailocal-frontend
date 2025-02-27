@@ -94,6 +94,100 @@ def logout():
     session.pop('user_id', None)
     return redirect(url_for('article.home'))
 
+@auth_blueprint.route('/auth/register', methods=['POST'])
+def api_register():
+    try:
+        data = request.json
+        
+        if 'email' not in data or 'password' not in data:
+            return jsonify({'error': 'Missing Email or password'}), 400
+
+        firstName_form = data['firstName']
+        lastName_form = data['lastName']
+        username_form = data['username']
+        email_form = data['email']
+        region_form = data['region']
+        role_default = "normal"
+        password_form = data['password']
+        confirmedPassword_form = data['confirmedPassword']
+
+        # Assuming IP and LOG_TOKEN are defined somewhere
+        # headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + LOG_TOKEN}
+        headers = {'Content-Type': 'application/json'}
+        # headers = {'Content-Type': 'application/x-www-form-urlencoded'}
+        payload = {
+            # 'email': email_form, 
+            'first_name': firstName_form,
+            'last_name': lastName_form,
+            'username': username_form,
+            'email': email_form,
+            'region': region_form,
+            'user_type': role_default,
+            'password': password_form,
+            'is_active': True,
+
+        }
+
+        print("payload to send: ", payload)
+
+        response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
+        # response = requests.post(f'{settings.API_URL}/users/register', data=payload, headers=headers)
+
+        if response.status_code == 200:
+            #print(response.json())
+            access_token = response.json().get('access_token')
+            # refresh_token = response.json().get('refresh_token')
+            refresh_token = response.json().get('access_token')
+
+            session.clear()
+
+            # Store the tokens in session
+            session['access_token'] = access_token
+            session['refresh_token'] = refresh_token
+
+            # Optional: Decode the access token to extract user-specific information
+            decoded_access_token = jwt.decode(access_token, options={"verify_signature": False})
+            role = decoded_access_token.get('type')
+            user_id = decoded_access_token.get('id')
+            username = decoded_access_token.get('sub')
+
+            # Include role and org_id in session if needed
+            session['role'] = role
+            session['user_id'] = user_id
+            session['username'] = username
+            session['isLoggedIn'] = "true"
+            
+            # Add additional user info to the session for navbar display
+            # This simulates our user object that would be used in templates
+            session['name'] = username
+            session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
+            
+
+            # Prepare the response to send to the frontend
+            response_data = {
+                'access_token': access_token,
+                'refresh_token': refresh_token,
+                'role': role,  # Include role in response
+                'user_id': user_id,  # Include org_id in response
+                'username': username,  # Include org_id in response
+                'success': True
+            }
+            print("Token Data is: ", response_data)
+            #return redirect(url_for('home')) 
+            return jsonify(response_data), 200
+            #return jsonify(response_data), 200
+        # elif response.status_code == 500:
+        #     return jsonify({'error': 'Failed to authenticate with the external API', 'backend': response.json()}), 500
+        else:
+            print("Something not right: ", response.json())
+            return jsonify(response.json()), response.status_code
+    # except requests.RequestException as e:
+    except Exception as e:
+        # Handle request exceptions (e.g., connection errors)
+        print("Error: ", str(e))
+        return jsonify({'error': str(e)}), 500
+
+
 
 def token_required(f):
     @wraps(f)
