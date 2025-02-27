@@ -1,5 +1,5 @@
-{% extends "layout/base.html" %} {% block title %}{{ author.name }} - AI Expert & Contributor | RunAI
-Local{% endblock %} {% block content %}
+{% extends "layout/base.html" %} {% block title %}{{ author.username }} - AI
+Expert & Contributor | RunAI Local{% endblock %} {% block content %}
 <div class="profile-section">
   <div class="container profile">
     <div class="profile-header-wrap">
@@ -9,7 +9,7 @@ Local{% endblock %} {% block content %}
           loading="lazy"
           width="80"
           height="80"
-          alt="{{ author.name }}"
+          alt="{{ author.username }}"
           class="dy-profile-pic"
         />
         <div>

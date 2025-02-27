@@ -41,11 +41,11 @@ Local{% endblock %} {% block content %}
           loading="lazy"
           width="48"
           height="48"
-          alt="{{ article.author.name }}"
+          alt="{{ article.author.username }}"
           class="dy-author-img"
         />
         <div>
-          <h3 class="dy-author-name">{{ article.author.name }}</h3>
+          <h3 class="dy-author-name">{{ article.author.username }}</h3>
           <div class="flex">
             <img
               src="{{url_for('static', filename='icons/users.svg')}}"
@@ -126,11 +126,11 @@ Local{% endblock %} {% block content %}
               loading="lazy"
               width="48"
               height="48"
-              alt="{{ comment.user.name }}"
+              alt="{{ comment.user.username }}"
               class="dy-author-img"
             />
             <div>
-              <h3 class="dy-commenter-name">{{ comment.user.name }}</h3>
+              <h3 class="dy-commenter-name">{{ comment.user.username }}</h3>
               <div class="flex">
                 <img
                   src="{{url_for('static', filename='icons/calendar.svg')}}"
@@ -172,11 +172,11 @@ Local{% endblock %} {% block content %}
                   loading="lazy"
                   width="48"
                   height="48"
-                  alt="{{ reply.user.name }}"
+                  alt="{{ reply.user.username }}"
                   class="dy-author-img"
                 />
                 <div>
-                  <h3 class="dy-commenter-name">{{ reply.user.name }}</h3>
+                  <h3 class="dy-commenter-name">{{ reply.user.username }}</h3>
                   <div class="flex">
                     <img
                       src="{{url_for('static', filename='icons/calendar.svg')}}"
@@ -334,11 +334,11 @@ Local{% endblock %} {% block content %}
                     loading="lazy"
                     width="36"
                     height="36"
-                    alt="{{ related_article.author.name }}"
+                    alt="{{ related_article.author.username }}"
                     class="dy-author-img"
                   />
                   <div class="article-author-name">
-                    {{ related_article.author.name }}
+                    {{ related_article.author.username }}
                   </div>
                 </a>
                 <div class="article-small-info-wrap">

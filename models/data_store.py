@@ -318,7 +318,7 @@ class DataStore:
             if user:
                 enriched["user"] = {
                     "id": user["id"],
-                    "name": user["name"],
+                    "username": user["username"],
                     "profile_picture": user["profile_picture"]
                 }
             
@@ -332,7 +332,7 @@ class DataStore:
                 if reply_user:
                     enriched_reply["user"] = {
                         "id": reply_user["id"],
-                        "name": reply_user["name"],
+                        "username": reply_user["username"],
                         "profile_picture": reply_user["profile_picture"]
                     }
                 enriched_replies.append(enriched_reply)
