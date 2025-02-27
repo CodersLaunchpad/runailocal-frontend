@@ -10,6 +10,39 @@ from settings import settings
 auth_blueprint = Blueprint('auth', __name__)
 
 
+# Add this fixed function to your auth_routes.py file
+
+def store_profile_image_base64(data):
+    """
+    Store profile image base64 data in session
+    and return it for use in the response
+    """
+    profile_picture_base64 = None
+    
+    # Check for base64 data in the response
+    if 'profile_picture_base64' in data:
+        profile_picture_base64 = data['profile_picture_base64']
+        session['profile_picture_base64'] = profile_picture_base64
+    
+    # Check for profile picture data in form submission
+    elif 'profilePicture' in data and data['profilePicture']:
+        profile_picture_data = data['profilePicture']
+        
+        # Add proper prefix if missing
+        if profile_picture_data and not profile_picture_data.startswith('data:'):
+            profile_picture_data = 'data:image/jpeg;base64,' + profile_picture_data
+        
+        profile_picture_base64 = profile_picture_data
+        session['profile_picture_base64'] = profile_picture_data
+    
+    # Check if the profile_picture URL is actually a data URL
+    elif 'profile_picture' in data and data['profile_picture'] and isinstance(data['profile_picture'], str) and data['profile_picture'].startswith('data:'):
+        profile_picture_base64 = data['profile_picture']
+        session['profile_picture_base64'] = profile_picture_base64
+    
+    return profile_picture_base64
+
+
 @auth_blueprint.route('/auth/login', methods=['POST'])
 def api_login():
     try:
@@ -22,33 +55,28 @@ def api_login():
         email_form = data['email']
         password_form = data['password']
 
-        # Assuming IP and LOG_TOKEN are defined somewhere
-        # headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + LOG_TOKEN}
         headers = {'Content-Type': 'application/x-www-form-urlencoded'}
         payload = {
-            # 'email': email_form, 
             'username': username_form,
             'password': password_form
         }
 
-        print("payload to send: ", payload)
-
-        # response = requests.post(f'{settings.API_URL}/auth/token', json=payload, headers=headers)
         response = requests.post(f'{settings.API_URL}/auth/token', data=payload, headers=headers)
 
         if response.status_code == 200:
-            #print(response.json())
-            access_token = response.json().get('access_token')
-            # refresh_token = response.json().get('refresh_token')
-            refresh_token = response.json().get('access_token')
+            response_data = response.json()
+            access_token = response_data.get('access_token')
+            refresh_token = response_data.get('access_token')
+            profile_picture_base64 = response_data.get('profile_picture_base64')
 
             session.clear()
 
             # Store the tokens in session
             session['access_token'] = access_token
             session['refresh_token'] = refresh_token
+            session['profile_picture_base64'] = profile_picture_base64
 
-            # Optional: Decode the access token to extract user-specific information
+            # Decode the token to get user info
             decoded_access_token = jwt.decode(access_token, options={"verify_signature": False})
             role = decoded_access_token.get('type')
             user_id = decoded_access_token.get('id')
@@ -60,40 +88,29 @@ def api_login():
             session['username'] = username
             session['isLoggedIn'] = "true"
             
-            # Add additional user info to the session for navbar display
-            # This simulates our user object that would be used in templates
-            session['username'] = username
-            session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
-            
+            # Set a default profile picture URL if not provided
+            if 'profile_picture' not in session or not session['profile_picture']:
+                session['profile_picture'] = "https://cdn.pixabay.com/photo/2021/07/02/04/48/user-6380868_1280.png"
 
             # Prepare the response to send to the frontend
             response_data = {
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'role': role,  # Include role in response
-                'user_id': user_id,  # Include org_id in response
-                'username': username,  # Include org_id in response
+                'role': role,
+                'user_id': user_id,
+                'username': username,
                 'success': True
             }
-            print("Token Data is: ", response_data)
-            #return redirect(url_for('home')) 
+            
+            # Add profile_picture_base64 to the response if available
+            if profile_picture_base64:
+                response_data['profile_picture_base64'] = profile_picture_base64
+
             return jsonify(response_data), 200
-            #return jsonify(response_data), 200
-        # elif response.status_code == 500:
-        #     return jsonify({'error': 'Failed to authenticate with the external API', 'backend': response.json()}), 500
         else:
-            print("Something not right: ", response.json())
             return jsonify(response.json()), response.status_code
-    # except requests.RequestException as e:
     except Exception as e:
-        # Handle request exceptions (e.g., connection errors)
-        print("Error: ", str(e))
         return jsonify({'error': str(e)}), 500
-    
-@auth_blueprint.route('/logout')
-def logout():
-    session.pop('user_id', None)
-    return redirect(url_for('article.home'))
 
 @auth_blueprint.route('/auth/register', methods=['POST'])
 def api_register():
@@ -134,21 +151,21 @@ def api_register():
         if profile_picture_data:
             # The profile picture is already base64 encoded from the frontend
             payload['profile_picture'] = profile_picture_data
+            
+            # Store it in the original request data for later processing
+            data['profile_picture_base64'] = profile_picture_data
         else:
             # Generate initials for avatar if no profile picture is provided
             initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
             
-            # We'll just send the initials to the API and let it generate the avatar
-            # Alternatively, we could generate the avatar here and send the base64
             payload['profile_picture_initials'] = initials
-
-        print("payload to send: ", payload)
 
         response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
 
         if response.status_code == 200:
-            access_token = response.json().get('access_token')
-            refresh_token = response.json().get('access_token')
+            response_data = response.json()
+            access_token = response_data.get('access_token')
+            refresh_token = response_data.get('access_token')
 
             session.clear()
 
@@ -156,28 +173,30 @@ def api_register():
             session['access_token'] = access_token
             session['refresh_token'] = refresh_token
 
-            # Optional: Decode the access token to extract user-specific information
+            # Decode the token to get user info
             decoded_access_token = jwt.decode(access_token, options={"verify_signature": False})
             role = decoded_access_token.get('type')
             user_id = decoded_access_token.get('id')
             username = decoded_access_token.get('sub')
 
-            # Include role and org_id in session if needed
+            # Store user info in session
             session['role'] = role
             session['user_id'] = user_id
             session['username'] = username
             session['isLoggedIn'] = "true"
-            
-            # Add additional user info to the session for navbar display
             session['name'] = username
             
-            # Use the profile picture from the response if available, otherwise use default
-            if 'profile_picture_url' in response.json():
-                session['profile_picture'] = response.json().get('profile_picture_url')
-            else:
-                # Fallback to default
-                session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
+            # Combine request and response data for processing profile image
+            combined_data = {**data, **response_data}
+            profile_picture_base64 = store_profile_image_base64(combined_data)
             
+            # Set a default profile picture URL if not provided
+            if 'profile_picture' not in session or not session['profile_picture']:
+                if 'profile_picture_url' in response_data:
+                    session['profile_picture'] = response_data.get('profile_picture_url')
+                else:
+                    session['profile_picture'] = "https://cdn.pixabay.com/photo/2021/07/02/04/48/user-6380868_1280.png"
+
             # Prepare the response to send to the frontend
             response_data = {
                 'access_token': access_token,
@@ -187,15 +206,122 @@ def api_register():
                 'username': username,
                 'success': True
             }
-            print("Token Data is: ", response_data)
+            
+            # Add profile_picture_base64 to the response if available
+            if profile_picture_base64:
+                response_data['profile_picture_base64'] = profile_picture_base64
             return jsonify(response_data), 200
         else:
-            print("Something not right: ", response.json())
             return jsonify(response.json()), response.status_code
     except Exception as e:
-        # Handle request exceptions (e.g., connection errors)
-        print("Error: ", str(e))
         return jsonify({'error': str(e)}), 500
+    
+@auth_blueprint.route('/logout')
+def logout():
+    session.pop('user_id', None)
+    return redirect(url_for('article.home'))
+
+# @auth_blueprint.route('/auth/register', methods=['POST'])
+# def api_register():
+#     try:
+#         data = request.json
+        
+#         if 'email' not in data or 'password' not in data:
+#             return jsonify({'error': 'Missing Email or password'}), 400
+
+#         firstName_form = data['firstName']
+#         lastName_form = data['lastName']
+#         username_form = data['username']
+#         email_form = data['email']
+#         region_form = data['region']
+#         role_default = "normal"
+#         password_form = data['password']
+#         confirmedPassword_form = data['confirmedPassword']
+        
+#         # Get profile picture from form data if it exists
+#         profile_picture_data = data.get('profilePicture')
+        
+#         # Prepare the headers for the API request
+#         headers = {'Content-Type': 'application/json'}
+        
+#         # Prepare the basic payload
+#         payload = {
+#             'first_name': firstName_form,
+#             'last_name': lastName_form,
+#             'username': username_form,
+#             'email': email_form,
+#             'region': region_form,
+#             'user_type': role_default,
+#             'password': password_form,
+#             'is_active': True,
+#         }
+        
+#         # If profile picture was uploaded, add it to the payload
+#         if profile_picture_data:
+#             # The profile picture is already base64 encoded from the frontend
+#             payload['profile_picture'] = profile_picture_data
+#         else:
+#             # Generate initials for avatar if no profile picture is provided
+#             initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
+            
+#             # We'll just send the initials to the API and let it generate the avatar
+#             # Alternatively, we could generate the avatar here and send the base64
+#             payload['profile_picture_initials'] = initials
+
+#         print("payload to send: ", payload)
+
+#         response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
+
+#         if response.status_code == 200:
+#             access_token = response.json().get('access_token')
+#             refresh_token = response.json().get('access_token')
+
+#             session.clear()
+
+#             # Store the tokens in session
+#             session['access_token'] = access_token
+#             session['refresh_token'] = refresh_token
+
+#             # Optional: Decode the access token to extract user-specific information
+#             decoded_access_token = jwt.decode(access_token, options={"verify_signature": False})
+#             role = decoded_access_token.get('type')
+#             user_id = decoded_access_token.get('id')
+#             username = decoded_access_token.get('sub')
+
+#             # Include role and org_id in session if needed
+#             session['role'] = role
+#             session['user_id'] = user_id
+#             session['username'] = username
+#             session['isLoggedIn'] = "true"
+            
+#             # Add additional user info to the session for navbar display
+#             session['name'] = username
+            
+#             # Use the profile picture from the response if available, otherwise use default
+#             if 'profile_picture_url' in response.json():
+#                 session['profile_picture'] = response.json().get('profile_picture_url')
+#             else:
+#                 # Fallback to default
+#                 session['profile_picture'] = "https://cdn.pixabay.com/photo/2021/07/02/04/48/user-6380868_1280.png"
+            
+#             # Prepare the response to send to the frontend
+#             response_data = {
+#                 'access_token': access_token,
+#                 'refresh_token': refresh_token,
+#                 'role': role,
+#                 'user_id': user_id,
+#                 'username': username,
+#                 'success': True
+#             }
+#             print("Token Data is: ", response_data)
+#             return jsonify(response_data), 200
+#         else:
+#             print("Something not right: ", response.json())
+#             return jsonify(response.json()), response.status_code
+#     except Exception as e:
+#         # Handle request exceptions (e.g., connection errors)
+#         print("Error: ", str(e))
+#         return jsonify({'error': str(e)}), 500
     
 
 @auth_blueprint.route('/auth/check-availability', methods=['GET'])
