@@ -1,125 +1,155 @@
 <!-- footer.html -->
 <footer class="footer">
-    <div class="container">
-      <img
-        src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc146233c385ee5bc69b6_logo-white.svg"
-        loading="lazy"
-        alt="run ai local logo"
-        class="white-logo"
-      />
-      <div class="flex sp-between">
-        <div class="motto-wrap">
-          <div class="motto">
-            Your AI Hub for Local Models &amp; Global Insights!
-          </div>
-        </div>
-        <div class="link-wrap">
-          <a href="{{ url_for('new_home') }}" class="link-block w-inline-block">
-            <div class="link">Home</div>
-          </a>
-          <a href="{{ url_for('about') }}" class="link-block w-inline-block">
-            <div class="link">About Us</div>
-          </a>
-          <a href="{{ url_for('login') }}" class="link-block w-inline-block">
-            <div class="link">Sign In</div>
-          </a>
-          <a href="{{ url_for('register') }}" class="link-block w-inline-block">
-            <div class="link">Register</div>
-          </a>
-          <a href="{{ url_for('disclaimer') }}" class="link-block w-inline-block">
-            <div class="link">Disclaimer</div>
-          </a>
-        </div>
-        <div class="link-wrap">
-          <a href="{{ url_for('categories') }}" class="link-block w-inline-block">
-            <div class="link">Categories</div>
-          </a>
-          <a href="{{ url_for('writers') }}" class="link-block w-inline-block">
-            <div class="link">Writers</div>
-          </a>
-          <a href="{{ url_for('saved_posts') }}" class="link-block w-inline-block">
-            <div class="link">Saved posts</div>
-          </a>
-          <a href="{{ url_for('profile') }}" class="link-block w-inline-block">
-            <div class="link">Profile</div>
-          </a>
-          <a href="{{ url_for('featured') }}" class="link-block w-inline-block">
-            <div class="link">Featured</div>
-          </a>
-        </div>
-        <div class="social-wrap">
-          <div>Follow Us</div>
-          <div class="flex sp-between margin-top">
-            <a
-              href="https://x.com/runailocal"
-              target="_blank"
-              class="w-inline-block"
-            >
-              <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b46a41b49f584776cb_twitter-alt%20(1)%201.svg"
-                loading="lazy"
-                width="24"
-                height="24"
-                alt="X (twitter)" 
-              />
-            </a>
-            <a
-              href="https://instagram.com/runailocal"
-              target="_blank"
-              class="w-inline-block"
-            >
-              <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b43e03157d426be6f8_instagram%20(1)%201.svg"
-                loading="lazy"
-                width="24"
-                height="24"
-                alt="Instagram" 
-              />
-            </a>
-            <a
-              href="https://youtube.com/runailocal"
-              target="_blank"
-              class="w-inline-block"
-            >
-              <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b4d3fbc2e3bcaf1492_youtube%201.svg"
-                loading="lazy"
-                width="24"
-                height="24"
-                alt="YouTube" 
-              />
-            </a>
-            <a
-              href="https://tiktok.com/runailocal"
-              target="_blank"
-              class="w-inline-block"
-            >
-              <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b43e03157d426be6c3_tik-tok%201.svg"
-                loading="lazy"
-                width="24"
-                height="24"
-                alt="tik tok" 
-              />
-            </a>
-            <a
-              href="https://linkedin.com/in/runailocal"
-              target="_blank"
-              class="w-inline-block"
-            >
-              <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b469259b1e48bdff86_linkedin%20(1)%201.svg"
-                loading="lazy"
-                width="24"
-                height="24"
-                alt="LinkedIn"
-              />
-            </a>
-          </div>
+  <div class="container">
+    <img
+      src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc146233c385ee5bc69b6_logo-white.svg"
+      loading="lazy"
+      alt="run ai local logo"
+      class="white-logo"
+    />
+    <div class="flex sp-between">
+      <div class="motto-wrap">
+        <div class="motto">
+          Your AI Hub for Local Models &amp; Global Insights!
         </div>
       </div>
-      <div class="text-center margin-top">
-        © 2025 Run AI Local. All rights reserved
+      <div class="link-wrap">
+        <a
+          href="{{ url_for('article.home') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Home</div>
+        </a>
+        <a
+          href="{{ url_for('static.about') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">About Us</div>
+        </a>
+        <a
+          href="{{ url_for('auth.api_login') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Sign In</div>
+        </a>
+        <a
+          href="{{ url_for('static.register') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Register</div>
+        </a>
+        <a
+          href="{{ url_for('static.disclaimer') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Disclaimer</div>
+        </a>
+      </div>
+      <div class="link-wrap">
+        <a
+          href="{{ url_for('category.categories') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Categories</div>
+        </a>
+        <a
+          href="{{ url_for('user.writers') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Writers</div>
+        </a>
+        <a
+          href="{{ url_for('article.saved_posts') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Saved posts</div>
+        </a>
+        <a
+          href="{{ url_for('user.profile') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Profile</div>
+        </a>
+        <a
+          href="{{ url_for('article.featured') }}"
+          class="link-block w-inline-block"
+        >
+          <div class="link">Featured</div>
+        </a>
+      </div>
+      <div class="social-wrap">
+        <div>Follow Us</div>
+        <div class="flex sp-between margin-top">
+          <a
+            href="https://x.com/runailocal"
+            target="_blank"
+            class="w-inline-block"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b46a41b49f584776cb_twitter-alt%20(1)%201.svg"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="X (twitter)"
+            />
+          </a>
+          <a
+            href="https://instagram.com/runailocal"
+            target="_blank"
+            class="w-inline-block"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b43e03157d426be6f8_instagram%20(1)%201.svg"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="Instagram"
+            />
+          </a>
+          <a
+            href="https://youtube.com/runailocal"
+            target="_blank"
+            class="w-inline-block"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b4d3fbc2e3bcaf1492_youtube%201.svg"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="YouTube"
+            />
+          </a>
+          <a
+            href="https://tiktok.com/runailocal"
+            target="_blank"
+            class="w-inline-block"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b43e03157d426be6c3_tik-tok%201.svg"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="tik tok"
+            />
+          </a>
+          <a
+            href="https://linkedin.com/in/runailocal"
+            target="_blank"
+            class="w-inline-block"
+          >
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bdc4b469259b1e48bdff86_linkedin%20(1)%201.svg"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="LinkedIn"
+            />
+          </a>
+        </div>
       </div>
     </div>
-  </footer>
+    <div class="text-center margin-top">
+      © 2025 Run AI Local. All rights reserved
+    </div>
+  </div>
+</footer>

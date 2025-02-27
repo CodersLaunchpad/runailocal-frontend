@@ -7,7 +7,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
       <form
         id="search-form"
         name="search-form"
-        action="{{ url_for('search') }}"
+        action="{{ url_for('article.search') }}"
         method="get"
         class="search-bar"
       >
@@ -42,7 +42,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <div role="list" class="w-dyn-items">
                 <div role="listitem" class="w-dyn-item">
                   <a
-                    href="{{ url_for('article', article_id=article.id) }}"
+                    href="{{ url_for('article.article', article_id=article.id) }}"
                     class="featured-post w-inline-block"
                   >
                     <img
@@ -183,7 +183,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             </button>
           </div>
           <a
-            href="{{ url_for('article', article_id=article.id) }}"
+            href="{{ url_for('article.article', article_id=article.id) }}"
             class="article-link"
           >
             <img
@@ -266,7 +266,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
         <form
           id="category-search-form"
           name="category-search-form"
-          action="{{ url_for('search_categories') }}"
+          action="{{ url_for('category.search_categories') }}"
           method="get"
           class="search-bar mini"
         >
@@ -292,14 +292,14 @@ Articles &amp; Insights{% endblock %} {% block content %}
     <!-- Category tabs - when clicked, it should update the articles shown below -->
     <div class="tab-menu">
       <a
-        href="{{ url_for('new_home', category='all') }}"
+        href="{{ url_for('article.home', category='all') }}"
         class="tab w-inline-block {{ 'active' if selected_category == 'all' else '' }}"
       >
         <div>All</div>
       </a>
       {% for category in categories %}
       <a
-        href="{{ url_for('new_home', category=category|lower|replace(' ', '-')) }}"
+        href="{{ url_for('article.home', category=category|lower|replace(' ', '-')) }}"
         class="tab w-inline-block {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
       >
         <div>{{ category }}</div>
@@ -332,7 +332,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             </button>
           </div>
           <a
-            href="{{ url_for('article', article_id=article.id) }}"
+            href="{{ url_for('article.article', article_id=article.id) }}"
             class="article-link"
           >
             <img
@@ -344,7 +344,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <a
-                  href="{{ url_for('author', author_id=article.author.id) }}"
+                  href="{{ url_for('user.author', author_id=article.author.id) }}"
                   class="article-author-details w-inline-block"
                 >
                   <img
@@ -418,7 +418,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
         </div>
         {% if current_page < total_pages %}
         <a
-          href="{{ url_for('new_home', category=selected_category, page=current_page+1) }}"
+          href="{{ url_for('article.home', category=selected_category, page=current_page+1) }}"
           aria-label="Next Page"
           class="w-pagination-next icon-button animated"
         >

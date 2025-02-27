@@ -33,7 +33,7 @@ Local{% endblock %} {% block content %}
   <div class="container">
     <div class="post-author-wrap">
       <a
-        href="{{ url_for('author', author_id=article.author.id) }}"
+        href="{{ url_for('user.author', author_id=article.author.id) }}"
         class="flex author-link"
       >
         <img
@@ -217,7 +217,7 @@ Local{% endblock %} {% block content %}
         >
           <form
             method="post"
-            action="{{ url_for('post_reply', comment_id=comment.id) }}"
+            action="{{ url_for('article.post_reply', comment_id=comment.id) }}"
             class="comment-input-wrap"
           >
             <div class="form-block w-form">
@@ -250,7 +250,7 @@ Local{% endblock %} {% block content %}
     {% if current_user %}
     <form
       method="post"
-      action="{{ url_for('post_comment', article_id=article.id) }}"
+      action="{{ url_for('article.post_comment', article_id=article.id) }}"
       class="comment-input-wrap"
     >
       <div class="form-block w-form">
@@ -273,7 +273,9 @@ Local{% endblock %} {% block content %}
     </form>
     {% else %}
     <div class="login-prompt">
-      <p>Please <a href="{{ url_for('login') }}">log in</a> to comment.</p>
+      <p>
+        Please <a href="{{ url_for('auth.api_login') }}">log in</a> to comment.
+      </p>
     </div>
     {% endif %}
   </div>
@@ -312,7 +314,7 @@ Local{% endblock %} {% block content %}
             </button>
           </div>
           <a
-            href="{{ url_for('article', article_id=article.id) }}"
+            href="{{ url_for('article.article', article_id=article.id) }}"
             class="article-link"
           >
             <img

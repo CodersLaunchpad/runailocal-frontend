@@ -59,6 +59,11 @@ def api_login():
             session['username'] = username
             session['isLoggedIn'] = "true"
             
+            # Add additional user info to the session for navbar display
+            # This simulates our user object that would be used in templates
+            session['name'] = username
+            session['profile_picture'] = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg"
+            
 
             # Prepare the response to send to the frontend
             response_data = {
@@ -66,11 +71,12 @@ def api_login():
                 'refresh_token': refresh_token,
                 'role': role,  # Include role in response
                 'user_id': user_id,  # Include org_id in response
-                'username': username  # Include org_id in response
+                'username': username,  # Include org_id in response
+                'success': True
             }
             print("Token Data is: ", response_data)
             #return redirect(url_for('home')) 
-            return jsonify({"success": True}), 200
+            return jsonify(response_data), 200
             #return jsonify(response_data), 200
         # elif response.status_code == 500:
         #     return jsonify({'error': 'Failed to authenticate with the external API', 'backend': response.json()}), 500
@@ -81,8 +87,12 @@ def api_login():
     except Exception as e:
         # Handle request exceptions (e.g., connection errors)
         print("Error: ", str(e))
-        return jsonify({'error': str(e)}), response.status_code
-
+        return jsonify({'error': str(e)}), 500
+    
+@auth_blueprint.route('/logout')
+def logout():
+    session.pop('user_id', None)
+    return redirect(url_for('article.home'))
 
 
 def token_required(f):

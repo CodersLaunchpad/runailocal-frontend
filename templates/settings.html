@@ -1,16 +1,18 @@
-{% extends "layout/base.html" %}
-
-{% block title %}Account Settings - RunAI Local{% endblock %}
-
-{% block content %}
+{% extends "layout/base.html" %} {% block title %}Account Settings - RunAI
+Local{% endblock %} {% block content %}
 <div class="profile-section">
   <div class="container profile">
     <div class="profile-header-wrap">
       <h2>Account Settings</h2>
     </div>
-    
+
     <div class="settings-form-container">
-      <form id="settings-form" method="post" action="{{ url_for('update_settings') }}" class="w-form">
+      <form
+        id="settings-form"
+        method="post"
+        action="{{ url_for('user.update_settings') }}"
+        class="w-form"
+      >
         <div class="form-section">
           <h3>Profile Information</h3>
           <div class="general-input-wrap">
@@ -31,7 +33,7 @@
               value="{{ user.name }}"
             />
           </div>
-          
+
           <div class="general-input-wrap">
             <img
               src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e8e7bff9e3ca32ab9_Message.svg"
@@ -50,7 +52,7 @@
               value="{{ user.email }}"
             />
           </div>
-          
+
           <div class="general-input-wrap">
             <img
               src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e0fc63b5e8d2d5b00_Image.svg"
@@ -70,7 +72,7 @@
             />
           </div>
         </div>
-        
+
         <div class="form-section">
           <h3>Password</h3>
           <div class="general-input-wrap">
@@ -90,7 +92,7 @@
               id="current_password"
             />
           </div>
-          
+
           <div class="general-input-wrap">
             <img
               src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760ee19d42a0c35d1e1e_Lock.svg"
@@ -108,7 +110,7 @@
               id="new_password"
             />
           </div>
-          
+
           <div class="general-input-wrap">
             <img
               src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760ee19d42a0c35d1e1e_Lock.svg"
@@ -127,29 +129,29 @@
             />
           </div>
         </div>
-        
+
         <div class="form-section">
-          <button type="submit" class="auth-primary-btn w-button">Save Changes</button>
+          <button type="submit" class="auth-primary-btn w-button">
+            Save Changes
+          </button>
         </div>
       </form>
     </div>
   </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const form = document.getElementById('settings-form');
-  form.addEventListener('submit', function(event) {
-    const newPassword = document.getElementById('new_password').value;
-    const confirmPassword = document.getElementById('confirm_password').value;
-    
-    if (newPassword && newPassword !== confirmPassword) {
-      event.preventDefault();
-      alert('New passwords do not match!');
-    }
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("settings-form");
+    form.addEventListener("submit", function (event) {
+      const newPassword = document.getElementById("new_password").value;
+      const confirmPassword = document.getElementById("confirm_password").value;
+
+      if (newPassword && newPassword !== confirmPassword) {
+        event.preventDefault();
+        alert("New passwords do not match!");
+      }
+    });
   });
-});
 </script>
 {% endblock %}

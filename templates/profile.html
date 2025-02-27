@@ -1,8 +1,5 @@
-{% extends "layout/base.html" %}
-
-{% block title %}{{ user.name }} - Profile - RunAI Local{% endblock %}
-
-{% block content %}
+{% extends "layout/base.html" %} {% block title %}{{ user.name }} - Profile -
+RunAI Local{% endblock %} {% block content %}
 <section class="profile-section">
   <div class="container profile">
     <!-- Profile Header Section -->
@@ -27,12 +24,13 @@
               alt=""
             />
             <div class="username">
-              <span class="dy-follower-count">{{ user.followers }}</span> Followers
+              <span class="dy-follower-count">{{ user.followers }}</span>
+              Followers
             </div>
           </div>
         </div>
       </div>
-      
+
       <div class="stat-wrap">
         <div class="stat">
           <div>Articles</div>
@@ -44,189 +42,246 @@
         </div>
         <div class="stat">
           <div>Saved</div>
-          <div class="dy-user-following-count">{{ bookmarked_articles|length if bookmarked_articles else 0 }}</div>
+          <div class="dy-user-following-count">
+            {{ bookmarked_articles|length if bookmarked_articles else 0 }}
+          </div>
         </div>
       </div>
-      
+
       {% if is_own_profile %}
-        <a href="{{ url_for('settings') }}" class="button edit-btn">
-          <img 
-            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be18205dda9f1c2b484c7a_edit.svg" 
-            loading="lazy" 
-            alt=""
-          />
-          <div>Edit Profile</div>
-        </a>
+      <a href="{{ url_for('user.settings') }}" class="button edit-btn">
+        <img
+          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be18205dda9f1c2b484c7a_edit.svg"
+          loading="lazy"
+          alt=""
+        />
+        <div>Edit Profile</div>
+      </a>
       {% else %}
-        <button class="primary-btn small follow-btn" data-user-id="{{ user.id }}">
-          <div>{{ 'Unfollow' if is_following else 'Follow' }}</div>
-        </button>
+      <button class="primary-btn small follow-btn" data-user-id="{{ user.id }}">
+        <div>{{ 'Unfollow' if is_following else 'Follow' }}</div>
+      </button>
       {% endif %}
     </div>
-    
+
     <!-- User Posts Section -->
     <div class="user-posts">
-      <div data-current="Tab 1" data-easing="ease" data-duration-in="300" data-duration-out="100" class="w-tabs">
+      <div
+        data-current="Tab 1"
+        data-easing="ease"
+        data-duration-in="300"
+        data-duration-out="100"
+        class="w-tabs"
+      >
         <div class="profile-post-tab-menu w-tab-menu">
-          <a data-w-tab="Tab 1" class="profile-posts-tab-button w-inline-block w-tab-link w--current">
-            <img 
-              loading="lazy" 
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f35f02343545b9cda_grid.svg" 
+          <a
+            data-w-tab="Tab 1"
+            class="profile-posts-tab-button w-inline-block w-tab-link w--current"
+          >
+            <img
+              loading="lazy"
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f35f02343545b9cda_grid.svg"
               alt=""
             />
             <div>Grid</div>
           </a>
-          <a data-w-tab="Tab 2" class="profile-posts-tab-button w-inline-block w-tab-link">
-            <img 
-              loading="lazy" 
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg" 
+          <a
+            data-w-tab="Tab 2"
+            class="profile-posts-tab-button w-inline-block w-tab-link"
+          >
+            <img
+              loading="lazy"
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
               alt=""
             />
             <div>Feed</div>
           </a>
         </div>
-        
+
         <div class="w-tab-content">
           <!-- Grid View Tab -->
           <div data-w-tab="Tab 1" class="w-tab-pane w--tab-active">
             <div class="profile-post-grid">
               {% if user_articles %}
-                <div class="post-grid w-row">
-                  {% for article in user_articles %}
-                    <div class="grid-item w-col w-col-4">
-                      <a href="{{ url_for('article', article_id=article.id) }}" class="article-grid-card w-inline-block">
-                        <img 
-                          loading="lazy" 
-                          src="{{ article.image }}" 
-                          alt="{{ article.title }}" 
-                          class="profile-grid-post-bg"
-                        />
-                        <div class="dark-blue-hue _100"></div>
-                        <div class="featured-post-content">
-                          <div style="background-color: {{ article.category.color }}" class="category-wrap">
-                            <div class="dy-category">{{ article.category.name }}</div>
-                          </div>
-                          <h3 class="profile-post-grid-title">{{ article.title }}</h3>
-                          <div class="flex y-center gap-12">
-                            <div class="small-text white">
-                              <span class="dy-like-count">{{ article.likes }}</span> Likes
-                            </div>
-                            <div class="circle small"></div>
-                            <div class="small-text white">
-                              <span class="dy-likes-count">{{ article.comments }}</span> Comments
-                            </div>
-                          </div>
+              <div class="post-grid w-row">
+                {% for article in user_articles %}
+                <div class="grid-item w-col w-col-4">
+                  <a
+                    href="{{ url_for('article.article', article_id=article.id) }}"
+                    class="article-grid-card w-inline-block"
+                  >
+                    <img
+                      loading="lazy"
+                      src="{{ article.image }}"
+                      alt="{{ article.title }}"
+                      class="profile-grid-post-bg"
+                    />
+                    <div class="dark-blue-hue _100"></div>
+                    <div class="featured-post-content">
+                      <div
+                        style="background-color: {{ article.category.color }}"
+                        class="category-wrap"
+                      >
+                        <div class="dy-category">
+                          {{ article.category.name }}
                         </div>
-                        <div class="top-left-flex">
-                          <div class="icon-button share-btn" data-article-id="{{ article.id }}">
-                            <img 
-                              loading="lazy" 
-                              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1ffa1e024af7c68ddacd_share.svg" 
-                              alt="share"
-                            />
-                          </div>
+                      </div>
+                      <h3 class="profile-post-grid-title">
+                        {{ article.title }}
+                      </h3>
+                      <div class="flex y-center gap-12">
+                        <div class="small-text white">
+                          <span class="dy-like-count">{{ article.likes }}</span>
+                          Likes
                         </div>
-                      </a>
+                        <div class="circle small"></div>
+                        <div class="small-text white">
+                          <span class="dy-likes-count"
+                            >{{ article.comments }}</span
+                          >
+                          Comments
+                        </div>
+                      </div>
                     </div>
-                  {% endfor %}
+                    <div class="top-left-flex">
+                      <div
+                        class="icon-button share-btn"
+                        data-article-id="{{ article.id }}"
+                      >
+                        <img
+                          loading="lazy"
+                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1ffa1e024af7c68ddacd_share.svg"
+                          alt="share"
+                        />
+                      </div>
+                    </div>
+                  </a>
                 </div>
-                
-                {% if user_articles|length > 6 %}
-                  <div class="load-more-container">
-                    <button class="primary-btn small load-more-btn" data-page="2" data-view="grid">
-                      <div>Load More</div>
-                      <img 
-                        src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bebea4f4a9583f1bd62a75_down%20arrow.svg" 
-                        loading="lazy" 
-                        alt=""
-                      />
-                    </button>
-                  </div>
+                {% endfor %}
+              </div>
+
+              {% if user_articles|length > 6 %}
+              <div class="load-more-container">
+                <button
+                  class="primary-btn small load-more-btn"
+                  data-page="2"
+                  data-view="grid"
+                >
+                  <div>Load More</div>
+                  <img
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bebea4f4a9583f1bd62a75_down%20arrow.svg"
+                    loading="lazy"
+                    alt=""
+                  />
+                </button>
+              </div>
+              {% endif %} {% else %}
+              <div class="empty-state">
+                <h3>No articles yet</h3>
+                <p>This user hasn't published any articles yet.</p>
+                {% if is_own_profile %}
+                <a href="#" class="primary-btn">Create Your First Article</a>
                 {% endif %}
-              {% else %}
-                <div class="empty-state">
-                  <h3>No articles yet</h3>
-                  <p>This user hasn't published any articles yet.</p>
-                  {% if is_own_profile %}
-                    <a href="#" class="primary-btn">Create Your First Article</a>
-                  {% endif %}
-                </div>
+              </div>
               {% endif %}
             </div>
           </div>
-          
+
           <!-- List View Tab -->
           <div data-w-tab="Tab 2" class="w-tab-pane">
             <div class="profile-post-list">
               {% if user_articles %}
-                <div class="post-list">
-                  {% for article in user_articles %}
-                    <div class="list-item">
-                      <a href="{{ url_for('article', article_id=article.id) }}" class="article-list-card w-inline-block">
-                        <img 
-                          loading="lazy" 
-                          src="{{ article.image }}" 
-                          alt="{{ article.title }}" 
-                          class="profile-list-post-bg"
-                        />
-                        <div class="featured-post-content mrgin-top-mobile">
-                          <div style="background-color: {{ article.category.color }}" class="category-wrap">
-                            <div class="dy-category">{{ article.category.name }}</div>
-                          </div>
-                          <h3 class="profile-post-list-title">{{ article.title }}</h3>
-                          <div class="flex y-center gap-12">
-                            <div class="small-text">
-                              <span class="dy-like-count">{{ article.likes }}</span> Likes
-                            </div>
-                            <div class="circle small dark-blue"></div>
-                            <div class="small-text">
-                              <span class="dy-likes-count">{{ article.comments }}</span> Comments
-                            </div>
-                          </div>
+              <div class="post-list">
+                {% for article in user_articles %}
+                <div class="list-item">
+                  <a
+                    href="{{ url_for('article.article', article_id=article.id) }}"
+                    class="article-list-card w-inline-block"
+                  >
+                    <img
+                      loading="lazy"
+                      src="{{ article.image }}"
+                      alt="{{ article.title }}"
+                      class="profile-list-post-bg"
+                    />
+                    <div class="featured-post-content mrgin-top-mobile">
+                      <div
+                        style="background-color: {{ article.category.color }}"
+                        class="category-wrap"
+                      >
+                        <div class="dy-category">
+                          {{ article.category.name }}
                         </div>
-                        <div class="top-right-flex">
-                          <div class="icon-button share-btn" data-article-id="{{ article.id }}">
-                            <img 
-                              loading="lazy" 
-                              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1ffa1e024af7c68ddacd_share.svg" 
-                              alt="share"
-                            />
-                          </div>
-                          {% if is_own_profile %}
-                            <div class="icon-button article-options-btn" data-article-id="{{ article.id }}">
-                              <img 
-                                loading="lazy" 
-                                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67beb9529214760f9bedd9f4_more.svg" 
-                                alt="more"
-                              />
-                            </div>
-                          {% endif %}
+                      </div>
+                      <h3 class="profile-post-list-title">
+                        {{ article.title }}
+                      </h3>
+                      <div class="flex y-center gap-12">
+                        <div class="small-text">
+                          <span class="dy-like-count">{{ article.likes }}</span>
+                          Likes
                         </div>
-                      </a>
+                        <div class="circle small dark-blue"></div>
+                        <div class="small-text">
+                          <span class="dy-likes-count"
+                            >{{ article.comments }}</span
+                          >
+                          Comments
+                        </div>
+                      </div>
                     </div>
-                  {% endfor %}
+                    <div class="top-right-flex">
+                      <div
+                        class="icon-button share-btn"
+                        data-article-id="{{ article.id }}"
+                      >
+                        <img
+                          loading="lazy"
+                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1ffa1e024af7c68ddacd_share.svg"
+                          alt="share"
+                        />
+                      </div>
+                      {% if is_own_profile %}
+                      <div
+                        class="icon-button article-options-btn"
+                        data-article-id="{{ article.id }}"
+                      >
+                        <img
+                          loading="lazy"
+                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67beb9529214760f9bedd9f4_more.svg"
+                          alt="more"
+                        />
+                      </div>
+                      {% endif %}
+                    </div>
+                  </a>
                 </div>
-                
-                {% if user_articles|length > 10 %}
-                  <div class="load-more-container">
-                    <button class="primary-btn small load-more-btn" data-page="2" data-view="list">
-                      <div>Load More</div>
-                      <img 
-                        loading="lazy" 
-                        src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bebea4f4a9583f1bd62a75_down%20arrow.svg" 
-                        alt=""
-                      />
-                    </button>
-                  </div>
+                {% endfor %}
+              </div>
+
+              {% if user_articles|length > 10 %}
+              <div class="load-more-container">
+                <button
+                  class="primary-btn small load-more-btn"
+                  data-page="2"
+                  data-view="list"
+                >
+                  <div>Load More</div>
+                  <img
+                    loading="lazy"
+                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bebea4f4a9583f1bd62a75_down%20arrow.svg"
+                    alt=""
+                  />
+                </button>
+              </div>
+              {% endif %} {% else %}
+              <div class="empty-state">
+                <h3>No articles yet</h3>
+                <p>This user hasn't published any articles yet.</p>
+                {% if is_own_profile %}
+                <a href="#" class="primary-btn">Create Your First Article</a>
                 {% endif %}
-              {% else %}
-                <div class="empty-state">
-                  <h3>No articles yet</h3>
-                  <p>This user hasn't published any articles yet.</p>
-                  {% if is_own_profile %}
-                    <a href="#" class="primary-btn">Create Your First Article</a>
-                  {% endif %}
-                </div>
+              </div>
               {% endif %}
             </div>
           </div>
@@ -235,23 +290,21 @@
     </div>
   </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     // Tab switching functionality
     const tabButtons = document.querySelectorAll('.profile-posts-tab-button');
     const tabPanes = document.querySelectorAll('.w-tab-pane');
-    
+
     tabButtons.forEach(button => {
       button.addEventListener('click', function() {
         const targetTab = this.getAttribute('data-w-tab');
-        
+
         // Update active tab button
         tabButtons.forEach(btn => btn.classList.remove('w--current'));
         this.classList.add('w--current');
-        
+
         // Update active tab content
         tabPanes.forEach(pane => {
           if (pane.getAttribute('data-w-tab') === targetTab) {
@@ -262,14 +315,14 @@
         });
       });
     });
-    
+
     // Follow/Unfollow functionality
     const followBtn = document.querySelector('.follow-btn');
     if (followBtn) {
       followBtn.addEventListener('click', function() {
         const userId = this.getAttribute('data-user-id');
         const isFollowing = this.textContent.trim() === 'Unfollow';
-        
+
         fetch('/api/follow', {
           method: 'POST',
           headers: {
@@ -284,7 +337,7 @@
         .then(data => {
           if (data.success) {
             this.textContent = isFollowing ? 'Follow' : 'Unfollow';
-            
+
             // Update followers count
             const followerCountElements = document.querySelectorAll('.dy-follower-count');
             const newCount = parseInt(followerCountElements[0].textContent) + (isFollowing ? -1 : 1);
@@ -294,7 +347,7 @@
         .catch(error => console.error('Error:', error));
       });
     }
-    
+
     // Load more functionality
     const loadMoreBtns = document.querySelectorAll('.load-more-btn');
     loadMoreBtns.forEach(btn => {
@@ -302,25 +355,25 @@
         const page = parseInt(this.getAttribute('data-page'));
         const view = this.getAttribute('data-view');
         const userId = {{ user.id }};
-        
+
         fetch(`/api/user_articles?user_id=${userId}&page=${page}&view=${view}`)
         .then(response => response.json())
         .then(data => {
           if (data.articles && data.articles.length > 0) {
             // Append new articles to the appropriate container
-            const container = view === 'grid' 
+            const container = view === 'grid'
               ? document.querySelector('.post-grid')
               : document.querySelector('.post-list');
-              
+
             data.articles.forEach(article => {
               // Create and append article elements based on view type
               const articleElement = createArticleElement(article, view);
               container.appendChild(articleElement);
             });
-            
+
             // Update page number for next load
             this.setAttribute('data-page', page + 1);
-            
+
             // Hide load more button if no more articles
             if (!data.has_more) {
               this.style.display = 'none';
@@ -330,7 +383,7 @@
         .catch(error => console.error('Error:', error));
       });
     });
-    
+
     // Helper function to create article elements dynamically
     function createArticleElement(article, view) {
       // Implementation would depend on your DOM structure
@@ -340,17 +393,17 @@
       // Add the rest of the structure here
       return element;
     }
-    
+
     // Share functionality
     const shareBtns = document.querySelectorAll('.share-btn');
     shareBtns.forEach(btn => {
       btn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         const articleId = this.getAttribute('data-article-id');
         const shareUrl = `${window.location.origin}/article/${articleId}`;
-        
+
         // Open share dialog or copy to clipboard
         if (navigator.share) {
           navigator.share({

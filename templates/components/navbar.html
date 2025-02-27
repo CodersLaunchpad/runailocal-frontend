@@ -17,7 +17,7 @@
           alt="menu"
         />
       </div>
-      <a href="{{ url_for('new_home') }}" class="brand w-nav-brand">
+      <a href="{{ url_for('article.home') }}" class="brand w-nav-brand">
         <img
           src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd75ea39fc4ad8e1da5ab2_RAL-black-logo.svg"
           loading="lazy"
@@ -27,9 +27,9 @@
       </a>
     </div>
     <nav role="navigation" class="w-nav-menu">
-      <a href="{{ url_for('new_home') }}" class="w-nav-link">Home</a>
-      <a href="{{ url_for('about') }}" class="w-nav-link">About</a>
-      <a href="{{ url_for('contact') }}" class="w-nav-link">Contact</a>
+      <a href="{{ url_for('article.home') }}" class="w-nav-link">Home</a>
+      <a href="{{ url_for('static.about') }}" class="w-nav-link">About</a>
+      <a href="{{ url_for('static.contact') }}" class="w-nav-link">Contact</a>
     </nav>
     <div class="profile-wrap">
       {% if current_user %}
@@ -63,19 +63,25 @@
           id="dropdown-list"
           aria-labelledby="dropdown-toggle"
         >
-          <a href="{{ url_for('profile') }}" class="w-dropdown-link">Profile</a>
-          <a href="{{ url_for('settings') }}" class="w-dropdown-link"
+          <a href="{{ url_for('user.profile') }}" class="w-dropdown-link"
+            >Profile</a
+          >
+          <a href="{{ url_for('user.settings') }}" class="w-dropdown-link"
             >Settings</a
           >
-          <a href="{{ url_for('logout') }}" class="red-text w-dropdown-link"
+          <a
+            href="{{ url_for('auth.logout') }}"
+            class="red-text w-dropdown-link"
             >Log out</a
           >
         </nav>
       </div>
       {% else %}
       <div class="auth-links">
-        <a href="{{ url_for('login') }}" class="w-nav-link">Login</a>
-        <a href="{{ url_for('register') }}" class="w-nav-link">Register</a>
+        <a href="{{ url_for('static.login') }}" class="w-nav-link">Login</a>
+        <a href="{{ url_for('static.register') }}" class="w-nav-link"
+          >Register</a
+        >
       </div>
       {% endif %}
     </div>
