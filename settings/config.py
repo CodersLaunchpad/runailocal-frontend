@@ -1,9 +1,21 @@
 # settings/config.py
+from enum import Enum
 from pydantic_settings import BaseSettings
-from pydantic import field_validator
+from pydantic import field_validator, BaseModel
 from typing import Optional
 import os
 from pathlib import Path
+
+# Define allowed check types as an Enum
+class CheckType(str, Enum):
+    username = "username"
+    useremail = "useremail"
+    categoryname = "categoryname"
+
+# Pydantic model for validating the request from the frontend
+class CheckAvailabilityRequest(BaseModel):
+    check_type: CheckType
+    value: str
 
 
 class Settings(BaseSettings):
@@ -27,6 +39,12 @@ class Settings(BaseSettings):
     # Flask configuration
     FLASK_SECRET_KEY: str
     FLASK_DEBUG: bool = False
+
+    check_mapping: dict = {
+        CheckType.username.value: {"collection": "users", "field": "username"},
+        CheckType.useremail.value: {"collection": "users", "field": "email"},
+        CheckType.categoryname.value: {"collection": "categories", "field": "name"}
+    }
     
     @field_validator("API_URL")
     def validate_api_url(cls, v):
