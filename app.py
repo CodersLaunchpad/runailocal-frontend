@@ -1,4 +1,5 @@
 from flask import Flask, render_template
+from flask_session import Session
 from settings import settings
 from datetime import datetime
 import os
@@ -22,6 +23,12 @@ def page_not_found(e):
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY', 'your-secret-key')
+
+    app.config['SESSION_TYPE'] = 'filesystem'  # Store sessions on disk
+    app.config['SESSION_FILE_DIR'] = '/tmp/flask_session'  # Directory to store session files
+    app.config['SESSION_PERMANENT'] = True  # Make sessions permanent
+    app.config['SESSION_USE_SIGNER'] = True  # Adds a cryptographic signer
+    Session(app)  # Initialize the extension
     
     # Register all blueprints
     app.register_blueprint(article_blueprint, url_prefix='')
