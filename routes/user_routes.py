@@ -8,7 +8,7 @@ user_blueprint = Blueprint('user', __name__)
 def profile():
     """View the current user's profile"""
     if not is_logged_in():
-        return redirect(url_for('auth.login'))
+        return redirect(url_for('static.login'))
     
     user_id = session['user_id']
     user = data_store.get_user_by_id(user_id)

@@ -232,7 +232,7 @@ def featured():
 @article_blueprint.route('/saved_posts')
 def saved_posts():
     if not is_logged_in():
-        return redirect(url_for('login'))
+        return redirect(url_for('static.login'))
     
     bookmarked_articles = data_store.get_bookmarks_by_user(session['user_id'])
     enriched_bookmarks = data_store.enrich_articles(bookmarked_articles)
@@ -254,7 +254,7 @@ def saved_posts():
 @article_blueprint.route('/post_comment/<int:article_id>', methods=['POST'])
 def post_comment(article_id):
     if not is_logged_in():
-        return redirect(url_for('login'))
+        return redirect(url_for('static.login'))
     
     content = request.form.get('comment_content')
     if content:
@@ -274,7 +274,7 @@ def post_comment(article_id):
         if article:
             article["comments"] += 1
     
-    return redirect(url_for('article', article_id=article_id))
+    return redirect(url_for('article.article', article_id=article_id))
 
 
 def get_comment_by_id(comment_id):
