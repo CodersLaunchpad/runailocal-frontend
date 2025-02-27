@@ -1,4 +1,5 @@
-<!-- navbar.html -->
+{% from 'components/profile_image.html' import render_profile_image %}
+
 <div
   data-animation="default"
   data-collapse="all"
@@ -43,15 +44,8 @@
           role="button"
           tabindex="0"
         >
-          <img
-            src="{{ current_user.profile_picture }}"
-            loading="lazy"
-            width="36"
-            height="36"
-            alt="{{ current_user.name }}"
-            class="dy-profile-picture"
-          />
-          <div class="dy-user-name mobile-hidden">{{ current_user.name }}</div>
+          {{ render_profile_image(current_user, class="dy-profile-picture", width=36, height=36) }}
+          <div class="dy-user-name mobile-hidden">{{ current_user.username }}</div>
           <img
             src="{{url_for('static', filename='icons/chevron down.svg')}}"
             loading="lazy"
