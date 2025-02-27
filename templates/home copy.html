@@ -12,7 +12,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
         class="search-bar"
       >
         <img
-          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e924a19aafcf29793_search.svg"
+          src="{{url_for('static', filename='icons/search.svg')}}"
           loading="lazy"
           width="24"
           height="24"
@@ -59,7 +59,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                           onclick="bookmarkArticle({{ article.id }})"
                         >
                           <img
-                            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                            src="{{url_for('static', filename='icons/Save.svg')}}"
                             loading="lazy"
                             alt="add to bookmark"
                           />
@@ -106,7 +106,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                             </h3>
                             <div class="flex">
                               <img
-                                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
+                                src="{{url_for('static', filename='icons/users.svg')}}"
                                 loading="lazy"
                                 width="16"
                                 height="16"
@@ -176,7 +176,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               onclick="bookmarkArticle({{ article.id }})"
             >
               <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                src="{{url_for('static', filename='icons/Save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />
@@ -209,7 +209,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                 </div>
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                    src="{{url_for('static', filename='icons/watch.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -224,7 +224,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                    src="{{url_for('static', filename='icons/Like.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -234,7 +234,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                 </div>
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                    src="{{url_for('static', filename='icons/chat.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -252,7 +252,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
     </div>
   </div>
   <img
-    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd895f80f7dd1c612a32ec_bg-circle.svg"
+    src="{{url_for('static', filename='images/bg-circle.svg')}}"
     loading="lazy"
     alt=""
     class="body-bg"
@@ -271,7 +271,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
           class="search-bar mini"
         >
           <img
-            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e924a19aafcf29793_search.svg"
+            src="{{url_for('static', filename='icons/search.svg')}}"
             loading="lazy"
             width="24"
             height="24"
@@ -325,7 +325,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               onclick="bookmarkArticle({{ article.id }})"
             >
               <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                src="{{url_for('static', filename='icons/Save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />
@@ -361,7 +361,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                 </a>
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                    src="{{url_for('static', filename='icons/watch.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -376,7 +376,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                    src="{{url_for('static', filename='icons/Like.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -386,7 +386,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                 </div>
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                    src="{{url_for('static', filename='icons/chat.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -424,7 +424,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
         >
           <div class="hidden w-inline-block">Next</div>
           <img
-            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e91f68ff2d3cdf761_chevron%20down.svg"
+            src="{{url_for('static', filename='icons/chevron down.svg')}}"
             loading="lazy"
             alt=""
             class="arrow-right"

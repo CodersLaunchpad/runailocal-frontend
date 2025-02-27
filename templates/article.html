@@ -48,7 +48,7 @@ Local{% endblock %} {% block content %}
           <h3 class="dy-author-name">{{ article.author.name }}</h3>
           <div class="flex">
             <img
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
+              src="{{url_for('static', filename='icons/user.svg')}}"
               loading="lazy"
               width="16"
               height="16"
@@ -87,7 +87,7 @@ Local{% endblock %} {% block content %}
             onclick="likeArticle({{ article.id }})"
           >
             <img
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+              src="{{url_for('static', filename='icons/Like.svg')}}"
               loading="lazy"
               alt="Like"
             />
@@ -133,7 +133,7 @@ Local{% endblock %} {% block content %}
               <h3 class="dy-commenter-name">{{ comment.user.name }}</h3>
               <div class="flex">
                 <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec7e6722d4eeba61ee6e4_calendar.svg"
+                  src="{{url_for('static', filename='icons/calendar.svg')}}"
                   loading="lazy"
                   width="16"
                   height="16"
@@ -152,7 +152,7 @@ Local{% endblock %} {% block content %}
             onclick="showReplyForm({{ comment.id }})"
           >
             <img
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec6f74bfcc86d8e383467_reply.svg"
+              src="{{url_for('static', filename='icons/reply.svg')}}"
               loading="lazy"
               alt=""
             />
@@ -179,7 +179,7 @@ Local{% endblock %} {% block content %}
                   <h3 class="dy-commenter-name">{{ reply.user.name }}</h3>
                   <div class="flex">
                     <img
-                      src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec7e6722d4eeba61ee6e4_calendar.svg"
+                      src="{{url_for('static', filename='icons/calendar.svg')}}"
                       loading="lazy"
                       width="16"
                       height="16"
@@ -198,7 +198,7 @@ Local{% endblock %} {% block content %}
                 onclick="showReplyForm({{ comment.id }})"
               >
                 <img
-                  src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bec6f74bfcc86d8e383467_reply.svg"
+                  src="{{url_for('static', filename='icons/reply.svg')}}"
                   loading="lazy"
                   alt=""
                 />
@@ -232,7 +232,7 @@ Local{% endblock %} {% block content %}
             </div>
             <button type="submit" class="icon-button primary">
               <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bed389388e98715a7bb2f9_send.svg"
+                src="{{url_for('static', filename='icons/send.svg')}}"
                 loading="lazy"
                 alt=""
               />
@@ -265,7 +265,7 @@ Local{% endblock %} {% block content %}
       </div>
       <button type="submit" class="icon-button primary">
         <img
-          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bed389388e98715a7bb2f9_send.svg"
+          src="{{url_for('static', filename='icons/send.svg')}}"
           loading="lazy"
           alt=""
         />
@@ -280,7 +280,7 @@ Local{% endblock %} {% block content %}
     {% endif %}
   </div>
   <img
-    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd895f80f7dd1c612a32ec_bg-circle.svg"
+    src="{{url_for('static', filename='images/bg-circle.svg')}}"
     loading="lazy"
     alt=""
     class="body-bg"
@@ -307,7 +307,7 @@ Local{% endblock %} {% block content %}
               onclick="bookmarkArticle({{ related_article.id }})"
             >
               <img
-                src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e3d3b6c09d4ca90d0_Save.svg"
+                src="{{url_for('static', filename='icons/Save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />
@@ -343,7 +343,7 @@ Local{% endblock %} {% block content %}
                 </a>
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd9146c17570aff78a4ad9_watch.svg"
+                    src="{{url_for('static', filename='icons/watch.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -360,7 +360,7 @@ Local{% endblock %} {% block content %}
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934d47d597aff3f76586_Like.svg"
+                    src="{{url_for('static', filename='icons/Like.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -373,7 +373,7 @@ Local{% endblock %} {% block content %}
                 </div>
                 <div class="article-small-info-wrap">
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd934e1cf261618c762bfd_chat.svg"
+                    src="{{url_for('static', filename='icons/chat.svg')}}"
                     loading="lazy"
                     alt=""
                   />

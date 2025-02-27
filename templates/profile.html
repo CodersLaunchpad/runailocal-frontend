@@ -17,7 +17,7 @@ RunAI Local{% endblock %} {% block content %}
           <h2>{{ user.name }}</h2>
           <div class="flex y-center">
             <img
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd762f75aea9bba2928ad6_users.svg"
+              src="{{url_for('static', filename='icons/users.svg')}}"
               loading="lazy"
               width="16"
               height="16"
@@ -51,7 +51,7 @@ RunAI Local{% endblock %} {% block content %}
       {% if is_own_profile %}
       <a href="{{ url_for('user.settings') }}" class="button edit-btn">
         <img
-          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be18205dda9f1c2b484c7a_edit.svg"
+          src="{{url_for('static', filename='icons/edit.svg')}}"
           loading="lazy"
           alt=""
         />
@@ -80,7 +80,7 @@ RunAI Local{% endblock %} {% block content %}
           >
             <img
               loading="lazy"
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f35f02343545b9cda_grid.svg"
+              src="{{url_for('static', filename='icons/grid.svg')}}"
               alt=""
             />
             <div>Grid</div>
@@ -91,7 +91,7 @@ RunAI Local{% endblock %} {% block content %}
           >
             <img
               loading="lazy"
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1a8f38557e6940ba41e1_list.svg"
+              src="{{url_for('static', filename='icons/list.svg')}}"
               alt=""
             />
             <div>Feed</div>
@@ -150,7 +150,7 @@ RunAI Local{% endblock %} {% block content %}
                       >
                         <img
                           loading="lazy"
-                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1ffa1e024af7c68ddacd_share.svg"
+                          src="{{url_for('static', filename='icons/share.svg')}}"
                           alt="share"
                         />
                       </div>
@@ -169,7 +169,7 @@ RunAI Local{% endblock %} {% block content %}
                 >
                   <div>Load More</div>
                   <img
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bebea4f4a9583f1bd62a75_down%20arrow.svg"
+                    src="{{url_for('static', filename='icons/down arrow.svg')}}"
                     loading="lazy"
                     alt=""
                   />
@@ -237,7 +237,7 @@ RunAI Local{% endblock %} {% block content %}
                       >
                         <img
                           loading="lazy"
-                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be1ffa1e024af7c68ddacd_share.svg"
+                          src="{{url_for('static', filename='icons/share.svg')}}"
                           alt="share"
                         />
                       </div>
@@ -248,7 +248,7 @@ RunAI Local{% endblock %} {% block content %}
                       >
                         <img
                           loading="lazy"
-                          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67beb9529214760f9bedd9f4_more.svg"
+                          src="{{url_for('static', filename='icons/more.svg')}}"
                           alt="more"
                         />
                       </div>
@@ -269,7 +269,7 @@ RunAI Local{% endblock %} {% block content %}
                   <div>Load More</div>
                   <img
                     loading="lazy"
-                    src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bebea4f4a9583f1bd62a75_down%20arrow.svg"
+                    src="{{url_for('static', filename='icons/down arrow.svg')}}"
                     alt=""
                   />
                 </button>

@@ -3,7 +3,7 @@ endblock %} {% block content %}
 <div class="profile-section">
   <div class="container profile" style="text-align: center">
     <img
-      src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd75ea39fc4ad8e1da5ab2_RAL-black-logo.svg"
+      src="{{url_for('static', filename='images/logo-runailocal-black.svg')}}"
       alt="RunAI Local"
       style="width: 120px; margin-bottom: 30px"
     />
@@ -39,7 +39,8 @@ endblock %} {% block content %}
           class="button display-in-flex"
         >
           <img
-            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e924a19aafcf29793_search.svg"
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            src="{{url_for('static', filename='icons/search.svg')}}"
             loading="lazy"
             width="24"
             height="24"

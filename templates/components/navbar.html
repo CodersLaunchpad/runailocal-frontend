@@ -19,7 +19,7 @@
       </div>
       <a href="{{ url_for('article.home') }}" class="brand w-nav-brand">
         <img
-          src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd75ea39fc4ad8e1da5ab2_RAL-black-logo.svg"
+          src="{{url_for('static', filename='images/logo-runailocal-black.svg')}}"
           loading="lazy"
           alt="Run AI Local - Latest updates AI"
           class="brand-img"
@@ -53,7 +53,7 @@
           />
           <div class="dy-user-name mobile-hidden">{{ current_user.name }}</div>
           <img
-            src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e91f68ff2d3cdf761_chevron%20down.svg"
+            src="{{url_for('static', filename='icons/chevron down.svg')}}"
             loading="lazy"
             alt=""
           />
