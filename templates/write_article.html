@@ -447,60 +447,53 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   // Custom image upload handler
-  const imageHandler = () => {
-    const input = document.createElement('input');
-    input.setAttribute('type', 'file');
-    input.setAttribute('accept', 'image/*');
-    input.click();
-    
-    input.onchange = async () => {
-      const file = input.files[0];
-      if (file) {
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        // Show loading indicator
-        const range = quill.getSelection();
-        if (range) {
-          // Insert a placeholder
-          quill.insertText(range.index, "Uploading image...");
-        }
-        
-        try {
-          const response = await fetch('/upload', {
-            method: 'POST',
-            body: formData
-          });
-          
-          if (!response.ok) {
-            throw new Error('Upload failed');
-          }
-          
-          const result = await response.json();
-          
-          // Remove the placeholder text if it was added
-          if (range) {
-            quill.deleteText(range.index, "Uploading image...".length);
-          }
-          
-          if (result.location) {
-            // Insert the image into the editor at the current cursor position
-            quill.insertEmbed(range ? range.index : 0, 'image', result.location);
-          } else {
-            alert('Failed to upload image.');
-          }
-        } catch (error) {
-          console.error('Error uploading image:', error);
-          alert('Error uploading image. Please try again.');
-          
-          // Remove the placeholder text if it was added
-          if (range) {
-            quill.deleteText(range.index, "Uploading image...".length);
-          }
-        }
+  // Replace the existing imageHandler function with this one
+const imageHandler = () => {
+  const input = document.createElement('input');
+  input.setAttribute('type', 'file');
+  input.setAttribute('accept', 'image/*');
+  input.click();
+  
+  input.onchange = () => {
+    const file = input.files[0];
+    if (file) {
+      // Show loading indicator
+      const range = quill.getSelection();
+      if (range) {
+        // Insert a placeholder
+        quill.insertText(range.index, "Processing image...");
       }
-    };
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        // This is the base64 string
+        const base64String = e.target.result;
+        
+        // Remove the placeholder text if it was added
+        if (range) {
+          quill.deleteText(range.index, "Processing image...".length);
+        }
+        
+        // Insert the image with base64 source directly into the editor
+        quill.insertEmbed(range ? range.index : 0, 'image', base64String);
+        
+        // Move cursor after image
+        quill.setSelection((range ? range.index : 0) + 1);
+      };
+      
+      reader.onerror = () => {
+        // Remove the placeholder text if it was added
+        if (range) {
+          quill.deleteText(range.index, "Processing image...".length);
+        }
+        alert('Error processing the image. Please try again.');
+      };
+      
+      // Read the image file as a data URL (base64)
+      reader.readAsDataURL(file);
+    }
   };
+};
   
   // Video embed handler
   const videoHandler = () => {
