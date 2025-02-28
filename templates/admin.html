@@ -1,0 +1,412 @@
+{% extends "layout/base.html" %}
+{% block title %}Admin Dashboard - RunAI Local{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 20px; margin-bottom: 40px;">
+    <h1 class="section-heading">Admin Dashboard</h1>
+    <h2 class="section-heading">Pending Articles</h2>
+    
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Article name</th>
+                    <th>Writer</th>
+                    <th>Tag</th>
+                    <th>Published time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in pending_articles %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-link">
+                            {{ article.title }}
+                        </a>
+                    </td>
+                    <td>{{ article.author.username }}</td>
+                    <td>
+                        <span class="category-chip" style="background-color: {{ article.category.color }}">
+                            {{ article.category.name }}
+                        </span>
+                    </td>
+                    <td>{{ article.date.strftime('%H:%M, %d %b') }}</td>
+                    <td>
+                        <span class="status-indicator pending">
+                            <span class="status-dot"></span>
+                            Pending
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="write-article-button-container">
+        <a href="{{ url_for('article.write_article') }}" class="write-new-article-btn">
+            <i class="plus-icon">+</i> Write New Article
+        </a>
+    </div>
+    <div style="display: relative;">
+        <img src="{{ url_for('static', filename='images/bg-circle.svg') }}" alt="" class="body-bg" />
+    </div>
+
+    <div class="flex sp-between">
+        <h2 class="section-heading">All Users</h2>
+        <div class="search-container">
+            <div class="search-bar admin-search">
+                <img src="{{url_for('static', filename='icons/search.svg')}}" loading="lazy" width="24" height="24" alt="search" />
+                <input class="text-field w-input" type="text" id="user-search" placeholder="Search Your News Here" />
+            </div>
+        </div>
+      </div>
+    
+    
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Picture</th>
+                    <th>User name</th>
+                    <th>Email</th>
+                    <th>No. Posts</th>
+                    <th>Pending articles</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <img src="{{ user.profile_picture }}" alt="{{ user.username }}" class="user-avatar" width="40" height="40">
+                    </td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.post_count }}</td>
+                    <td>{{ user.pending_count }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                        <div class="action-button">
+                            <button class="icon-button">
+                                <img src="{{url_for('static', filename='icons/more.svg')}}" loading="lazy" alt="actions" />
+                            </button>
+                            <div class="action-dropdown">
+                                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="dropdown-item">Edit User</a>
+                                <a href="#" class="dropdown-item delete-user" data-user-id="{{ user.id }}">Delete User</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <a href="#" class="pagination-arrow prev">&lt;</a>
+        <a href="#" class="pagination-number active">1</a>
+        <a href="#" class="pagination-number">2</a>
+        <a href="#" class="pagination-number">3</a>
+        <a href="#" class="pagination-number">4</a>
+        <a href="#" class="pagination-number">5</a>
+        <a href="#" class="pagination-number">6</a>
+        <a href="#" class="pagination-arrow next">&gt;</a>
+    </div>
+
+    <div class="flex sp-between">
+        <h2 class="section-heading">All Articles</h2>
+        <div class="search-container">
+            <div class="search-bar admin-search">
+                <img src="{{url_for('static', filename='icons/search.svg')}}" loading="lazy" width="24" height="24" alt="search" />
+                <input class="text-field w-input" type="text" id="article-search" placeholder="Search Your News Here" />
+            </div>
+        </div>
+      </div>
+    
+   
+
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Article name</th>
+                    <th>Writer</th>
+                    <th>Tag</th>
+                    <th>Published time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in all_articles %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-link">
+                            {{ article.title }}
+                        </a>
+                    </td>
+                    <td>{{ article.author.username }}</td>
+                    <td>
+                        <span class="category-chip" style="background-color: {{ article.category.color }}">
+                            {{ article.category.name }}
+                        </span>
+                    </td>
+                    <td>{{ article.date.strftime('%H:%M, %d %b') }}</td>
+                    <td>
+                        {% if article.status == 'approved' %}
+                        <span class="status-indicator approved">
+                            <span class="status-dot"></span>
+                            Approved
+                        </span>
+                        {% elif article.status == 'rejected' %}
+                        <span class="status-indicator rejected">
+                            <span class="status-dot"></span>
+                            Rejected
+                        </span>
+                        {% else %}
+                        <span class="status-indicator pending">
+                            <span class="status-dot"></span>
+                            Pending
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-button">
+                            <button class="icon-button">
+                                <img src="{{url_for('static', filename='icons/more.svg')}}" loading="lazy" alt="actions" />
+                            </button>
+                            <div class="action-dropdown">
+                                <a href="{{ url_for('admin.edit_article', article_id=article.id) }}" class="dropdown-item">Edit Article</a>
+                                {% if article.status != 'approved' %}
+                                <a href="#" class="dropdown-item approve-article" data-article-id="{{ article.id }}">Approve</a>
+                                {% endif %}
+                                {% if article.status != 'rejected' %}
+                                <a href="#" class="dropdown-item reject-article" data-article-id="{{ article.id }}">Reject</a>
+                                {% endif %}
+                                <a href="#" class="dropdown-item delete-article" data-article-id="{{ article.id }}">Delete</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <a href="#" class="pagination-arrow prev">&lt;</a>
+        <a href="#" class="pagination-number active">1</a>
+        <a href="#" class="pagination-number">2</a>
+        <a href="#" class="pagination-number">3</a>
+        <a href="#" class="pagination-number">4</a>
+        <a href="#" class="pagination-number">5</a>
+        <a href="#" class="pagination-number">6</a>
+        <a href="#" class="pagination-arrow next">&gt;</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle action dropdowns
+        const actionButtons = document.querySelectorAll('.action-button');
+        actionButtons.forEach(btn => {
+            const button = btn.querySelector('.icon-button');
+            const dropdown = btn.querySelector('.action-dropdown');
+            
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                // Close all other dropdowns
+                document.querySelectorAll('.action-dropdown.active').forEach(el => {
+                    if (el !== dropdown) {
+                        el.classList.remove('active');
+                    }
+                });
+                
+                // Toggle this dropdown
+                dropdown.classList.toggle('active');
+            });
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.action-dropdown.active').forEach(el => {
+                el.classList.remove('active');
+            });
+        });
+        
+        // Article approval handler
+        const approveButtons = document.querySelectorAll('.approve-article');
+        approveButtons.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const articleId = this.getAttribute('data-article-id');
+                
+                if (confirm('Are you sure you want to approve this article?')) {
+                    fetch('/admin/approve-article', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ article_id: articleId }),
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while approving the article');
+                    });
+                }
+            });
+        });
+        
+        // Article rejection handler
+        const rejectButtons = document.querySelectorAll('.reject-article');
+        rejectButtons.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const articleId = this.getAttribute('data-article-id');
+                
+                if (confirm('Are you sure you want to reject this article?')) {
+                    fetch('/admin/reject-article', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ article_id: articleId }),
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while rejecting the article');
+                    });
+                }
+            });
+        });
+        
+        // Delete article handler
+        const deleteArticleButtons = document.querySelectorAll('.delete-article');
+        deleteArticleButtons.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const articleId = this.getAttribute('data-article-id');
+                
+                if (confirm('Are you sure you want to delete this article? This action cannot be undone.')) {
+                    fetch('/admin/delete-article', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ article_id: articleId }),
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while deleting the article');
+                    });
+                }
+            });
+        });
+        
+        // Delete user handler
+        const deleteUserButtons = document.querySelectorAll('.delete-user');
+        deleteUserButtons.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const userId = this.getAttribute('data-user-id');
+                
+                if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                    fetch('/admin/delete-user', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ user_id: userId }),
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while deleting the user');
+                    });
+                }
+            });
+        });
+        
+        // Search functionality for users
+        const userSearchInput = document.getElementById('user-search');
+        if (userSearchInput) {
+            userSearchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const userTable = this.closest('.table-responsive').querySelector('table');
+                const userRows = userTable.querySelectorAll('tbody tr');
+                
+                userRows.forEach(row => {
+                    const username = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                    const email = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                    
+                    if (username.includes(searchTerm) || email.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Search functionality for articles
+        const articleSearchInput = document.getElementById('article-search');
+        if (articleSearchInput) {
+            articleSearchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const articleTable = this.closest('.table-responsive').querySelector('table');
+                const articleRows = articleTable.querySelectorAll('tbody tr');
+                
+                articleRows.forEach(row => {
+                    const title = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+                    const author = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                    const category = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || author.includes(searchTerm) || category.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

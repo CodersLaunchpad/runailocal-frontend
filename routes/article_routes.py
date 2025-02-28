@@ -2,6 +2,8 @@ from flask import Blueprint, render_template, request, redirect, url_for, jsonif
 from datetime import datetime
 from models import data_store
 from utils import is_logged_in, get_current_user
+from utils.admin_helper import maybe_redirect_admin
+import re
 
 article_blueprint = Blueprint('article', __name__)
 
@@ -19,8 +21,28 @@ def slugify(text):
     text = text.strip('-')
     return text
 
+def is_admin(user):
+    # If username is explicitly 'admin' or 'saif_r'
+    if user and (user.get('username') in ['admin', 'asil_test']):
+        return True
+    # If the role field exists and is 'admin'
+    if user and user.get('role') == 'admin':
+        return True
+    return False
+
 @article_blueprint.route('/')
 def home():
+    """Home page view with conditional redirect for admins"""
+    # Get current user info
+    current_user = get_current_user()
+    
+    # Check if this is a normal user request or if we're being redirected from admin
+    from_admin = request.args.get('from_admin', '0') == '1'
+    
+    # If user is admin and this is not a redirect from admin, go to admin dashboard
+    if is_admin(current_user) and not from_admin:
+        return redirect(url_for('admin.admin_dashboard'))
+    
     # Get query parameters for filtering and pagination
     selected_category = request.args.get('category', 'all')
     page = request.args.get('page', 1, type=int)
@@ -43,9 +65,6 @@ def home():
     
     # Get categories for the tab menu (just the names)
     categories = [category["name"] for category in data_store.categories]
-    
-    # Get current user info
-    current_user = get_current_user()
     
     return render_template(
         "home copy.html",

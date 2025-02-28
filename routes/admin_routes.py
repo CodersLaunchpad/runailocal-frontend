@@ -1,0 +1,268 @@
+from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash
+from models import data_store
+from utils import is_logged_in, get_current_user
+from functools import wraps
+
+admin_blueprint = Blueprint('admin', __name__)
+
+# Admin middleware to check if user is an admin
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not is_logged_in():
+            flash('Please log in to access this page.', 'error')
+            return redirect(url_for('static.login'))
+        
+        current_user = get_current_user()
+        if not current_user or not is_admin(current_user):
+            flash('You do not have permission to access this page.', 'error')
+            return redirect(url_for('article.home'))
+        
+        return f(*args, **kwargs)
+    
+    return decorated_function
+
+# Function to check if user is admin
+def is_admin(user):
+    if not user:
+        return False
+    # Check by username
+    if user.get('username') in ['admin', 'asil_test']:
+        return True
+    # Check by role
+    if user.get('role') == 'admin':
+        return True
+    return False
+
+@admin_blueprint.route('/admin')
+@admin_required
+def admin_dashboard():
+    """Admin Dashboard - Home page for admins"""
+    
+    # Get pending articles (articles waiting for review)
+    pending_articles = [a for a in data_store.articles if getattr(a, 'status', None) != 'approved' and getattr(a, 'status', None) != 'rejected']
+    # Enrich pending articles with author and category info
+    enriched_pending_articles = data_store.enrich_articles(pending_articles)
+    
+    # Get all users and add post counts
+    users = []
+    for user in data_store.users:
+        # Count posts by this user
+        post_count = len([a for a in data_store.articles if a.get('author_id') == user.get('id')])
+        
+        # Count pending articles by this user
+        pending_count = len([a for a in pending_articles if a.get('author_id') == user.get('id')])
+        
+        # Add counts to user data
+        user_data = dict(user)  # Create a copy to avoid modifying the original
+        user_data['post_count'] = post_count
+        user_data['pending_count'] = pending_count
+        
+        # Set default role if not specified
+        if 'role' not in user_data:
+            user_data['role'] = 'admin' if user_data.get('username') in ['admin', 'saif_r'] else 'writer'
+        
+        users.append(user_data)
+    
+    # Get all articles and add status if not present
+    all_articles = []
+    for article in data_store.articles:
+        article_data = dict(article)
+        
+        # Set status if not present
+        if 'status' not in article_data:
+            article_data['status'] = 'approved'  # Assume approved for existing articles
+        
+        all_articles.append(article_data)
+    
+    # Enrich all articles with author and category info
+    enriched_all_articles = data_store.enrich_articles(all_articles)
+    
+    return render_template(
+        'admin.html',
+        pending_articles=enriched_pending_articles,
+        users=users,
+        all_articles=enriched_all_articles,
+        current_user=get_current_user()
+    )
+
+@admin_blueprint.route('/admin/approve-article', methods=['POST'])
+@admin_required
+def approve_article():
+    """API endpoint to approve an article"""
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Find the article
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # Update the article status
+    article['status'] = 'approved'
+    
+    return jsonify({'success': True, 'message': 'Article approved successfully'})
+
+@admin_blueprint.route('/admin/reject-article', methods=['POST'])
+@admin_required
+def reject_article():
+    """API endpoint to reject an article"""
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Find the article
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # Update the article status
+    article['status'] = 'rejected'
+    
+    return jsonify({'success': True, 'message': 'Article rejected successfully'})
+
+@admin_blueprint.route('/admin/delete-article', methods=['POST'])
+@admin_required
+def delete_article():
+    """API endpoint to delete an article"""
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Find the article index
+    article_index = None
+    for i, article in enumerate(data_store.articles):
+        if article.get('id') == article_id:
+            article_index = i
+            break
+    
+    if article_index is None:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # Remove the article
+    data_store.articles.pop(article_index)
+    
+    return jsonify({'success': True, 'message': 'Article deleted successfully'})
+
+@admin_blueprint.route('/admin/delete-user', methods=['POST'])
+@admin_required
+def delete_user():
+    """API endpoint to delete a user"""
+    data = request.json
+    user_id = data.get('user_id')
+    
+    if not user_id:
+        return jsonify({'success': False, 'message': 'User ID is required'}), 400
+    
+    # Find the user index
+    user_index = None
+    for i, user in enumerate(data_store.users):
+        if user.get('id') == user_id:
+            user_index = i
+            break
+    
+    if user_index is None:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    
+    # Don't allow deleting your own account
+    current_user = get_current_user()
+    if current_user and current_user.get('id') == user_id:
+        return jsonify({'success': False, 'message': 'You cannot delete your own account'}), 400
+    
+    # Check if the user has submitted articles
+    user_articles = [a for a in data_store.articles if a.get('author_id') == user_id]
+    if user_articles:
+        # In a real system, you might want to handle this differently
+        # For example, mark the articles as deleted but preserve them
+        for article in user_articles:
+            if article in data_store.articles:
+                data_store.articles.remove(article)
+    
+    # Remove the user
+    data_store.users.pop(user_index)
+    
+    return jsonify({'success': True, 'message': 'User deleted successfully'})
+
+@admin_blueprint.route('/admin/edit-user/<int:user_id>', methods=['GET', 'POST'])
+@admin_required
+def edit_user(user_id):
+    """Page to edit user details"""
+    user = data_store.get_user_by_id(user_id)
+    if not user:
+        flash('User not found', 'error')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    if request.method == 'POST':
+        # Update user details
+        user['username'] = request.form.get('username', user.get('username'))
+        user['email'] = request.form.get('email', user.get('email'))
+        user['first_name'] = request.form.get('first_name', user.get('first_name'))
+        user['last_name'] = request.form.get('last_name', user.get('last_name'))
+        user['role'] = request.form.get('role', user.get('role'))
+        
+        # Update profile picture if provided
+        if 'profile_picture' in request.form and request.form['profile_picture']:
+            user['profile_picture'] = request.form['profile_picture']
+        
+        flash('User updated successfully', 'success')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    return render_template(
+        'edit_user.html',
+        user=user,
+        current_user=get_current_user()
+    )
+
+@admin_blueprint.route('/admin/edit-article/<int:article_id>', methods=['GET', 'POST'])
+@admin_required
+def edit_article(article_id):
+    """Page to edit article details"""
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        flash('Article not found', 'error')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    # Enrich article with author and category info
+    enriched_article = data_store.enrich_article(article)
+    
+    if request.method == 'POST':
+        # Update article details
+        article['title'] = request.form.get('title', article.get('title'))
+        article['excerpt'] = request.form.get('excerpt', article.get('excerpt'))
+        article['content'] = request.form.get('content', article.get('content'))
+        article['read_time'] = int(request.form.get('read_time', article.get('read_time')))
+        article['featured'] = 'featured' in request.form
+        
+        # Update category if provided
+        category_id = request.form.get('category_id')
+        if category_id and category_id.isdigit():
+            article['category_id'] = int(category_id)
+        
+        # Update status if provided
+        status = request.form.get('status')
+        if status in ['pending', 'approved', 'rejected']:
+            article['status'] = status
+        
+        # Update image if provided
+        if 'image' in request.form and request.form['image']:
+            article['image'] = request.form['image']
+        
+        flash('Article updated successfully', 'success')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    # Get all categories for the form
+    categories = data_store.categories
+    
+    return render_template(
+        'edit_article.html',
+        article=enriched_article,
+        categories=categories,
+        current_user=get_current_user()
+    )

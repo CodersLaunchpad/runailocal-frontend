@@ -3016,7 +3016,7 @@ html {
     display: flex;
     box-shadow: 0 0 24px 8px rgba(84, 84, 84, 0.15);
     position: relative;
-    z-index: 1001;
+    z-index: 900;
   }
 
   .search-bar .text-field {
