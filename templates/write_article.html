@@ -242,9 +242,9 @@
             <img src="{{url_for('static', filename='icons/Tag.svg')}}" loading="lazy" alt="">
             <select class="comment-input w-input" name="category_id" id="category" required>
               <option value="">Select a category</option>
-              {% for category in categories %}
+              <!-- {% for category in categories %}
               <option value="{{ category.id }}">{{ category.name }}</option>
-              {% endfor %}
+              {% endfor %} -->
             </select>
           </div>
         </div>
@@ -369,191 +369,342 @@
 {% endblock %}
 
 {% block scripts %}
+<!-- Include highlight.js BEFORE Quill -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+<!-- Include Quill syntax module (which depends on highlight.js) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/html.min.js"></script>
+<!-- Include Quill and its syntax module -->
 <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill-syntax@2.0.0/dist/quill-syntax.min.js"></script>
+
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // Initialize Quill editor with specific IDs to avoid conflicts
-    var quill = new Quill('#quill-editor', {
-      modules: {
-        toolbar: '#quill-toolbar'
-      },
-      placeholder: 'Compose your article...',
-      theme: 'snow'
-    });
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize Quill editor with specific IDs to avoid conflicts
+  var quill = new Quill('#quill-editor', {
+    modules: {
+      toolbar: '#quill-toolbar',
+      // Add syntax highlighting for code blocks
+      syntax: true
+    },
+    placeholder: 'Compose your article...',
+    theme: 'snow'
+  });
+  
+  // Example content pre-loaded in editor for demonstration
+  quill.setContents([
+    { insert: 'Start writing your article here...\n' }
+  ]);
+  
+  // Title character counter
+  const titleInput = document.getElementById('title');
+  const titleCount = document.getElementById('title-count');
+  
+  titleInput.addEventListener('input', function() {
+    titleCount.textContent = this.value.length;
     
-    // Example content pre-loaded in editor for demonstration
-    quill.setContents([
-      { insert: 'Start writing your article here...\n' }
-    ]);
+    // Generate slug from title
+    const slug = this.value
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '') // Remove special characters
+      .replace(/\s+/g, '-')     // Replace spaces with hyphens
+      .replace(/--+/g, '-')     // Replace multiple hyphens with single hyphen
+      .trim();                  // Trim leading/trailing spaces
     
-    // Title character counter
-    const titleInput = document.getElementById('title');
-    const titleCount = document.getElementById('title-count');
-    
-    titleInput.addEventListener('input', function() {
-      titleCount.textContent = this.value.length;
+    document.getElementById('slug-field').value = slug;
+  });
+  
+  // Excerpt character counter
+  const excerptInput = document.getElementById('excerpt');
+  const excerptCount = document.getElementById('excerpt-count');
+  
+  excerptInput.addEventListener('input', function() {
+    excerptCount.textContent = this.value.length;
+  });
+  
+  // Main image preview
+  const mainImageInput = document.getElementById('main_image');
+  const mainImagePreview = document.getElementById('main-image-preview');
+  
+  mainImageInput.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+      const reader = new FileReader();
       
-      // Generate slug from title
-      const slug = this.value
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '') // Remove special characters
-        .replace(/\s+/g, '-')     // Replace spaces with hyphens
-        .replace(/--+/g, '-')     // Replace multiple hyphens with single hyphen
-        .trim();                  // Trim leading/trailing spaces
+      reader.onload = function(e) {
+        mainImagePreview.src = e.target.result;
+        mainImagePreview.style.display = 'block';
+      };
       
-      document.getElementById('slug-field').value = slug;
-    });
+      reader.readAsDataURL(this.files[0]);
+    }
+  });
+  
+  // Custom image upload handler
+  const imageHandler = () => {
+    const input = document.createElement('input');
+    input.setAttribute('type', 'file');
+    input.setAttribute('accept', 'image/*');
+    input.click();
     
-    // Excerpt character counter
-    const excerptInput = document.getElementById('excerpt');
-    const excerptCount = document.getElementById('excerpt-count');
-    
-    excerptInput.addEventListener('input', function() {
-      excerptCount.textContent = this.value.length;
-    });
-    
-    // Main image preview
-    const mainImageInput = document.getElementById('main_image');
-    const mainImagePreview = document.getElementById('main-image-preview');
-    
-    mainImageInput.addEventListener('change', function() {
-      if (this.files && this.files[0]) {
-        const reader = new FileReader();
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (file) {
+        const formData = new FormData();
+        formData.append('file', file);
         
-        reader.onload = function(e) {
-          mainImagePreview.src = e.target.result;
-          mainImagePreview.style.display = 'block';
-        };
+        // Show loading indicator
+        const range = quill.getSelection();
+        if (range) {
+          // Insert a placeholder
+          quill.insertText(range.index, "Uploading image...");
+        }
         
-        reader.readAsDataURL(this.files[0]);
-      }
-    });
-    
-    // Custom image upload handler
-    const imageHandler = () => {
-      const input = document.createElement('input');
-      input.setAttribute('type', 'file');
-      input.setAttribute('accept', 'image/*');
-      input.click();
-      
-      input.onchange = async () => {
-        const file = input.files[0];
-        if (file) {
-          const formData = new FormData();
-          formData.append('file', file);
+        try {
+          const response = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+          });
           
-          try {
-            const response = await fetch('/upload', {
-              method: 'POST',
-              body: formData
-            });
-            
-            const result = await response.json();
-            if (result.location) {
-              // Insert the image into the editor at the current cursor position
-              const range = quill.getSelection();
-              quill.insertEmbed(range.index, 'image', result.location);
-            } else {
-              alert('Failed to upload image.');
-            }
-          } catch (error) {
-            console.error('Error uploading image:', error);
-            alert('Error uploading image. Please try again.');
+          if (!response.ok) {
+            throw new Error('Upload failed');
+          }
+          
+          const result = await response.json();
+          
+          // Remove the placeholder text if it was added
+          if (range) {
+            quill.deleteText(range.index, "Uploading image...".length);
+          }
+          
+          if (result.location) {
+            // Insert the image into the editor at the current cursor position
+            quill.insertEmbed(range ? range.index : 0, 'image', result.location);
+          } else {
+            alert('Failed to upload image.');
+          }
+        } catch (error) {
+          console.error('Error uploading image:', error);
+          alert('Error uploading image. Please try again.');
+          
+          // Remove the placeholder text if it was added
+          if (range) {
+            quill.deleteText(range.index, "Uploading image...".length);
           }
         }
-      };
+      }
     };
+  };
+  
+  // Video embed handler
+  const videoHandler = () => {
+    const url = prompt('Enter the video URL (YouTube, Vimeo, etc.):');
+    if (!url) return;
     
-    // Bind custom image handler to toolbar button
-    const toolbar = quill.getModule('toolbar');
-    toolbar.addHandler('image', imageHandler);
+    // Extract video ID for common platforms
+    let videoId = '';
+    let embedUrl = '';
     
-    // Preview button functionality
-    const previewBtn = document.getElementById('preview-button');
-    const previewArea = document.getElementById('preview-area');
-    const previewContent = document.getElementById('preview-content');
+    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+      // Handle YouTube URLs
+      if (url.includes('youtube.com/watch?v=')) {
+        videoId = url.split('v=')[1].split('&')[0];
+      } else if (url.includes('youtu.be/')) {
+        videoId = url.split('youtu.be/')[1].split('?')[0];
+      }
+      
+      if (videoId) {
+        embedUrl = `https://www.youtube.com/embed/${videoId}`;
+      }
+    } else if (url.includes('vimeo.com')) {
+      // Handle Vimeo URLs
+      videoId = url.split('vimeo.com/')[1].split('?')[0];
+      if (videoId) {
+        embedUrl = `https://player.vimeo.com/video/${videoId}`;
+      }
+    } else {
+      // Use the URL as is for other video providers
+      embedUrl = url;
+    }
     
-    previewBtn.addEventListener('click', function() {
-      if (previewArea.style.display === 'none' || !previewArea.style.display) {
-        previewContent.innerHTML = quill.root.innerHTML;
-        previewArea.style.display = 'block';
-        previewBtn.textContent = 'Hide Preview';
+    if (embedUrl) {
+      const range = quill.getSelection(true);
+      // Insert the iframe embed code
+      quill.insertEmbed(range.index, 'video', embedUrl);
+      // Move cursor after video
+      quill.setSelection(range.index + 1);
+    } else {
+      alert('Could not process the video URL. Please ensure it is from a supported platform.');
+    }
+  };
+  
+  // Bind custom handlers to toolbar buttons
+  const toolbar = quill.getModule('toolbar');
+  toolbar.addHandler('image', imageHandler);
+  toolbar.addHandler('video', videoHandler);
+  
+  // Preview button functionality
+  const previewBtn = document.getElementById('preview-button');
+  const previewArea = document.getElementById('preview-area');
+  const previewContent = document.getElementById('preview-content');
+  
+  previewBtn.addEventListener('click', function() {
+    if (previewArea.style.display === 'none' || !previewArea.style.display) {
+      previewContent.innerHTML = quill.root.innerHTML;
+      previewArea.style.display = 'block';
+      previewBtn.textContent = 'Hide Preview';
+    } else {
+      previewArea.style.display = 'none';
+      previewBtn.textContent = 'Preview Content';
+    }
+  });
+  
+  // Form validation and submission
+  const articleForm = document.getElementById('article-form');
+  const contentInput = document.getElementById('content-input');
+  
+  articleForm.addEventListener('submit', function(event) {
+    // Get Quill content
+    const editorContent = quill.root.innerHTML;
+    
+    // Check if editor content is empty or just has the placeholder
+    if (!editorContent || editorContent.trim() === '<p>Start writing your article here...</p>') {
+      event.preventDefault();
+      alert('Please write some content for your article');
+      return;
+    }
+    
+    // Set the hidden input value to the HTML content
+    contentInput.value = editorContent;
+    
+    // Ensure important fields are filled
+    const requiredFields = ['title', 'category', 'excerpt', 'read_time', 'main_image'];
+    let hasError = false;
+    
+    requiredFields.forEach(field => {
+      const element = document.getElementById(field);
+      if (!element.value) {
+        hasError = true;
+        element.classList.add('input-error');
       } else {
-        previewArea.style.display = 'none';
-        previewBtn.textContent = 'Preview Content';
+        element.classList.remove('input-error');
       }
     });
     
-    // Form validation and submission
-    const articleForm = document.getElementById('article-form');
-    const contentInput = document.getElementById('content-input');
+    if (hasError) {
+      event.preventDefault();
+      alert('Please fill in all required fields');
+      return;
+    }
     
-    articleForm.addEventListener('submit', function(event) {
-      // Get Quill content
-      const editorContent = quill.root.innerHTML;
-      
-      // Check if editor content is empty or just has the placeholder
-      if (!editorContent || editorContent.trim() === '<p>Start writing your article here...</p>') {
-        event.preventDefault();
-        alert('Please write some content for your article');
-        return;
-      }
-      
-      // Set the hidden input value to the HTML content
-      contentInput.value = editorContent;
-    });
-    
-    // Auto-save functionality
-    let autoSaveTimer;
-    const autoSave = () => {
-      const content = {
-        title: titleInput.value,
-        excerpt: excerptInput.value,
-        readTime: document.getElementById('read_time').value,
-        html: quill.root.innerHTML,
-        delta: quill.getContents()
-      };
-      
-      localStorage.setItem('article_draft', JSON.stringify(content));
+    // Clear the draft from local storage
+    localStorage.removeItem('article_draft');
+  });
+  
+  // Auto-save functionality
+  let autoSaveTimer;
+  const autoSave = () => {
+    const content = {
+      title: titleInput.value,
+      excerpt: excerptInput.value,
+      readTime: document.getElementById('read_time').value,
+      category: document.getElementById('category').value,
+      html: quill.root.innerHTML,
+      delta: quill.getContents()
     };
     
-    // Auto-save when typing in the editor
-    quill.on('text-change', function() {
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(autoSave, 1000); // Save after 1 second of inactivity
-    });
-    
-    // Auto-save when changing other fields
-    [titleInput, excerptInput, document.getElementById('read_time')].forEach(el => {
+    localStorage.setItem('article_draft', JSON.stringify(content));
+    console.log('Draft auto-saved');
+  };
+  
+  // Auto-save when typing in the editor
+  quill.on('text-change', function() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(autoSave, 1000); // Save after 1 second of inactivity
+  });
+  
+  // Auto-save when changing other fields
+  [titleInput, excerptInput, document.getElementById('read_time'), document.getElementById('category')].forEach(el => {
+    if (el) {
       el.addEventListener('input', function() {
         clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(autoSave, 1000);
       });
-    });
-    
-    // Load saved draft if available
-    const savedDraft = localStorage.getItem('article_draft');
-    if (savedDraft) {
-      try {
-        const content = JSON.parse(savedDraft);
-        titleInput.value = content.title || '';
-        excerptInput.value = content.excerpt || '';
-        document.getElementById('read_time').value = content.readTime || '';
-        
-        // Load the content into the editor
-        if (content.delta) {
-          quill.setContents(content.delta);
-        } else if (content.html) {
-          quill.root.innerHTML = content.html;
-        }
-        
-        // Update character counters
-        titleCount.textContent = titleInput.value.length;
-        excerptCount.textContent = excerptInput.value.length;
-      } catch (e) {
-        console.error('Error loading saved draft:', e);
-      }
     }
   });
+  
+  // Load saved draft if available
+  const savedDraft = localStorage.getItem('article_draft');
+  if (savedDraft) {
+    try {
+      const content = JSON.parse(savedDraft);
+      if (content.title) {
+        titleInput.value = content.title;
+        // Also update the slug
+        const slug = content.title
+          .toLowerCase()
+          .replace(/[^\w\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/--+/g, '-')
+          .trim();
+        document.getElementById('slug-field').value = slug;
+      }
+      if (content.excerpt) excerptInput.value = content.excerpt;
+      if (content.readTime) document.getElementById('read_time').value = content.readTime;
+      if (content.category) document.getElementById('category').value = content.category;
+      
+      // Load the content into the editor
+      if (content.delta) {
+        quill.setContents(content.delta);
+      } else if (content.html) {
+        quill.root.innerHTML = content.html;
+      }
+      
+      // Update character counters
+      titleCount.textContent = titleInput.value.length;
+      excerptCount.textContent = excerptInput.value.length;
+      
+      console.log('Draft loaded from localStorage');
+    } catch (e) {
+      console.error('Error loading saved draft:', e);
+    }
+  }
+  
+  // Option to fetch categories dynamically if not provided in the initial render
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch('/categories/list');
+      if (!response.ok) throw new Error('Failed to fetch categories');
+      
+      const categories = await response.json();
+      const categorySelect = document.getElementById('category');
+      console.log("categories: ", categories);
+      
+      // Clear existing options except the first placeholder
+      while (categorySelect.options.length > 1) {
+        categorySelect.remove(1);
+      }
+      
+      // Add new options
+      categories.forEach(category => {
+        const option = new Option(category.name, category.id);
+        categorySelect.add(option);
+      });
+      
+      // If there's a saved category in the draft, select it
+      const savedDraft = localStorage.getItem('article_draft');
+      if (savedDraft) {
+        const content = JSON.parse(savedDraft);
+        if (content.category) categorySelect.value = content.category;
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+  
+  // Uncomment the line below if you want to fetch categories dynamically
+  fetchCategories();
+});
 </script>
 {% endblock %}

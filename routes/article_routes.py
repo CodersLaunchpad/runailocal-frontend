@@ -1,7 +1,11 @@
-from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash
+import re
+from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash, current_app
 from datetime import datetime
+
+import requests
 from models import data_store
 from utils import is_logged_in, get_current_user
+from settings import settings
 
 article_blueprint = Blueprint('article', __name__)
 
