@@ -126,6 +126,7 @@ def api_register():
         username_form = data['username']
         email_form = data['email']
         region_form = data['region']
+        dob_form = data["dob"]
         role_default = "normal"
         password_form = data['password']
         confirmedPassword_form = data['confirmedPassword']
@@ -143,6 +144,7 @@ def api_register():
             'username': username_form,
             'email': email_form,
             'region': region_form,
+            'date_of_birth': dob_form,
             'user_type': role_default,
             'password': password_form,
             'is_active': True,
@@ -160,6 +162,8 @@ def api_register():
             initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
             
             payload['profile_picture_initials'] = initials
+
+            print('register payload\n', payload)
 
         response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
 
