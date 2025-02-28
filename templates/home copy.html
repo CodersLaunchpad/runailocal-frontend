@@ -23,7 +23,11 @@ Articles &amp; Insights{% endblock %} {% block content %}
             id="search-input"
             autocomplete="off"
           />
-          <button id="clear-search" class="search-clear-btn" style="display: none;">
+          <button
+            id="clear-search"
+            class="search-clear-btn"
+            style="display: none"
+          >
             <img
               src="{{url_for('static', filename='icons/x.svg')}}"
               loading="lazy"
@@ -33,19 +37,19 @@ Articles &amp; Insights{% endblock %} {% block content %}
             />
           </button>
         </div>
-        
+
         <!-- Search Results Dropdown -->
         <div id="search-results" class="search-results-dropdown">
           <!-- Results will be added here by JavaScript -->
-          <div class="search-results-loading" style="display: none;">
+          <div class="search-results-loading" style="display: none">
             <div class="search-spinner"></div>
             <p>Searching...</p>
           </div>
           <div class="search-results-list"></div>
-          <div class="search-no-results" style="display: none;">
+          <div class="search-no-results" style="display: none">
             <p>No results found</p>
           </div>
-          <div class="search-all-results" style="display: none;">
+          <div class="search-all-results" style="display: none">
             <a href="" class="view-all-results">
               View all results <span class="results-count"></span>
               <img
@@ -520,329 +524,342 @@ Articles &amp; Insights{% endblock %} {% block content %}
   });
 </script>
 <script>
-// Category filtering and pagination
-document.addEventListener('DOMContentLoaded', function() {
-  const ARTICLES_PER_PAGE = 6; // Match the server-side pagination
-  let currentCategory = 'all'; // Default category
-  let currentPage = 1;
-  
-  // Get all articles and store them for client-side filtering
-  const allArticles = Array.from(document.querySelectorAll('#category-articles-grid article.article-card'));
-  
-  // Set up click handlers for category tabs
-  const categoryTabs = document.querySelectorAll('.category-tab');
-  categoryTabs.forEach(tab => {
-    tab.addEventListener('click', function(e) {
-      e.preventDefault();
-      
-      // Update active tab styling
-      categoryTabs.forEach(t => t.classList.remove('active'));
-      this.classList.add('active');
-      
-      // Get category from data attribute
-      const category = this.getAttribute('data-category');
-      currentCategory = category;
-      currentPage = 1; // Reset to first page when changing category
-      
-      // Apply filtering
-      filterArticles();
-      
-      // Update URL to reflect the selected category (optional)
-      history.replaceState(null, '', `?category=${category}`);
+  // Category filtering and pagination
+  document.addEventListener("DOMContentLoaded", function () {
+    const ARTICLES_PER_PAGE = 6; // Match the server-side pagination
+    let currentCategory = "all"; // Default category
+    let currentPage = 1;
+
+    // Get all articles and store them for client-side filtering
+    const allArticles = Array.from(
+      document.querySelectorAll("#category-articles-grid article.article-card")
+    );
+
+    // Set up click handlers for category tabs
+    const categoryTabs = document.querySelectorAll(".category-tab");
+    categoryTabs.forEach((tab) => {
+      tab.addEventListener("click", function (e) {
+        e.preventDefault();
+
+        // Update active tab styling
+        categoryTabs.forEach((t) => t.classList.remove("active"));
+        this.classList.add("active");
+
+        // Get category from data attribute
+        const category = this.getAttribute("data-category");
+        currentCategory = category;
+        currentPage = 1; // Reset to first page when changing category
+
+        // Apply filtering
+        filterArticles();
+
+        // Update URL to reflect the selected category (optional)
+        history.replaceState(null, "", `?category=${category}`);
+      });
     });
-  });
-  
-  // Set up pagination controls
-  const loadMoreBtn = document.getElementById('load-more-btn');
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      currentPage++;
-      filterArticles();
-    });
-  }
-  
-  // Add previous page button
-  const paginationWrapper = document.querySelector('.w-pagination-wrapper');
-  if (paginationWrapper) {
-    const prevButton = document.createElement('a');
-    prevButton.href = 'javascript:void(0);';
-    prevButton.id = 'prev-page-btn';
-    prevButton.className = 'w-pagination-previous icon-button animated';
-    prevButton.style.display = 'none'; // Hide initially
-    prevButton.innerHTML = `
+
+    // Set up pagination controls
+    const loadMoreBtn = document.getElementById("load-more-btn");
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        currentPage++;
+        filterArticles();
+      });
+    }
+
+    // Add previous page button
+    const paginationWrapper = document.querySelector(".w-pagination-wrapper");
+    if (paginationWrapper) {
+      const prevButton = document.createElement("a");
+      prevButton.href = "javascript:void(0);";
+      prevButton.id = "prev-page-btn";
+      prevButton.className = "w-pagination-previous icon-button animated";
+      prevButton.style.display = "none"; // Hide initially
+      prevButton.innerHTML = `
       <div class="hidden w-inline-block">Previous</div>
       <img src="/static/icons/chevron down.svg" loading="lazy" alt="" class="arrow-right" style="transform: rotate(180deg);">
     `;
-    
-    // Insert the previous button at the beginning of the pagination wrapper
-    paginationWrapper.insertBefore(prevButton, paginationWrapper.firstChild);
-    
-    // Add click event to the previous button
-    prevButton.addEventListener('click', function(e) {
-      e.preventDefault();
-      if (currentPage > 1) {
-        currentPage--;
-        filterArticles();
-      }
-    });
-  }
-  
-  // Initial filtering
-  filterArticles();
-  
-  // Function to filter articles by category and handle pagination
-  function filterArticles() {
-    // Filter articles by selected category
-    let filteredArticles;
-    if (currentCategory === 'all') {
-      filteredArticles = allArticles;
-    } else {
-      filteredArticles = allArticles.filter(article => {
-        return article.getAttribute('data-category') === currentCategory;
+
+      // Insert the previous button at the beginning of the pagination wrapper
+      paginationWrapper.insertBefore(prevButton, paginationWrapper.firstChild);
+
+      // Add click event to the previous button
+      prevButton.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (currentPage > 1) {
+          currentPage--;
+          filterArticles();
+        }
       });
     }
-    
-    // Calculate pagination
-    const totalPages = Math.ceil(filteredArticles.length / ARTICLES_PER_PAGE);
-    
-    // Update pagination UI
-    updatePaginationUI(totalPages);
-    
-    // Hide all articles first
-    allArticles.forEach(article => {
-      article.style.display = 'none';
-    });
-    
-    // Calculate which articles to show for the current page
-    const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
-    const endIndex = Math.min(startIndex + ARTICLES_PER_PAGE, filteredArticles.length);
-    
-    // Show only articles for current page
-    for (let i = startIndex; i < endIndex; i++) {
-      filteredArticles[i].style.display = 'block';
+
+    // Initial filtering
+    filterArticles();
+
+    // Function to filter articles by category and handle pagination
+    function filterArticles() {
+      // Filter articles by selected category
+      let filteredArticles;
+      if (currentCategory === "all") {
+        filteredArticles = allArticles;
+      } else {
+        filteredArticles = allArticles.filter((article) => {
+          return article.getAttribute("data-category") === currentCategory;
+        });
+      }
+
+      // Calculate pagination
+      const totalPages = Math.ceil(filteredArticles.length / ARTICLES_PER_PAGE);
+
+      // Update pagination UI
+      updatePaginationUI(totalPages);
+
+      // Hide all articles first
+      allArticles.forEach((article) => {
+        article.style.display = "none";
+      });
+
+      // Calculate which articles to show for the current page
+      const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
+      const endIndex = Math.min(
+        startIndex + ARTICLES_PER_PAGE,
+        filteredArticles.length
+      );
+
+      // Show only articles for current page
+      for (let i = startIndex; i < endIndex; i++) {
+        filteredArticles[i].style.display = "block";
+      }
+
+      // Handle empty state
+      handleEmptyState(filteredArticles.length === 0);
+
+      // Scroll to top of articles container (optional, for better UX)
+      // document.getElementById('category-articles-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    
-    // Handle empty state
-    handleEmptyState(filteredArticles.length === 0);
-    
-    // Scroll to top of articles container (optional, for better UX)
-    // document.getElementById('category-articles-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  
-  // Function to update pagination UI elements
-  function updatePaginationUI(totalPages) {
-    const totalPagesElement = document.getElementById('total-pages');
-    const pageInfoElement = document.getElementById('page-info');
-    const prevButton = document.getElementById('prev-page-btn');
-    
-    if (totalPagesElement) {
-      totalPagesElement.textContent = totalPages;
+
+    // Function to update pagination UI elements
+    function updatePaginationUI(totalPages) {
+      const totalPagesElement = document.getElementById("total-pages");
+      const pageInfoElement = document.getElementById("page-info");
+      const prevButton = document.getElementById("prev-page-btn");
+
+      if (totalPagesElement) {
+        totalPagesElement.textContent = totalPages;
+      }
+
+      if (pageInfoElement) {
+        pageInfoElement.textContent = `${currentPage} / ${totalPages}`;
+      }
+
+      // Show/hide next button
+      if (loadMoreBtn) {
+        loadMoreBtn.style.display = currentPage < totalPages ? "flex" : "none";
+      }
+
+      // Show/hide previous button
+      if (prevButton) {
+        prevButton.style.display = currentPage > 1 ? "flex" : "none";
+      }
     }
-    
-    if (pageInfoElement) {
-      pageInfoElement.textContent = `${currentPage} / ${totalPages}`;
-    }
-    
-    // Show/hide next button
-    if (loadMoreBtn) {
-      loadMoreBtn.style.display = currentPage < totalPages ? 'flex' : 'none';
-    }
-    
-    // Show/hide previous button
-    if (prevButton) {
-      prevButton.style.display = currentPage > 1 ? 'flex' : 'none';
-    }
-  }
-  
-  // Function to handle empty state display
-  function handleEmptyState(isEmpty) {
-    const articlesGrid = document.getElementById('category-articles-grid');
-    let emptyState = document.getElementById('empty-category-state');
-    
-    if (isEmpty) {
-      // Create empty state if it doesn't exist
-      if (!emptyState) {
-        emptyState = document.createElement('div');
-        emptyState.id = 'empty-category-state';
-        emptyState.className = 'empty-state';
-        emptyState.innerHTML = `
+
+    // Function to handle empty state display
+    function handleEmptyState(isEmpty) {
+      const articlesGrid = document.getElementById("category-articles-grid");
+      let emptyState = document.getElementById("empty-category-state");
+
+      if (isEmpty) {
+        // Create empty state if it doesn't exist
+        if (!emptyState) {
+          emptyState = document.createElement("div");
+          emptyState.id = "empty-category-state";
+          emptyState.className = "empty-state";
+          emptyState.innerHTML = `
           <h3>No articles found</h3>
           <p>There are no articles in this category yet.</p>
         `;
-        articlesGrid.appendChild(emptyState);
-      } else {
-        emptyState.style.display = 'block';
+          articlesGrid.appendChild(emptyState);
+        } else {
+          emptyState.style.display = "block";
+        }
+      } else if (emptyState) {
+        emptyState.style.display = "none";
       }
-    } else if (emptyState) {
-      emptyState.style.display = 'none';
     }
-  }
-  
-  // Function to extract URL parameters (for preserving category selection on page reload)
-  function getUrlParameter(name) {
-    name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
-    const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
-    const results = regex.exec(location.search);
-    return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
-  }
-  
-  // Set initial category from URL if present
-  const urlCategory = getUrlParameter('category');
-  if (urlCategory) {
-    const matchingTab = document.querySelector(`.category-tab[data-category="${urlCategory}"]`);
-    if (matchingTab) {
-      matchingTab.click();
+
+    // Function to extract URL parameters (for preserving category selection on page reload)
+    function getUrlParameter(name) {
+      name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+      const regex = new RegExp("[\\?&]" + name + "=([^&#]*)");
+      const results = regex.exec(location.search);
+      return results === null
+        ? ""
+        : decodeURIComponent(results[1].replace(/\+/g, " "));
     }
-  }
-});
+
+    // Set initial category from URL if present
+    const urlCategory = getUrlParameter("category");
+    if (urlCategory) {
+      const matchingTab = document.querySelector(
+        `.category-tab[data-category="${urlCategory}"]`
+      );
+      if (matchingTab) {
+        matchingTab.click();
+      }
+    }
+  });
 </script>
 <script>
   // Enhanced Search Bar Functionality
-document.addEventListener('DOMContentLoaded', function() {
-  const searchInput = document.getElementById('search-input');
-  const searchResults = document.getElementById('search-results');
-  const searchResultsList = searchResults.querySelector('.search-results-list');
-  const searchLoading = searchResults.querySelector('.search-results-loading');
-  const searchNoResults = searchResults.querySelector('.search-no-results');
-  const searchAllResults = searchResults.querySelector('.search-all-results');
-  const viewAllResultsLink = searchResults.querySelector('.view-all-results');
-  const resultsCount = searchResults.querySelector('.results-count');
-  const clearSearchBtn = document.getElementById('clear-search');
-  const searchBar = document.querySelector('.search-bar');
-  
-  let debounceTimer;
-  let lastSearchQuery = '';
-  const DEBOUNCE_DELAY = 300; // ms
-  const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
-  
-  // Set up listeners
-  searchInput.addEventListener('input', handleSearchInput);
-  searchInput.addEventListener('focus', showDropdown);
-  clearSearchBtn.addEventListener('click', clearSearch);
-  
-  // Close dropdown when clicking outside
-  document.addEventListener('click', function(e) {
-    if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
-      searchResults.classList.remove('active');
-      searchBar.classList.remove('focused');
-    }
-  });
-  
-  // Handle input in search box
-  function handleSearchInput() {
-    const query = searchInput.value.trim();
-    
-    // Show/hide clear button
-    clearSearchBtn.style.display = query ? 'flex' : 'none';
-    
-    // Don't search if query is too short or unchanged
-    if (query === lastSearchQuery || query.length < 2) {
-      if (query.length === 0) {
-        searchResults.classList.remove('active');
-        searchBar.classList.remove('focused');
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
+    const searchResultsList = searchResults.querySelector(
+      ".search-results-list"
+    );
+    const searchLoading = searchResults.querySelector(
+      ".search-results-loading"
+    );
+    const searchNoResults = searchResults.querySelector(".search-no-results");
+    const searchAllResults = searchResults.querySelector(".search-all-results");
+    const viewAllResultsLink = searchResults.querySelector(".view-all-results");
+    const resultsCount = searchResults.querySelector(".results-count");
+    const clearSearchBtn = document.getElementById("clear-search");
+    const searchBar = document.querySelector(".search-bar");
+
+    let debounceTimer;
+    let lastSearchQuery = "";
+    const DEBOUNCE_DELAY = 300; // ms
+    const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
+
+    // Set up listeners
+    searchInput.addEventListener("input", handleSearchInput);
+    searchInput.addEventListener("focus", showDropdown);
+    clearSearchBtn.addEventListener("click", clearSearch);
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.remove("active");
+        searchBar.classList.remove("focused");
       }
-      return;
-    }
-    
-    lastSearchQuery = query;
-    
-    // Show dropdown and loading state
-    searchResults.classList.add('active');
-    searchBar.classList.add('focused');
-    searchResultsList.innerHTML = '';
-    searchLoading.style.display = 'flex';
-    searchNoResults.style.display = 'none';
-    searchAllResults.style.display = 'none';
-    
-    // Debounce the search request
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      performSearch(query);
-    }, DEBOUNCE_DELAY);
-  }
-  
-  // Show dropdown on focus
-  function showDropdown() {
-    // Only show dropdown if there's a search query
-    if (searchInput.value.trim().length >= 2) {
-      searchResults.classList.add('active');
-      searchBar.classList.add('focused');
-    }
-  }
-  
-  // Clear search input
-  function clearSearch(e) {
-    e.preventDefault();
-    searchInput.value = '';
-    clearSearchBtn.style.display = 'none';
-    searchResults.classList.remove('active');
-    searchBar.classList.remove('focused');
-    lastSearchQuery = '';
-  }
-  
-  // Perform search request
-  function performSearch(query) {
-    // Make API request to your search endpoint
-    fetch(`/api/search?q=${encodeURIComponent(query)}`)
-      .then(response => response.json())
-      .then(data => {
-        searchLoading.style.display = 'none';
-        
-        if (data.articles && data.articles.length > 0) {
-          renderSearchResults(data.articles, query);
-        } else {
-          searchNoResults.style.display = 'block';
-        }
-      })
-      .catch(error => {
-        console.error('Search error:', error);
-        searchLoading.style.display = 'none';
-        searchNoResults.style.display = 'block';
-      });
-  }
-  
-  // Render search results in dropdown
-  function renderSearchResults(articles, query) {
-    // Clear previous results
-    searchResultsList.innerHTML = '';
-    
-    // Determine how many results to show in dropdown
-    const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
-    const totalResults = articles.length;
-    
-    // Update "View all results" link and count
-    if (totalResults > displayCount) {
-      searchAllResults.style.display = 'block';
-      viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
-      resultsCount.textContent = `(${totalResults})`;
-    } else {
-      searchAllResults.style.display = 'none';
-    }
-    
-    // Create and append result items
-    for (let i = 0; i < displayCount; i++) {
-      const article = articles[i];
-      const resultItem = createSearchResultItem(article);
-      searchResultsList.appendChild(resultItem);
-    }
-  }
-  
-  // Create a search result item element
-  function createSearchResultItem(article) {
-    const item = document.createElement('a');
-    item.href = `/article/${article.id}`;
-    item.className = 'search-result-item';
-    
-    // Format date for display
-    const publishDate = new Date(article.date);
-    const formattedDate = publishDate.toLocaleDateString('en-US', {
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric'
     });
-    
-    item.innerHTML = `
+
+    // Handle input in search box
+    function handleSearchInput() {
+      const query = searchInput.value.trim();
+
+      // Show/hide clear button
+      clearSearchBtn.style.display = query ? "flex" : "none";
+
+      // Don't search if query is too short or unchanged
+      if (query === lastSearchQuery || query.length < 2) {
+        if (query.length === 0) {
+          searchResults.classList.remove("active");
+          searchBar.classList.remove("focused");
+        }
+        return;
+      }
+
+      lastSearchQuery = query;
+
+      // Show dropdown and loading state
+      searchResults.classList.add("active");
+      searchBar.classList.add("focused");
+      searchResultsList.innerHTML = "";
+      searchLoading.style.display = "flex";
+      searchNoResults.style.display = "none";
+      searchAllResults.style.display = "none";
+
+      // Debounce the search request
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        performSearch(query);
+      }, DEBOUNCE_DELAY);
+    }
+
+    // Show dropdown on focus
+    function showDropdown() {
+      // Only show dropdown if there's a search query
+      if (searchInput.value.trim().length >= 2) {
+        searchResults.classList.add("active");
+        searchBar.classList.add("focused");
+      }
+    }
+
+    // Clear search input
+    function clearSearch(e) {
+      e.preventDefault();
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      searchResults.classList.remove("active");
+      searchBar.classList.remove("focused");
+      lastSearchQuery = "";
+    }
+
+    // Perform search request
+    function performSearch(query) {
+      // Make API request to your search endpoint
+      fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        .then((response) => response.json())
+        .then((data) => {
+          searchLoading.style.display = "none";
+
+          if (data.articles && data.articles.length > 0) {
+            renderSearchResults(data.articles, query);
+          } else {
+            searchNoResults.style.display = "block";
+          }
+        })
+        .catch((error) => {
+          console.error("Search error:", error);
+          searchLoading.style.display = "none";
+          searchNoResults.style.display = "block";
+        });
+    }
+
+    // Render search results in dropdown
+    function renderSearchResults(articles, query) {
+      // Clear previous results
+      searchResultsList.innerHTML = "";
+
+      // Determine how many results to show in dropdown
+      const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
+      const totalResults = articles.length;
+
+      // Update "View all results" link and count
+      if (totalResults > displayCount) {
+        searchAllResults.style.display = "block";
+        viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
+        resultsCount.textContent = `(${totalResults})`;
+      } else {
+        searchAllResults.style.display = "none";
+      }
+
+      // Create and append result items
+      for (let i = 0; i < displayCount; i++) {
+        const article = articles[i];
+        const resultItem = createSearchResultItem(article);
+        searchResultsList.appendChild(resultItem);
+      }
+    }
+
+    // Create a search result item element
+    function createSearchResultItem(article) {
+      const item = document.createElement("a");
+      item.href = `/article/${article.id}`;
+      item.className = "search-result-item";
+
+      // Format date for display
+      const publishDate = new Date(article.date);
+      const formattedDate = publishDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+
+      item.innerHTML = `
       <img src="${article.image}" alt="${article.title}" class="search-result-thumbnail">
       <div class="search-result-content">
         <div class="search-result-title">${article.title}</div>
@@ -855,87 +872,118 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </div>
     `;
-    
-    return item;
-  }
-  
-  // Simulate search API if not yet implemented
-  // This function can be removed once your actual API is set up
-  function simulateSearchAPI() {
-    // Intercept fetch calls to /api/search
-    const originalFetch = window.fetch;
-    window.fetch = function(url, options) {
-      if (url.startsWith('/api/search')) {
-        return new Promise((resolve) => {
-          // Extract query from URL
-          const query = new URL(url, window.location.origin).searchParams.get('q').toLowerCase();
-          
-          // Simulate server delay
-          setTimeout(() => {
-            // Get all articles from the page
-            const allArticles = Array.from(document.querySelectorAll('.article-card, .featured-post-wrap'))
-              .map(articleElem => {
-                // Extract article data from DOM
-                const titleElem = articleElem.querySelector('.dy-post-title, .featured-post-title');
-                const imageElem = articleElem.querySelector('.article-thumbnail, .featured-post-bg');
-                const categoryElem = articleElem.querySelector('.dy-category');
-                const authorElem = articleElem.querySelector('.article-author-name, .dy-author-name');
-                const dateElem = articleElem.querySelector('.large-text:not(:has(span))');
-                
-                // Skip if required elements are missing
-                if (!titleElem || !imageElem) return null;
-                
-                // Extract link to get article ID
-                const linkElem = articleElem.querySelector('a[href^="/article/"]');
-                const id = linkElem ? linkElem.getAttribute('href').split('/').pop() : Math.floor(Math.random() * 1000);
-                
-                // Get category color
-                const categoryWrap = articleElem.querySelector('.category-wrap');
-                const categoryColor = categoryWrap ? categoryWrap.style.backgroundColor : '#4285f4';
-                
-                return {
-                  id: id,
-                  title: titleElem.textContent.trim(),
-                  image: imageElem.getAttribute('src'),
-                  excerpt: articleElem.querySelector('.dy-post-summary')?.textContent.trim() || '',
-                  date: new Date().toISOString(),
-                  category: {
-                    name: categoryElem ? categoryElem.textContent.trim() : 'General',
-                    color: categoryColor
-                  },
-                  author: {
-                    username: authorElem ? authorElem.textContent.trim() : 'Unknown Author'
-                  }
-                };
-              })
-              .filter(article => article !== null);
-            
-            // Filter articles by search query
-            const filteredArticles = allArticles.filter(article => 
-              article.title.toLowerCase().includes(query) || 
-              article.excerpt.toLowerCase().includes(query)
-            );
-            
-            // Simulate response
-            const mockResponse = new Response(JSON.stringify({
-              articles: filteredArticles
-            }), {
-              status: 200,
-              headers: { 'Content-Type': 'application/json' }
-            });
-            
-            resolve(mockResponse);
-          }, 500); // 500ms simulated delay
-        });
-      }
-      
-      // Pass through all other fetch calls
-      return originalFetch.apply(this, arguments);
-    };
-  }
-  
-  // Uncomment this line if you want to test the search UI before implementing the API
-  // simulateSearchAPI();
-});
+
+      return item;
+    }
+
+    // Simulate search API if not yet implemented
+    // This function can be removed once your actual API is set up
+    function simulateSearchAPI() {
+      // Intercept fetch calls to /api/search
+      const originalFetch = window.fetch;
+      window.fetch = function (url, options) {
+        if (url.startsWith("/api/search")) {
+          return new Promise((resolve) => {
+            // Extract query from URL
+            const query = new URL(url, window.location.origin).searchParams
+              .get("q")
+              .toLowerCase();
+
+            // Simulate server delay
+            setTimeout(() => {
+              // Get all articles from the page
+              const allArticles = Array.from(
+                document.querySelectorAll(".article-card, .featured-post-wrap")
+              )
+                .map((articleElem) => {
+                  // Extract article data from DOM
+                  const titleElem = articleElem.querySelector(
+                    ".dy-post-title, .featured-post-title"
+                  );
+                  const imageElem = articleElem.querySelector(
+                    ".article-thumbnail, .featured-post-bg"
+                  );
+                  const categoryElem =
+                    articleElem.querySelector(".dy-category");
+                  const authorElem = articleElem.querySelector(
+                    ".article-author-name, .dy-author-name"
+                  );
+                  const dateElem = articleElem.querySelector(
+                    ".large-text:not(:has(span))"
+                  );
+
+                  // Skip if required elements are missing
+                  if (!titleElem || !imageElem) return null;
+
+                  // Extract link to get article ID
+                  const linkElem = articleElem.querySelector(
+                    'a[href^="/article/"]'
+                  );
+                  const id = linkElem
+                    ? linkElem.getAttribute("href").split("/").pop()
+                    : Math.floor(Math.random() * 1000);
+
+                  // Get category color
+                  const categoryWrap =
+                    articleElem.querySelector(".category-wrap");
+                  const categoryColor = categoryWrap
+                    ? categoryWrap.style.backgroundColor
+                    : "#4285f4";
+
+                  return {
+                    id: id,
+                    title: titleElem.textContent.trim(),
+                    image: imageElem.getAttribute("src"),
+                    excerpt:
+                      articleElem
+                        .querySelector(".dy-post-summary")
+                        ?.textContent.trim() || "",
+                    date: new Date().toISOString(),
+                    category: {
+                      name: categoryElem
+                        ? categoryElem.textContent.trim()
+                        : "General",
+                      color: categoryColor,
+                    },
+                    author: {
+                      username: authorElem
+                        ? authorElem.textContent.trim()
+                        : "Unknown Author",
+                    },
+                  };
+                })
+                .filter((article) => article !== null);
+
+              // Filter articles by search query
+              const filteredArticles = allArticles.filter(
+                (article) =>
+                  article.title.toLowerCase().includes(query) ||
+                  article.excerpt.toLowerCase().includes(query)
+              );
+
+              // Simulate response
+              const mockResponse = new Response(
+                JSON.stringify({
+                  articles: filteredArticles,
+                }),
+                {
+                  status: 200,
+                  headers: { "Content-Type": "application/json" },
+                }
+              );
+
+              resolve(mockResponse);
+            }, 500); // 500ms simulated delay
+          });
+        }
+
+        // Pass through all other fetch calls
+        return originalFetch.apply(this, arguments);
+      };
+    }
+
+    // Uncomment this line if you want to test the search UI before implementing the API
+    // simulateSearchAPI();
+  });
 </script>
 {% endblock %}
