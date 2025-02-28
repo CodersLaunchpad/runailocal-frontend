@@ -93,7 +93,7 @@ def view_profile(user_id):
         current_user=current_user
     )
 
-@user_blueprint.route('/author/<int:author_id>')
+@user_blueprint.route('/user/<author_id>')
 def author(author_id):
     # Try to get the author from data_store
     author = data_store.get_user_by_id(author_id)
@@ -102,7 +102,7 @@ def author(author_id):
     
     # Get articles by this author (safely)
     try:
-        author_articles = [a for a in data_store.articles if a.get("author_id") == author_id]
+        author_articles = [a for a in data_store.articles if a.get("author_username") == author_id]
         enriched_articles = data_store.enrich_articles(author_articles)
     except (KeyError, AttributeError, TypeError):
         enriched_articles = []
@@ -113,7 +113,7 @@ def author(author_id):
     
     if current_user:
         try:
-            is_following = data_store.is_user_following_author(current_user.get('id'), author_id)
+            is_following = data_store.is_user_following_author(current_user.get('username'), author_id)
         except (KeyError, AttributeError, TypeError):
             is_following = False
     

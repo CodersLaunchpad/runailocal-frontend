@@ -54,6 +54,7 @@ class DataStore:
                 "comments": 42,
                 "featured": True,
                 "author_id": 2,
+                "author_username": "asil_bastaki",
                 "category_id": 3  # Education
             },
             {
@@ -68,6 +69,7 @@ class DataStore:
                 "comments": 23,
                 "featured": True,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 5  # LLM
             },
             {
@@ -82,6 +84,7 @@ class DataStore:
                 "comments": 35,
                 "featured": True,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 8  # Self-Evolved
             },
             {
@@ -96,6 +99,7 @@ class DataStore:
                 "comments": 18,
                 "featured": False,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 7  # Cognitive Tech
             },
             {
@@ -110,6 +114,7 @@ class DataStore:
                 "comments": 12,
                 "featured": False,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 4  # Dev
             },
             {
@@ -124,6 +129,7 @@ class DataStore:
                 "comments": 28,
                 "featured": False,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 2  # Environment
             },
             {
@@ -138,6 +144,7 @@ class DataStore:
                 "comments": 19,
                 "featured": False,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 6  # Robotics
             },
             {
@@ -152,6 +159,7 @@ class DataStore:
                 "comments": 8,
                 "featured": False,
                 "author_id": 1,
+"author_username": "saif_r",
                 "category_id": 1  # AI News
             }
         ]
@@ -196,6 +204,8 @@ class DataStore:
     def get_user_by_id(self, user_id):
         for user in self.users:
             if user["id"] == user_id:
+                return user
+            if user["username"] == user_id:
                 return user
         return None
     
