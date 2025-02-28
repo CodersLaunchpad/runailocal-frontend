@@ -1,0 +1,301 @@
+{% extends "layout/base.html" %} 
+{% block title %}Contact Us - RunAI Local{% endblock %}
+
+{% block content %}
+<div class="article-body-section">
+  <div class="container body-text-wrap">
+    <h1>Contact Us</h1>
+    
+    <div class="contact-intro">
+      <p>
+        Have questions, feedback, or suggestions? We'd love to hear from you! Use the form below to get in touch with our team.
+      </p>
+    </div>
+    
+    <div class="contact-container">
+      <div class="contact-info">
+        <h2>Get In Touch</h2>
+        <div class="contact-method">
+          <img src="{{url_for('static', filename='icons/Message.svg')}}" loading="lazy" width="24" height="24" alt="Email" />
+          <div>
+            <h3>Email</h3>
+            <p>info@runailocal.com</p>
+          </div>
+        </div>
+        <div class="contact-method">
+          <img src="{{url_for('static', filename='icons/Location.svg')}}" loading="lazy" width="24" height="24" alt="Location" />
+          <div>
+            <h3>Location</h3>
+            <p>AI Innovation Hub<br>123 Tech Avenue<br>San Francisco, CA 94105</p>
+          </div>
+        </div>
+        <div class="contact-method">
+          <img src="{{url_for('static', filename='icons/Time.svg')}}" loading="lazy" width="24" height="24" alt="Hours" />
+          <div>
+            <h3>Office Hours</h3>
+            <p>Monday - Friday: 9am - 5pm PST<br>Weekend: Closed</p>
+          </div>
+        </div>
+        
+        <div class="social-links">
+          <h3>Connect With Us</h3>
+          <div class="flex gap-16">
+            <a href="https://x.com/runailocal" target="_blank" class="social-icon">
+              <img src="{{url_for('static', filename='icons/twitter-alt.svg')}}" loading="lazy" width="24" height="24" alt="X (Twitter)" />
+            </a>
+            <a href="https://linkedin.com/in/runailocal" target="_blank" class="social-icon">
+              <img src="{{url_for('static', filename='icons/linkedin.svg')}}" loading="lazy" width="24" height="24" alt="LinkedIn" />
+            </a>
+            <a href="https://instagram.com/runailocal" target="_blank" class="social-icon">
+              <img src="{{url_for('static', filename='icons/instagram.svg')}}" loading="lazy" width="24" height="24" alt="Instagram" />
+            </a>
+            <a href="https://youtube.com/runailocal" target="_blank" class="social-icon">
+              <img src="{{url_for('static', filename='icons/youtube.svg')}}" loading="lazy" width="24" height="24" alt="YouTube" />
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="contact-form-container">
+        <h2>Send Us a Message</h2>
+        <div class="w-form">
+          <form id="contact-form" name="contact-form" method="post" action="{{ url_for('static.contact') }}">
+            <div class="general-input-wrap">
+              <img src="{{url_for('static', filename='icons/Profile.svg')}}" loading="lazy" width="24" height="24" alt="" />
+              <input class="text-field w-input" maxlength="256" name="name" placeholder="Your Name" type="text" id="name" required />
+            </div>
+            
+            <div class="general-input-wrap">
+              <img src="{{url_for('static', filename='icons/Message.svg')}}" loading="lazy" width="24" height="24" alt="" />
+              <input class="text-field w-input" maxlength="256" name="email" placeholder="Your Email" type="email" id="email" required />
+            </div>
+            
+            <div class="general-input-wrap">
+              <img src="{{url_for('static', filename='icons/Tag.svg')}}" loading="lazy" width="24" height="24" alt="" />
+              <input class="text-field w-input" maxlength="256" name="subject" placeholder="Subject" type="text" id="subject" required />
+            </div>
+            
+            <div class="general-input-wrap">
+              <img src="{{url_for('static', filename='icons/Chat.svg')}}" loading="lazy" width="24" height="24" alt="" />
+              <textarea class="text-field textarea w-input" name="message" placeholder="Your Message" id="message" required></textarea>
+            </div>
+            
+            <input type="submit" class="auth-primary-btn w-button" value="Send Message" />
+          </form>
+          <div class="w-form-done">
+            <div>Thank you! Your message has been received.</div>
+          </div>
+          <div class="w-form-fail">
+            <div>Oops! Something went wrong while submitting the form.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-accordion">
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>What is RunAI Local?</h3>
+            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
+          </div>
+          <div class="faq-answer">
+            <p>RunAI Local is your premier destination for staying updated on the latest developments in AI, with a special focus on local AI models and tools that can run on your devices, reducing dependency on cloud services and enhancing privacy.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How can I contribute an article?</h3>
+            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
+          </div>
+          <div class="faq-answer">
+            <p>We welcome contributions from AI experts, developers, and enthusiasts. Please send your article pitch to contributors@runailocal.com with a brief outline of your proposed piece. Our editorial team will review it and get back to you within 3-5 business days.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>Do you offer advertising opportunities?</h3>
+            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
+          </div>
+          <div class="faq-answer">
+            <p>Yes, we offer various advertising and sponsorship opportunities for businesses in the AI and tech space. Please contact our advertising team at ads@runailocal.com for our media kit and pricing information.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How can I report an issue with the website?</h3>
+            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
+          </div>
+          <div class="faq-answer">
+            <p>If you encounter any technical issues with our website, please email support@runailocal.com with details about the problem, including the URL where you experienced the issue, your browser type and version, and any error messages you received.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .contact-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    margin: 40px 0;
+  }
+  
+  .contact-info {
+    flex: 1;
+    min-width: 300px;
+  }
+  
+  .contact-form-container {
+    flex: 2;
+    min-width: 300px;
+  }
+  
+  .contact-method {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .contact-method h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+  }
+  
+  .contact-method p {
+    margin: 0;
+  }
+  
+  .social-links {
+    margin-top: 32px;
+  }
+  
+  .social-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #f5f5f5;
+    transition: background-color 0.3s ease;
+  }
+  
+  .social-icon:hover {
+    background-color: #e0e0e0;
+  }
+  
+  .text-field.textarea {
+    min-height: 150px;
+    padding-top: 12px;
+  }
+  
+  .faq-section {
+    margin-top: 60px;
+  }
+  
+  .faq-item {
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 16px;
+  }
+  
+  .faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    cursor: pointer;
+  }
+  
+  .faq-question h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  
+  .faq-toggle {
+    transition: transform 0.3s ease;
+  }
+  
+  .faq-item.active .faq-toggle {
+    transform: rotate(180deg);
+  }
+  
+  .faq-answer {
+    padding: 0 0 16px;
+    display: none;
+  }
+  
+  .faq-item.active .faq-answer {
+    display: block;
+  }
+  
+  @media (max-width: 767px) {
+    .contact-container {
+      flex-direction: column;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Handle FAQ accordion
+    const faqItems = document.querySelectorAll('.faq-item');
+    
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      
+      question.addEventListener('click', () => {
+        // Toggle active class on the clicked item
+        item.classList.toggle('active');
+        
+        // Close other items
+        faqItems.forEach(otherItem => {
+          if (otherItem !== item && otherItem.classList.contains('active')) {
+            otherItem.classList.remove('active');
+          }
+        });
+      });
+    });
+
+    // Fix for navbar dropdown menu
+    document.addEventListener('DOMContentLoaded', function() {
+      const dropdownToggle = document.querySelector('.profile-toggle');
+      const dropdownList = document.querySelector('.profile-dropdown');
+      
+      if (dropdownToggle && dropdownList) {
+        // Add click event listener to toggle the dropdown
+        dropdownToggle.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          // Toggle the 'w--open' class on both elements
+          dropdownToggle.classList.toggle('w--open');
+          dropdownList.classList.toggle('w--open');
+          
+          // Update aria-expanded attribute for accessibility
+          const isExpanded = dropdownList.classList.contains('w--open');
+          dropdownToggle.setAttribute('aria-expanded', isExpanded);
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+          if (!dropdownToggle.contains(e.target) && !dropdownList.contains(e.target)) {
+            dropdownToggle.classList.remove('w--open');
+            dropdownList.classList.remove('w--open');
+            dropdownToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+    });
+  });
+</script>
+{% endblock %}
