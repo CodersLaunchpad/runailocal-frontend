@@ -3628,7 +3628,7 @@ html {
     /* margin-right: auto; */
     padding: 10px 24px;
     font-weight: 400;
-    display: flex;
+    display: inline-flex;
   }
   
   .primary-btn.small {
