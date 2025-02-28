@@ -6,6 +6,8 @@ from datetime import datetime
 import requests
 from models import data_store
 from utils import is_logged_in, get_current_user
+from utils.admin_helper import maybe_redirect_admin
+import re
 from settings import settings
 
 article_blueprint = Blueprint('article', __name__)
@@ -24,10 +26,29 @@ def slugify(text):
     text = text.strip('-')
     return text
 
+def is_admin(user):
+    # If username is explicitly 'admin' or 'saif_r'
+    if user and (user.get('username') in ['admin', 'asil_test']):
+        return True
+    # If the role field exists and is 'admin'
+    if user and user.get('role') == 'admin':
+        return True
+    return False
+
 @article_blueprint.route('/')
 def home():
+    """Home page view with conditional redirect for admins"""
+    # Get current user info
+    current_user = get_current_user()
+    
+    # Check if this is a normal user request or if we're being redirected from admin
+    from_admin = request.args.get('from_admin', '0') == '1'
+    
+    # If user is admin and this is not a redirect from admin, go to admin dashboard
+    if is_admin(current_user) and not from_admin:
+        return redirect(url_for('admin.admin_dashboard'))
+    
     # Get query parameters for filtering and pagination
-    print("session['user_name']", session['user_id'])
     selected_category = request.args.get('category', 'all')
     page = request.args.get('page', 1, type=int)
     per_page = 6  # Number of articles per page
@@ -38,50 +59,27 @@ def home():
     # Get popular articles
     popular_articles = data_store.enrich_articles(data_store.get_popular_articles())
     
-    # Get category-specific articles with pagination
-    if selected_category and selected_category != 'all':
-        # Try to match category by name
-        category_id = None
-        for category in data_store.categories:
-            if category["name"].lower().replace(' ', '-') == selected_category:
-                category_id = category["id"]
-                break
-        
-        if category_id:
-            category_articles = data_store.get_articles_by_category(category_id)
-        else:
-            category_articles = data_store.articles
-    else:
-        category_articles = data_store.articles
+    # For client-side filtering, we'll get ALL articles
+    all_articles = data_store.articles
     
     # Sort by date (newest first)
-    category_articles = sorted(category_articles, key=lambda x: x["date"], reverse=True)
+    all_articles = sorted(all_articles, key=lambda x: x["date"], reverse=True)
     
-    # Paginate the results
-    total_articles = len(category_articles)
-    total_pages = (total_articles + per_page - 1) // per_page  # Ceiling division
-    
-    start_idx = (page - 1) * per_page
-    end_idx = min(start_idx + per_page, total_articles)
-    
-    paginated_articles = category_articles[start_idx:end_idx]
-    enriched_category_articles = data_store.enrich_articles(paginated_articles)
+    # Enrich all articles with author and category information
+    enriched_all_articles = data_store.enrich_articles(all_articles)
     
     # Get categories for the tab menu (just the names)
     categories = [category["name"] for category in data_store.categories]
-    
-    # Get current user info
-    current_user = get_current_user()
     
     return render_template(
         "home copy.html",
         featured_articles=featured_articles,
         popular_articles=popular_articles,
-        category_articles=enriched_category_articles,
+        category_articles=enriched_all_articles,  # Now sending all articles
         categories=categories,
         selected_category=selected_category,
         current_page=page,
-        total_pages=total_pages,
+        total_pages=1,  # This will be calculated client-side now
         current_user=current_user
     )
 

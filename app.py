@@ -13,7 +13,8 @@ from routes import (
     api_blueprint, 
     auth_blueprint, 
     dummy_blueprint,
-    static_blueprint
+    static_blueprint,
+    admin_blueprint
 )
 
 def page_not_found(e):
@@ -38,6 +39,7 @@ def create_app():
     app.register_blueprint(auth_blueprint, url_prefix='')
     app.register_blueprint(dummy_blueprint, url_prefix='')
     app.register_blueprint(static_blueprint, url_prefix='')
+    app.register_blueprint(admin_blueprint, url_prefix='')
     
     # Register error handlers
     app.register_error_handler(404, page_not_found)

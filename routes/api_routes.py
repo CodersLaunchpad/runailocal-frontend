@@ -122,3 +122,28 @@ def api_user_articles():
         'articles': enriched_articles,
         'has_more': end_idx < len(user_articles)
     })
+
+# Add this to your api_routes.py file
+
+@api_blueprint.route('/api/search')
+def api_search():
+    """API endpoint for search with JSON response for AJAX requests"""
+    query = request.args.get('q', '')
+    
+    if not query or len(query) < 2:
+        return jsonify({'articles': []})
+    
+    # Search for articles
+    search_results = data_store.search_articles(query)
+    
+    # Limit to first 20 results for performance
+    search_results = search_results[:20]
+    
+    # Enrich articles with author and category info
+    enriched_results = data_store.enrich_articles(search_results)
+    
+    # Convert datetime objects to strings for JSON serialization
+    for article in enriched_results:
+        article['date'] = article['date'].strftime('%Y-%m-%dT%H:%M:%S')
+    
+    return jsonify({'articles': enriched_results})

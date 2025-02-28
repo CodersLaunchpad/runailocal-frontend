@@ -1,0 +1,77 @@
+{% extends "layout/base.html" %}
+{% block title %}Edit User - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container profile" style="margin-top: 20px; margin-bottom: 40px;">
+    <h1 class="section-heading">Edit User</h1>
+    
+    <div class="edit-user-form">
+        <form method="post" action="{{ url_for('admin.edit_user', user_id=user.id) }}">
+            <div class="form-section">
+                <h3>User Information</h3>
+                
+                <div class="user-header">
+                    <img src="{{ user.profile_picture }}" alt="{{ user.username }}" class="edit-user-avatar">
+                    <div class="user-meta">
+                        <h2>{{ user.username }}</h2>
+                        <p>User ID: {{ user.id }}</p>
+                    </div>
+                </div>
+                
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/Profile.svg')}}" loading="lazy" width="24" height="24" alt="" />
+                    <input class="text-field w-input" maxlength="256" name="username" placeholder="Username" type="text" id="username" value="{{ user.username }}" required>
+                </div>
+                
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/Message.svg')}}" loading="lazy" width="24" height="24" alt="" />
+                    <input class="text-field w-input" maxlength="256" name="email" placeholder="Email" type="email" id="email" value="{{ user.email }}" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="general-input-wrap">
+                        <img src="{{url_for('static', filename='icons/user.svg')}}" loading="lazy" width="24" height="24" alt="" />
+                        <input class="text-field w-input" maxlength="256" name="first_name" placeholder="First Name" type="text" id="first_name" value="{{ user.first_name }}">
+                    </div>
+                    
+                    <div class="general-input-wrap">
+                        <img src="{{url_for('static', filename='icons/user.svg')}}" loading="lazy" width="24" height="24" alt="" />
+                        <input class="text-field w-input" maxlength="256" name="last_name" placeholder="Last Name" type="text" id="last_name" value="{{ user.last_name }}">
+                    </div>
+                </div>
+                
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/Image.svg')}}" loading="lazy" width="24" height="24" alt="" />
+                    <input class="text-field w-input" maxlength="256" name="profile_picture" placeholder="Profile Picture URL" type="text" id="profile_picture" value="{{ user.profile_picture }}">
+                </div>
+                
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/user-check.svg')}}" loading="lazy" width="24" height="24" alt="" />
+                    <select class="text-field w-input" name="role" id="role" required>
+                        <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
+                        <option value="writer" {% if user.role == 'writer' %}selected{% endif %}>Writer</option>
+                        <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="auth-primary-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Preview image when URL changes
+    document.getElementById('profile_picture').addEventListener('input', function() {
+        const avatar = document.querySelector('.edit-user-avatar');
+        if (avatar && this.value) {
+            avatar.src = this.value;
+        }
+    });
+</script>
+{% endblock %}

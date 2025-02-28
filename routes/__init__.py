@@ -5,6 +5,7 @@ from routes.api_routes import api_blueprint
 from routes.auth_routes import auth_blueprint
 from routes.dummy_routes import dummy_blueprint
 from routes.static_routes import static_blueprint
+from routes.admin_routes import admin_blueprint
 
 __all__ = [
     'article_blueprint',
@@ -13,5 +14,6 @@ __all__ = [
     'api_blueprint',
     'auth_blueprint',
     'dummy_blueprint',
-    'static_blueprint'
+    'static_blueprint',
+    'admin_blueprint'
 ]
