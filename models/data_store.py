@@ -244,13 +244,36 @@ class DataStore:
     def get_bookmarks_by_user(self, user_id):
         bookmarked_ids = [b["article_id"] for b in self.bookmarks if b["user_id"] == user_id]
         return [a for a in self.articles if a["id"] in bookmarked_ids]
-    
+
     def search_articles(self, query):
+        """
+        Search for articles by query string, matching against title, excerpt, and content
+        Returns articles sorted by relevance (title matches first, then excerpt, then content)
+        """
         query = query.lower()
-        return [
-            article for article in self.articles 
-            if query in article["title"].lower() or query in article["excerpt"].lower()
-        ]
+        
+        # Articles where query matches title (highest priority)
+        title_matches = []
+        # Articles where query matches excerpt (medium priority)
+        excerpt_matches = []
+        # Articles where query matches content (lowest priority)
+        content_matches = []
+        
+        for article in self.articles:
+            title = article["title"].lower()
+            excerpt = article["excerpt"].lower()
+            content = article.get("content", "").lower()
+            
+            # Check for matches in priority order
+            if query in title:
+                title_matches.append(article)
+            elif query in excerpt:
+                excerpt_matches.append(article)
+            elif query in content:
+                content_matches.append(article)
+        
+        # Combine results in priority order
+        return title_matches + excerpt_matches + content_matches
     
     def is_article_bookmarked(self, user_id, article_id):
         return any(b["user_id"] == user_id and b["article_id"] == article_id for b in self.bookmarks)

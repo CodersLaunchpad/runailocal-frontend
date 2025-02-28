@@ -5,29 +5,60 @@ Articles &amp; Insights{% endblock %} {% block content %}
   <div class="container flex">
     <h2>Search your daily News</h2>
     <div class="form-block w-form">
-      <form
-        id="search-form"
-        name="search-form"
-        action="{{ url_for('article.search') }}"
-        method="get"
-        class="search-bar"
-      >
-        <img
-          src="{{url_for('static', filename='icons/search.svg')}}"
-          loading="lazy"
-          width="24"
-          height="24"
-          alt="search"
-        />
-        <input
-          class="text-field w-input"
-          maxlength="256"
-          name="q"
-          placeholder="search the article name you're looking for"
-          type="text"
-          id="search"
-        />
-      </form>
+      <div class="search-bar-container">
+        <div class="search-bar">
+          <img
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="search"
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="q"
+            placeholder="Search the article name you're looking for"
+            type="text"
+            id="search-input"
+            autocomplete="off"
+          />
+          <button id="clear-search" class="search-clear-btn" style="display: none;">
+            <img
+              src="{{url_for('static', filename='icons/x.svg')}}"
+              loading="lazy"
+              width="16"
+              height="16"
+              alt="clear"
+            />
+          </button>
+        </div>
+        
+        <!-- Search Results Dropdown -->
+        <div id="search-results" class="search-results-dropdown">
+          <!-- Results will be added here by JavaScript -->
+          <div class="search-results-loading" style="display: none;">
+            <div class="search-spinner"></div>
+            <p>Searching...</p>
+          </div>
+          <div class="search-results-list"></div>
+          <div class="search-no-results" style="display: none;">
+            <p>No results found</p>
+          </div>
+          <div class="search-all-results" style="display: none;">
+            <a href="" class="view-all-results">
+              View all results <span class="results-count"></span>
+              <img
+                src="{{url_for('static', filename='icons/arrow-right.svg')}}"
+                loading="lazy"
+                width="16"
+                height="16"
+                alt="arrow"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -664,6 +695,247 @@ document.addEventListener('DOMContentLoaded', function() {
       matchingTab.click();
     }
   }
+});
+</script>
+<script>
+  // Enhanced Search Bar Functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  const searchResultsList = searchResults.querySelector('.search-results-list');
+  const searchLoading = searchResults.querySelector('.search-results-loading');
+  const searchNoResults = searchResults.querySelector('.search-no-results');
+  const searchAllResults = searchResults.querySelector('.search-all-results');
+  const viewAllResultsLink = searchResults.querySelector('.view-all-results');
+  const resultsCount = searchResults.querySelector('.results-count');
+  const clearSearchBtn = document.getElementById('clear-search');
+  const searchBar = document.querySelector('.search-bar');
+  
+  let debounceTimer;
+  let lastSearchQuery = '';
+  const DEBOUNCE_DELAY = 300; // ms
+  const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
+  
+  // Set up listeners
+  searchInput.addEventListener('input', handleSearchInput);
+  searchInput.addEventListener('focus', showDropdown);
+  clearSearchBtn.addEventListener('click', clearSearch);
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+      searchResults.classList.remove('active');
+      searchBar.classList.remove('focused');
+    }
+  });
+  
+  // Handle input in search box
+  function handleSearchInput() {
+    const query = searchInput.value.trim();
+    
+    // Show/hide clear button
+    clearSearchBtn.style.display = query ? 'flex' : 'none';
+    
+    // Don't search if query is too short or unchanged
+    if (query === lastSearchQuery || query.length < 2) {
+      if (query.length === 0) {
+        searchResults.classList.remove('active');
+        searchBar.classList.remove('focused');
+      }
+      return;
+    }
+    
+    lastSearchQuery = query;
+    
+    // Show dropdown and loading state
+    searchResults.classList.add('active');
+    searchBar.classList.add('focused');
+    searchResultsList.innerHTML = '';
+    searchLoading.style.display = 'flex';
+    searchNoResults.style.display = 'none';
+    searchAllResults.style.display = 'none';
+    
+    // Debounce the search request
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      performSearch(query);
+    }, DEBOUNCE_DELAY);
+  }
+  
+  // Show dropdown on focus
+  function showDropdown() {
+    // Only show dropdown if there's a search query
+    if (searchInput.value.trim().length >= 2) {
+      searchResults.classList.add('active');
+      searchBar.classList.add('focused');
+    }
+  }
+  
+  // Clear search input
+  function clearSearch(e) {
+    e.preventDefault();
+    searchInput.value = '';
+    clearSearchBtn.style.display = 'none';
+    searchResults.classList.remove('active');
+    searchBar.classList.remove('focused');
+    lastSearchQuery = '';
+  }
+  
+  // Perform search request
+  function performSearch(query) {
+    // Make API request to your search endpoint
+    fetch(`/api/search?q=${encodeURIComponent(query)}`)
+      .then(response => response.json())
+      .then(data => {
+        searchLoading.style.display = 'none';
+        
+        if (data.articles && data.articles.length > 0) {
+          renderSearchResults(data.articles, query);
+        } else {
+          searchNoResults.style.display = 'block';
+        }
+      })
+      .catch(error => {
+        console.error('Search error:', error);
+        searchLoading.style.display = 'none';
+        searchNoResults.style.display = 'block';
+      });
+  }
+  
+  // Render search results in dropdown
+  function renderSearchResults(articles, query) {
+    // Clear previous results
+    searchResultsList.innerHTML = '';
+    
+    // Determine how many results to show in dropdown
+    const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
+    const totalResults = articles.length;
+    
+    // Update "View all results" link and count
+    if (totalResults > displayCount) {
+      searchAllResults.style.display = 'block';
+      viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
+      resultsCount.textContent = `(${totalResults})`;
+    } else {
+      searchAllResults.style.display = 'none';
+    }
+    
+    // Create and append result items
+    for (let i = 0; i < displayCount; i++) {
+      const article = articles[i];
+      const resultItem = createSearchResultItem(article);
+      searchResultsList.appendChild(resultItem);
+    }
+  }
+  
+  // Create a search result item element
+  function createSearchResultItem(article) {
+    const item = document.createElement('a');
+    item.href = `/article/${article.id}`;
+    item.className = 'search-result-item';
+    
+    // Format date for display
+    const publishDate = new Date(article.date);
+    const formattedDate = publishDate.toLocaleDateString('en-US', {
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric'
+    });
+    
+    item.innerHTML = `
+      <img src="${article.image}" alt="${article.title}" class="search-result-thumbnail">
+      <div class="search-result-content">
+        <div class="search-result-title">${article.title}</div>
+        <div class="search-result-category" style="background-color: ${article.category.color}; color: white;">
+          ${article.category.name}
+        </div>
+        <div class="search-result-meta">
+          <span class="search-result-date">${formattedDate}</span>
+          <span class="search-result-author">${article.author.username}</span>
+        </div>
+      </div>
+    `;
+    
+    return item;
+  }
+  
+  // Simulate search API if not yet implemented
+  // This function can be removed once your actual API is set up
+  function simulateSearchAPI() {
+    // Intercept fetch calls to /api/search
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options) {
+      if (url.startsWith('/api/search')) {
+        return new Promise((resolve) => {
+          // Extract query from URL
+          const query = new URL(url, window.location.origin).searchParams.get('q').toLowerCase();
+          
+          // Simulate server delay
+          setTimeout(() => {
+            // Get all articles from the page
+            const allArticles = Array.from(document.querySelectorAll('.article-card, .featured-post-wrap'))
+              .map(articleElem => {
+                // Extract article data from DOM
+                const titleElem = articleElem.querySelector('.dy-post-title, .featured-post-title');
+                const imageElem = articleElem.querySelector('.article-thumbnail, .featured-post-bg');
+                const categoryElem = articleElem.querySelector('.dy-category');
+                const authorElem = articleElem.querySelector('.article-author-name, .dy-author-name');
+                const dateElem = articleElem.querySelector('.large-text:not(:has(span))');
+                
+                // Skip if required elements are missing
+                if (!titleElem || !imageElem) return null;
+                
+                // Extract link to get article ID
+                const linkElem = articleElem.querySelector('a[href^="/article/"]');
+                const id = linkElem ? linkElem.getAttribute('href').split('/').pop() : Math.floor(Math.random() * 1000);
+                
+                // Get category color
+                const categoryWrap = articleElem.querySelector('.category-wrap');
+                const categoryColor = categoryWrap ? categoryWrap.style.backgroundColor : '#4285f4';
+                
+                return {
+                  id: id,
+                  title: titleElem.textContent.trim(),
+                  image: imageElem.getAttribute('src'),
+                  excerpt: articleElem.querySelector('.dy-post-summary')?.textContent.trim() || '',
+                  date: new Date().toISOString(),
+                  category: {
+                    name: categoryElem ? categoryElem.textContent.trim() : 'General',
+                    color: categoryColor
+                  },
+                  author: {
+                    username: authorElem ? authorElem.textContent.trim() : 'Unknown Author'
+                  }
+                };
+              })
+              .filter(article => article !== null);
+            
+            // Filter articles by search query
+            const filteredArticles = allArticles.filter(article => 
+              article.title.toLowerCase().includes(query) || 
+              article.excerpt.toLowerCase().includes(query)
+            );
+            
+            // Simulate response
+            const mockResponse = new Response(JSON.stringify({
+              articles: filteredArticles
+            }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' }
+            });
+            
+            resolve(mockResponse);
+          }, 500); // 500ms simulated delay
+        });
+      }
+      
+      // Pass through all other fetch calls
+      return originalFetch.apply(this, arguments);
+    };
+  }
+  
+  // Uncomment this line if you want to test the search UI before implementing the API
+  // simulateSearchAPI();
 });
 </script>
 {% endblock %}
