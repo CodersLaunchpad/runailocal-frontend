@@ -44,8 +44,11 @@
           role="button"
           tabindex="0"
         >
-          {{ render_profile_image(current_user, class="dy-profile-picture", width=36, height=36) }}
-          <div class="dy-user-name mobile-hidden">{{ current_user.username }}</div>
+          {{ render_profile_image(current_user, class="dy-profile-picture",
+          width=36, height=36) }}
+          <div class="dy-user-name mobile-hidden">
+            {{ current_user.username }}
+          </div>
           <img
             src="{{url_for('static', filename='icons/chevron down.svg')}}"
             loading="lazy"
@@ -64,6 +67,11 @@
             >Settings</a
           >
           <a
+            href="{{ url_for('article.write_article') }}"
+            class="w-dropdown-link"
+            >Write Article</a
+          >
+          <a
             href="{{ url_for('auth.logout') }}"
             class="red-text w-dropdown-link"
             >Log out</a
@@ -73,7 +81,9 @@
       {% else %}
       <div class="auth-links flex y-center">
         <a href="{{ url_for('static.login') }}" class="w-nav-link">Login</a>
-        <a href="{{ url_for('static.register') }}" class="primary-btn w-nav-link"
+        <a
+          href="{{ url_for('static.register') }}"
+          class="primary-btn w-nav-link"
           >Register</a
         >
       </div>
@@ -81,3 +91,33 @@
     </div>
   </div>
 </navbar>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const navButton = document.querySelector(".nav-menu-button");
+    const navMenu = document.querySelector(".w-nav-menu");
+    const navOverlay = document.querySelector(".w-nav-overlay");
+
+    if (navButton && navMenu && navOverlay) {
+      navButton.addEventListener("click", function () {
+        navButton.classList.toggle("w--open");
+        navMenu.classList.toggle("w--nav-menu-open");
+
+        // Add w--nav-link-open to all links
+        const navLinks = navMenu.querySelectorAll(".w-nav-link");
+        navLinks.forEach((link) => {
+          link.classList.toggle("w--nav-link-open");
+        });
+
+        // Handle overlay
+        if (navButton.classList.contains("w--open")) {
+          navOverlay.style.display = "block";
+          navMenu.style.transform = "translateY(0px)";
+          navMenu.style.transition = "all, transform 400ms";
+        } else {
+          navOverlay.style.display = "none";
+          navMenu.style.transform = "";
+        }
+      });
+    }
+  });
+</script>

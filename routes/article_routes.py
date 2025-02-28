@@ -5,9 +5,24 @@ from utils import is_logged_in, get_current_user
 
 article_blueprint = Blueprint('article', __name__)
 
+# Simple slug function if you don't want to install python-slugify
+def slugify(text):
+    # Convert to lowercase
+    text = text.lower()
+    # Replace spaces with hyphens
+    text = re.sub(r'\s+', '-', text)
+    # Remove non-word characters (but keep hyphens)
+    text = re.sub(r'[^\w\-]', '', text)
+    # Replace multiple hyphens with a single hyphen
+    text = re.sub(r'\-+', '-', text)
+    # Remove leading/trailing hyphens
+    text = text.strip('-')
+    return text
+
 @article_blueprint.route('/')
 def home():
     # Get query parameters for filtering and pagination
+    print("session['user_name']", session['user_id'])
     selected_category = request.args.get('category', 'all')
     page = request.args.get('page', 1, type=int)
     per_page = 6  # Number of articles per page
@@ -122,9 +137,123 @@ def article(article_id):
         current_user=get_current_user()
     )
 
+@article_blueprint.route('/write')
+def write_article():
+    """Render the article writing form"""
+    if not is_logged_in():
+        flash('You need to be logged in to write articles', 'error')
+        return redirect(url_for('static.login'))
+    
+    # Get all categories for the dropdown
+    categories = data_store.categories
+    
+    return render_template(
+        'write_article.html',
+        categories=categories,
+        current_user=get_current_user()
+    )
 
-
-
+@article_blueprint.route('/submit_article', methods=['POST'])
+def submit_article():
+    """Process article submission"""
+    if not is_logged_in():
+        flash('You need to be logged in to submit articles', 'error')
+        return redirect(url_for('static.login'))
+    
+    try:
+        # Get form data
+        title = request.form.get('title')
+        category_id = int(request.form.get('category_id'))
+        excerpt = request.form.get('excerpt')
+        content = request.form.get('content')
+        read_time = int(request.form.get('read_time'))
+        featured = bool(request.form.get('featured'))
+        author_id = session['user_id']
+        
+        # Generate slug if not provided
+        slug = request.form.get('slug')
+        if not slug:
+            slug = slugify(title)
+        
+        # Handle main image upload
+        # In a real application, you'd save this to a file system or cloud storage
+        main_image = request.files.get('main_image')
+        image_url = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bda57d9b98e98a1e544e81_vackground-com-SfDofjXtxHE-unsplash.jpg"
+        
+        if main_image and main_image.filename:
+            # In a real app, save file to storage and get URL
+            # For demo, we'll just use a placeholder URL
+            # filename = secure_filename(main_image.filename)
+            # file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            # main_image.save(file_path)
+            # image_url = url_for('static', filename=f'uploads/{filename}')
+            pass
+        
+        # Create new article
+        # Get the highest existing article ID and increment by 1
+        next_id = max([a["id"] for a in data_store.articles]) + 1 if data_store.articles else 1
+        
+        new_article = {
+            "id": next_id,
+            "title": title,
+            "slug": slug,
+            "excerpt": excerpt,
+            "content": content,
+            "image": image_url,
+            "date": datetime.now(),
+            "read_time": read_time,
+            "likes": 0,
+            "comments": 0,
+            "featured": featured,
+            "author_id": author_id,
+            "category_id": category_id
+        }
+        
+        # Add to data store
+        data_store.articles.append(new_article)
+        
+        flash('Your article has been published successfully!', 'success')
+        return redirect(url_for('article.article', article_id=next_id))
+        
+    except Exception as e:
+        flash(f'Error publishing article: {str(e)}', 'error')
+        return redirect(url_for('article.write_article'))
+    
+@article_blueprint.route('/upload', methods=['POST'])
+def upload_file():
+    """Handle image uploads from the Quill editor"""
+    if not is_logged_in():
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    if 'file' not in request.files:
+        return jsonify({'location': ''})
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'location': ''})
+    
+    # Check if file extension is allowed
+    allowed_extensions = {'png', 'jpg', 'jpeg', 'gif'}
+    if '.' not in file.filename or file.filename.rsplit('.', 1)[1].lower() not in allowed_extensions:
+        return jsonify({'location': ''})
+    
+    try:
+        # In a real app, save file to storage and get URL
+        # For demo, we'll just use a placeholder URL
+        # filename = secure_filename(file.filename)
+        # import time
+        # unique_filename = f"{int(time.time())}_{filename}"
+        # file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
+        # file.save(file_path)
+        # file_url = url_for('static', filename=f'uploads/{unique_filename}', _external=True)
+        
+        # For demonstration, return a placeholder image URL
+        file_url = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bda57d9b98e98a1e544e81_vackground-com-SfDofjXtxHE-unsplash.jpg"
+        
+        return jsonify({'location': file_url})
+    except Exception as e:
+        print(f"Error uploading file: {str(e)}")
+        return jsonify({'location': ''})
 # @article_blueprint.route('/post_comment/<int:article_id>', methods=['POST'])
 # def post_comment(article_id):
 #     if not is_logged_in():
