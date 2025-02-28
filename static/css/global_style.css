@@ -3525,7 +3525,7 @@ html {
     justify-content: flex-start;
     align-items: center;
     padding: 10px 24px;
-    display: flex;
+    display: inline-flex;
   }
   
   .button.display-in-flex {
@@ -3935,6 +3935,12 @@ html {
     border-radius: 8px;
     width: 100%;
     display: block;
+  }
+
+  .auth-primary-btn.small {
+    display: inline-flex;
+    padding: 10px 24px;
+    width:auto;
   }
   
   .checkbox {
