@@ -219,7 +219,8 @@
     
     {% if current_user %}
     <div class="write-article-form">
-      <form id="article-form" method="post" action="{{ url_for('article.submit_article') }}" enctype="multipart/form-data">
+      <!-- <form id="article-form" method="post" action="{{ url_for('article.submit_article') }}" enctype="multipart/form-data"> -->
+        <form id="article-form" method="post" action="/save_article" enctype="multipart/form-data">
         <!-- Hidden fields for user data -->
         <input type="hidden" name="author_id" value="{{ current_user.id }}">
         <input type="hidden" name="slug" id="slug-field">
@@ -353,8 +354,12 @@
         </div>
         
         <!-- Submit Button -->
+        <!-- Replace the submit button with this version -->
         <div class="form-group">
-          <button type="submit" class="auth-primary-btn w-button">Publish Article</button>
+          <button type="submit" id="submit-btn" class="auth-primary-btn w-button">
+            <span class="spinner" style="display: none;"></span>
+            <span class="btn-text">Save Article</span>
+          </button>
         </div>
       </form>
     </div>
@@ -705,6 +710,181 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // Uncomment the line below if you want to fetch categories dynamically
   fetchCategories();
+
+   // Enhanced form submission
+  //  const articleForm = document.getElementById('article-form');
+    // const contentInput = document.getElementById('content-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const spinner = submitBtn.querySelector('.spinner');
+    const btnText = submitBtn.querySelector('.btn-text');
+    
+    articleForm.addEventListener('submit', function(event) {
+      // Prevent the default form submission
+      event.preventDefault();
+      
+      // Get Quill content
+      const editorContent = quill.root.innerHTML;
+      
+      // Check if editor content is empty or just has the placeholder
+      if (!editorContent || editorContent.trim() === '<p>Start writing your article here...</p>') {
+        alert('Please write some content for your article');
+        return;
+      }
+      
+      // Set the hidden input value to the HTML content
+      contentInput.value = editorContent;
+      
+      // Ensure important fields are filled
+      const requiredFields = ['title', 'category', 'excerpt', 'read_time', 'main_image'];
+      let hasError = false;
+      
+      requiredFields.forEach(field => {
+        const element = document.getElementById(field);
+        if (!element.value) {
+          hasError = true;
+          element.classList.add('input-error');
+        } else {
+          element.classList.remove('input-error');
+        }
+      });
+      
+      if (hasError) {
+        alert('Please fill in all required fields');
+        return;
+      }
+      
+      // Show loading state
+      // submitBtn.classList.add('btn-loading');
+      // spinner.style.display = 'inline-block';
+      // btnText.textContent = 'Saving...';
+      // submitBtn.disabled = true;
+      
+      // Convert the main image to base64 if it exists
+      const mainImageInput = document.getElementById('main_image');
+      let imagePromise = Promise.resolve(null);
+      
+      if (mainImageInput.files && mainImageInput.files[0]) {
+        imagePromise = new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = e => resolve(e.target.result);
+          reader.readAsDataURL(mainImageInput.files[0]);
+        });
+      }
+      
+      // Once the image is converted (if applicable), proceed with the submission
+      imagePromise.then(imageBase64 => {
+        // Create a FormData object
+        const formData = new FormData(articleForm);
+        
+        // If we have a base64 image, replace the file with the base64 string
+        if (imageBase64) {
+          // formData.delete('main_image'); // Remove the file
+          formData.append('main_image_base64', imageBase64); // Add base64 string
+        }
+        
+        // Send the data using fetch
+        fetch('/save_article', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(data => {
+              throw new Error(data.message || 'Error saving article');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Success!
+          console.log('Success:', data);
+          
+          // Clear the draft from local storage
+          localStorage.removeItem('article_draft');
+          
+          // Show success message
+          const successMessage = document.createElement('div');
+          successMessage.className = 'alert alert-success';
+          successMessage.style.padding = '15px';
+          successMessage.style.marginBottom = '20px';
+          successMessage.style.backgroundColor = '#d4edda';
+          successMessage.style.color = '#155724';
+          successMessage.style.borderRadius = '4px';
+          successMessage.style.border = '1px solid #c3e6cb';
+          successMessage.textContent = data.message || 'Article saved successfully!';
+          
+          // Insert the message before the form
+          articleForm.parentNode.insertBefore(successMessage, articleForm);
+          
+          // Scroll to the success message
+          successMessage.scrollIntoView({ behavior: 'smooth' });
+          
+          // Hide message after 5 seconds
+          setTimeout(() => {
+            successMessage.style.opacity = '0';
+            successMessage.style.transition = 'opacity 1s';
+            
+            // Remove after fade out
+            setTimeout(() => {
+              successMessage.remove();
+            }, 1000);
+          }, 5000);
+          
+          // Reset form or redirect if needed
+          // if (data.redirect) {
+          //   window.location.href = data.redirect;
+          // }
+          
+          // Reset button state
+          // submitBtn.classList.remove('btn-loading');
+          // spinner.style.display = 'none';
+          // btnText.textContent = 'Save Article';
+          // submitBtn.disabled = false;
+        })
+        .catch(error => {
+          // Handle error
+          console.error('Error:', error);
+          
+          // Show error message
+          const errorMessage = document.createElement('div');
+          errorMessage.className = 'alert alert-danger';
+          errorMessage.style.padding = '15px';
+          errorMessage.style.marginBottom = '20px';
+          errorMessage.style.backgroundColor = '#f8d7da';
+          errorMessage.style.color = '#721c24';
+          errorMessage.style.borderRadius = '4px';
+          errorMessage.style.border = '1px solid #f5c6cb';
+          errorMessage.textContent = error.message || 'Error saving article. Please try again.';
+          
+          // Insert the message before the form
+          articleForm.parentNode.insertBefore(errorMessage, articleForm);
+          
+          // Scroll to the error message
+          errorMessage.scrollIntoView({ behavior: 'smooth' });
+          
+          // Hide message after 5 seconds
+          setTimeout(() => {
+            errorMessage.style.opacity = '0';
+            errorMessage.style.transition = 'opacity 1s';
+            
+            // Remove after fade out
+            setTimeout(() => {
+              errorMessage.remove();
+            }, 1000);
+          }, 5000);
+          
+          // Reset button state
+          submitBtn.classList.remove('btn-loading');
+          spinner.style.display = 'none';
+          btnText.textContent = 'Save Article';
+          submitBtn.disabled = false;
+        });
+      });
+    });
+    
+    // Make sure the content is saved regularly
+    setInterval(autoSave, 30000); // Save every 30 seconds as backup
+  // });
 });
 </script>
 {% endblock %}
