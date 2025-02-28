@@ -1,273 +1,266 @@
 {% extends "layout/base.html" %} 
 {% from 'components/profile_image.html' import render_profile_image %}
 
-{% block title %}Contact Us - RunAI Local{% endblock %}
+{% block title %}{{ user.username|default('User') }} - Profile | RunAI Local{% endblock %}
 
 {% block content %}
-<div class="article-body-section">
-  <div class="container body-text-wrap">
-    <h1>Contact Us</h1>
-    
-    <div class="contact-intro">
-      <p>
-        Have questions, feedback, or suggestions? We'd love to hear from you! Use the form below to get in touch with our team.
-      </p>
-    </div>
-    
-    <div class="contact-container">
-      <div class="contact-info">
-        <h2>Get In Touch</h2>
-        <div class="contact-method">
-          <img src="{{url_for('static', filename='icons/Message.svg')}}" loading="lazy" width="24" height="24" alt="Email" />
+<div class="profile-section">
+  <div class="container profile">
+    <div class="profile-header-wrap">
+      <div class="flex y-center gap-12">
+        {% if user %}
+          {{ render_profile_image(user, class="dy-profile-pic", width=80, height=80) }}
           <div>
-            <h3>Email</h3>
-            <p>info@runailocal.com</p>
+            <h2>{{ user.first_name|default('') }} {{ user.last_name|default('') }}</h2>
+            <div class="flex y-center">
+              <div class="username">
+                @<span>{{ user.username|default('user') }}</span>
+              </div>
+              <div class="bio">{{ user.bio|default('No bio available') }}</div>
+            </div>
           </div>
-        </div>
-        <div class="contact-method">
-          <img src="{{url_for('static', filename='icons/Location.svg')}}" loading="lazy" width="24" height="24" alt="Location" />
+        {% else %}
+          <img
+            src="{{ url_for('static', filename='images/default-profile.jpg') }}"
+            loading="lazy"
+            width="80"
+            height="80"
+            alt="User"
+            class="dy-profile-pic"
+          />
           <div>
-            <h3>Location</h3>
-            <p>AI Innovation Hub<br>123 Tech Avenue<br>San Francisco, CA 94105</p>
+            <h2>User</h2>
+            <div class="flex y-center">
+              <div class="username">@<span>user</span></div>
+              <div class="bio">No bio available</div>
+            </div>
           </div>
-        </div>
-        <div class="contact-method">
-          <img src="{{url_for('static', filename='icons/Time.svg')}}" loading="lazy" width="24" height="24" alt="Hours" />
-          <div>
-            <h3>Office Hours</h3>
-            <p>Monday - Friday: 9am - 5pm PST<br>Weekend: Closed</p>
-          </div>
-        </div>
-        
-        <div class="social-links">
-          <h3>Connect With Us</h3>
-          <div class="flex gap-16">
-            <a href="https://x.com/runailocal" target="_blank" class="social-icon">
-              <img src="{{url_for('static', filename='icons/twitter-alt.svg')}}" loading="lazy" width="24" height="24" alt="X (Twitter)" />
-            </a>
-            <a href="https://linkedin.com/in/runailocal" target="_blank" class="social-icon">
-              <img src="{{url_for('static', filename='icons/linkedin.svg')}}" loading="lazy" width="24" height="24" alt="LinkedIn" />
-            </a>
-            <a href="https://instagram.com/runailocal" target="_blank" class="social-icon">
-              <img src="{{url_for('static', filename='icons/instagram.svg')}}" loading="lazy" width="24" height="24" alt="Instagram" />
-            </a>
-            <a href="https://youtube.com/runailocal" target="_blank" class="social-icon">
-              <img src="{{url_for('static', filename='icons/youtube.svg')}}" loading="lazy" width="24" height="24" alt="YouTube" />
-            </a>
-          </div>
-        </div>
+        {% endif %}
       </div>
-      
-      <div class="contact-form-container">
-        <h2>Send Us a Message</h2>
-        <div class="w-form">
-          <form id="contact-form" name="contact-form" method="post" action="{{ url_for('static.contact') }}">
-            <div class="general-input-wrap">
-              <img src="{{url_for('static', filename='icons/Profile.svg')}}" loading="lazy" width="24" height="24" alt="" />
-              <input class="text-field w-input" maxlength="256" name="name" placeholder="Your Name" type="text" id="name" required />
-            </div>
-            
-            <div class="general-input-wrap">
-              <img src="{{url_for('static', filename='icons/Message.svg')}}" loading="lazy" width="24" height="24" alt="" />
-              <input class="text-field w-input" maxlength="256" name="email" placeholder="Your Email" type="email" id="email" required />
-            </div>
-            
-            <div class="general-input-wrap">
-              <img src="{{url_for('static', filename='icons/Tag.svg')}}" loading="lazy" width="24" height="24" alt="" />
-              <input class="text-field w-input" maxlength="256" name="subject" placeholder="Subject" type="text" id="subject" required />
-            </div>
-            
-            <div class="general-input-wrap">
-              <img src="{{url_for('static', filename='icons/Chat.svg')}}" loading="lazy" width="24" height="24" alt="" />
-              <textarea class="text-field textarea w-input" name="message" placeholder="Your Message" id="message" required></textarea>
-            </div>
-            
-            <input type="submit" class="auth-primary-btn w-button" value="Send Message" />
-          </form>
-          <div class="w-form-done">
-            <div>Thank you! Your message has been received.</div>
-          </div>
-          <div class="w-form-fail">
-            <div>Oops! Something went wrong while submitting the form.</div>
-          </div>
-        </div>
+      {% if current_user and not is_own_profile and user %}
+        <button 
+          class="primary-btn follow-btn {% if is_following %}followed{% endif %}"
+          data-author-id="{{ user.id }}"
+          onclick="toggleFollow({{ user.id }})"
+        >
+          {{ 'Following' if is_following else 'Follow' }}
+        </button>
+      {% endif %}
+    </div>
+
+    <div class="stat-wrap">
+      <div class="stat">
+        <div class="dy-posts-count">{{ user_articles|length|default(0) }}</div>
+        <div class="small-text">Articles</div>
+      </div>
+      <div class="stat">
+        <div class="dy-follower-count">{{ user.followers|default(0) }}</div>
+        <div class="small-text">Followers</div>
       </div>
     </div>
-    
-    <div class="faq-section">
-      <h2>Frequently Asked Questions</h2>
-      <div class="faq-accordion">
-        <div class="faq-item">
-          <div class="faq-question">
-            <h3>What is RunAI Local?</h3>
-            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
-          </div>
-          <div class="faq-answer">
-            <p>RunAI Local is your premier destination for staying updated on the latest developments in AI, with a special focus on local AI models and tools that can run on your devices, reducing dependency on cloud services and enhancing privacy.</p>
-          </div>
+
+    <!-- User's Content Tabs -->
+    <div class="tab-container">
+      <div class="w-tabs">
+        <div class="profile-post-tab-menu w-tab-menu">
+          <a
+            class="profile-posts-tab-button w-inline-block w-tab-link w--current"
+            data-tab="articles"
+          >
+            <div>Articles</div>
+          </a>
+          {% if is_own_profile %}
+            <a
+              class="profile-posts-tab-button w-inline-block w-tab-link"
+              data-tab="bookmarks"
+            >
+              <div>Bookmarks</div>
+            </a>
+          {% endif %}
         </div>
-        
-        <div class="faq-item">
-          <div class="faq-question">
-            <h3>How can I contribute an article?</h3>
-            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
+
+        <div class="w-tab-content">
+          <!-- Articles Tab -->
+          <div class="w-tab-pane w--tab-active" data-tab-content="articles">
+            {% if user_articles and user_articles|length > 0 %}
+              <div class="post-grid">
+                {% for article in user_articles %}
+                  <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+                    <img
+                      src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                      loading="lazy"
+                      alt="{{ article.title|default('Article') }}"
+                      class="profile-grid-post-bg"
+                    />
+                    <div class="dark-blue-hue _100">
+                      <div class="top-left-flex">
+                        <div
+                          style="background-color: {{ article.category.color|default('#b8e986') }}"
+                          class="category-wrap"
+                        >
+                          <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                        </div>
+                      </div>
+                      <div class="content-wrap">
+                        <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
+                        <div class="flex y-center">
+                          <div class="small-text white">
+                            {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
+                          </div>
+                          <div class="circle small"></div>
+                          <div class="small-text white">
+                            {{ article.read_time|default(0) }} min read
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <h3>No articles yet</h3>
+                <p>This user hasn't published any articles yet.</p>
+              </div>
+            {% endif %}
           </div>
-          <div class="faq-answer">
-            <p>We welcome contributions from AI experts, developers, and enthusiasts. Please send your article pitch to contributors@runailocal.com with a brief outline of your proposed piece. Our editorial team will review it and get back to you within 3-5 business days.</p>
-          </div>
-        </div>
-        
-        <div class="faq-item">
-          <div class="faq-question">
-            <h3>Do you offer advertising opportunities?</h3>
-            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
-          </div>
-          <div class="faq-answer">
-            <p>Yes, we offer various advertising and sponsorship opportunities for businesses in the AI and tech space. Please contact our advertising team at ads@runailocal.com for our media kit and pricing information.</p>
-          </div>
-        </div>
-        
-        <div class="faq-item">
-          <div class="faq-question">
-            <h3>How can I report an issue with the website?</h3>
-            <img src="{{url_for('static', filename='icons/chevron down.svg')}}" loading="lazy" width="24" height="24" alt="Open" class="faq-toggle" />
-          </div>
-          <div class="faq-answer">
-            <p>If you encounter any technical issues with our website, please email support@runailocal.com with details about the problem, including the URL where you experienced the issue, your browser type and version, and any error messages you received.</p>
-          </div>
+
+          <!-- Bookmarks Tab (Only visible to profile owner) -->
+          {% if is_own_profile %}
+            <div class="w-tab-pane" data-tab-content="bookmarks" style="display: none;">
+              {% if bookmarked_articles and bookmarked_articles|length > 0 %}
+                <div class="post-grid">
+                  {% for article in bookmarked_articles %}
+                    <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+                      <img
+                        src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                        loading="lazy"
+                        alt="{{ article.title|default('Article') }}"
+                        class="profile-grid-post-bg"
+                      />
+                      <div class="dark-blue-hue _100">
+                        <div class="top-left-flex">
+                          <div
+                            style="background-color: {{ article.category.color|default('#b8e986') }}"
+                            class="category-wrap"
+                          >
+                            <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                          </div>
+                        </div>
+                        <div class="content-wrap">
+                          <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
+                          <div class="flex y-center">
+                            <div class="small-text white">
+                              {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
+                            </div>
+                            <div class="circle small"></div>
+                            <div class="small-text white">
+                              {{ article.read_time|default(0) }} min read
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </a>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="empty-state">
+                  <h3>No bookmarks yet</h3>
+                  <p>You haven't bookmarked any articles yet.</p>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<style>
-  .contact-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 40px;
-    margin: 40px 0;
-  }
-  
-  .contact-info {
-    flex: 1;
-    min-width: 300px;
-  }
-  
-  .contact-form-container {
-    flex: 2;
-    min-width: 300px;
-  }
-  
-  .contact-method {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  
-  .contact-method h3 {
-    margin: 0 0 8px 0;
-    font-size: 18px;
-  }
-  
-  .contact-method p {
-    margin: 0;
-  }
-  
-  .social-links {
-    margin-top: 32px;
-  }
-  
-  .social-icon {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: #f5f5f5;
-    transition: background-color 0.3s ease;
-  }
-  
-  .social-icon:hover {
-    background-color: #e0e0e0;
-  }
-  
-  .text-field.textarea {
-    min-height: 150px;
-    padding-top: 12px;
-  }
-  
-  .faq-section {
-    margin-top: 60px;
-  }
-  
-  .faq-item {
-    border-bottom: 1px solid #e0e0e0;
-    margin-bottom: 16px;
-  }
-  
-  .faq-question {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 0;
-    cursor: pointer;
-  }
-  
-  .faq-question h3 {
-    margin: 0;
-    font-size: 18px;
-  }
-  
-  .faq-toggle {
-    transition: transform 0.3s ease;
-  }
-  
-  .faq-item.active .faq-toggle {
-    transform: rotate(180deg);
-  }
-  
-  .faq-answer {
-    padding: 0 0 16px;
-    display: none;
-  }
-  
-  .faq-item.active .faq-answer {
-    display: block;
-  }
-  
-  @media (max-width: 767px) {
-    .contact-container {
-      flex-direction: column;
-    }
-  }
-</style>
-
 {% endblock %}
 
 {% block scripts %}
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    // Handle FAQ accordion
-    const faqItems = document.querySelectorAll('.faq-item');
+    // Tab switching functionality
+    const tabButtons = document.querySelectorAll('.profile-posts-tab-button');
+    const tabContents = document.querySelectorAll('.w-tab-pane');
     
-    faqItems.forEach(item => {
-      const question = item.querySelector('.faq-question');
-      
-      question.addEventListener('click', () => {
-        // Toggle active class on the clicked item
-        item.classList.toggle('active');
+    tabButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        // Get the tab to show
+        const tabToShow = this.getAttribute('data-tab');
         
-        // Close other items
-        faqItems.forEach(otherItem => {
-          if (otherItem !== item && otherItem.classList.contains('active')) {
-            otherItem.classList.remove('active');
+        // Update active tab button
+        tabButtons.forEach(btn => {
+          btn.classList.remove('w--current');
+        });
+        this.classList.add('w--current');
+        
+        // Show the corresponding tab content
+        tabContents.forEach(content => {
+          if (content.getAttribute('data-tab-content') === tabToShow) {
+            content.style.display = 'block';
+            content.classList.add('w--tab-active');
+          } else {
+            content.style.display = 'none';
+            content.classList.remove('w--tab-active');
           }
         });
       });
     });
   });
+
+  function toggleFollow(authorId) {
+    // Only proceed if we have a valid author ID
+    if (!authorId) {
+      console.error('Invalid author ID');
+      return;
+    }
+    
+    fetch("/follow", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ author_id: authorId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on follow status
+          const followBtns = document.querySelectorAll(
+            `.follow-btn[data-author-id="${authorId}"]`
+          );
+          const followerCounts =
+            document.querySelectorAll(".dy-follower-count");
+
+          // Update all follower count elements
+          followerCounts.forEach((el) => {
+            el.textContent = data.followers;
+          });
+
+          // Update all follow buttons
+          followBtns.forEach((btn) => {
+            if (data.action === "followed") {
+              btn.textContent = "Following";
+              if (btn.classList.contains("primary-btn")) {
+                btn.classList.add("followed");
+              }
+            } else {
+              btn.textContent = "Follow";
+              if (btn.classList.contains("primary-btn")) {
+                btn.classList.remove("followed");
+              }
+            }
+          });
+        } else {
+          // Handle error
+          alert("Error: " + (data.message || "Failed to update follow status"));
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }
 </script>
 {% endblock %}
