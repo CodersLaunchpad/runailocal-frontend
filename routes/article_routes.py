@@ -1,9 +1,14 @@
-from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash
+import base64
+import re
+from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash, current_app
 from datetime import datetime
+
+import requests
 from models import data_store
 from utils import is_logged_in, get_current_user
 from utils.admin_helper import maybe_redirect_admin
 import re
+from settings import settings
 
 article_blueprint = Blueprint('article', __name__)
 
@@ -151,7 +156,7 @@ def write_article():
         current_user=get_current_user()
     )
 
-@article_blueprint.route('/submit_article', methods=['POST'])
+@article_blueprint.route('/save_article', methods=['POST'])
 def submit_article():
     """Process article submission"""
     if not is_logged_in():
@@ -160,12 +165,13 @@ def submit_article():
     
     try:
         # Get form data
+        print("saving article")
         title = request.form.get('title')
-        category_id = int(request.form.get('category_id'))
+        category_id = request.form.get('category_id')
         excerpt = request.form.get('excerpt')
         content = request.form.get('content')
         read_time = int(request.form.get('read_time'))
-        featured = bool(request.form.get('featured'))
+        # featured = bool(request.form.get('featured'))
         author_id = session['user_id']
         
         # Generate slug if not provided
@@ -173,49 +179,71 @@ def submit_article():
         if not slug:
             slug = slugify(title)
         
-        # Handle main image upload
-        # In a real application, you'd save this to a file system or cloud storage
-        main_image = request.files.get('main_image')
+        # Handle main image upload as base64
+        image_data = None
         image_url = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bda57d9b98e98a1e544e81_vackground-com-SfDofjXtxHE-unsplash.jpg"
         
-        if main_image and main_image.filename:
-            # In a real app, save file to storage and get URL
-            # For demo, we'll just use a placeholder URL
-            # filename = secure_filename(main_image.filename)
-            # file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            # main_image.save(file_path)
-            # image_url = url_for('static', filename=f'uploads/{filename}')
-            pass
+        if 'main_image' in request.files and request.files['main_image'].filename:
+            main_image = request.files['main_image']
+            # Read image file and convert to base64
+            file_data = main_image.read()
+            encoded_image = base64.b64encode(file_data).decode('utf-8')
+            
+            # Get file extension for MIME type
+            file_ext = main_image.filename.split('.')[-1].lower()
+            mime_type = {
+                'jpg': 'image/jpeg',
+                'jpeg': 'image/jpeg',
+                'png': 'image/png',
+                'gif': 'image/gif',
+                'webp': 'image/webp'
+            }.get(file_ext, 'image/jpeg')
+            
+            # Format as data URL for API
+            image_data = f"data:{mime_type};base64,{encoded_image}"
         
-        # Create new article
-        # Get the highest existing article ID and increment by 1
-        next_id = max([a["id"] for a in data_store.articles]) + 1 if data_store.articles else 1
-        
+        # Create new article object
         new_article = {
-            "id": next_id,
-            "title": title,
+            "name": title,
             "slug": slug,
             "excerpt": excerpt,
             "content": content,
-            "image": image_url,
-            "date": datetime.now(),
-            "read_time": read_time,
-            "likes": 0,
-            "comments": 0,
-            "featured": featured,
+            "image": image_data or image_url,  # Use base64 data if available, else fallback URL
+            # "date": datetime.now().isoformat(),
+            "read_time": str(read_time),
+            # "featured": featured,
             "author_id": author_id,
             "category_id": category_id
         }
-        
-        # Add to data store
-        data_store.articles.append(new_article)
-        
-        flash('Your article has been published successfully!', 'success')
-        return redirect(url_for('article.article', article_id=next_id))
+        # print ("article data to save:", new_article)
+        # Send to API
+        try:
+            access_token = session.get('access_token')
+            headers = {
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {access_token}'
+            }
+            response = requests.post(f"{settings.API_URL}/articles", json=new_article, headers=headers)
+            
+            if response.status_code == 201:
+                flash("Article successfully saved!", "success")
+                return redirect(url_for('article.view', slug=slug))
+            else:
+                error_data = response.json()
+                flash(f"Error saving article: {error_data.get('detail', 'Unknown error')}", "error")
+                print(f"Error saving article: {error_data.get('detail', 'Unknown error')}", "error")
+                # return redirect(url_for('article.create'))
+                return error_data
+                
+        except requests.exceptions.RequestException as e:
+            flash(f"Error connecting to API service: {str(e)}", "error")
+            print(f"Error connecting to API service: {str(e)}", "error")
+            # return redirect(url_for('article.create'))
         
     except Exception as e:
         flash(f'Error publishing article: {str(e)}', 'error')
-        return redirect(url_for('article.write_article'))
+        print(f'Error publishing article: {str(e)}', 'error')
+        # return redirect(url_for('article.write_article'))    
     
 @article_blueprint.route('/upload', methods=['POST'])
 def upload_file():

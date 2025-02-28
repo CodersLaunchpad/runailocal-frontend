@@ -1,6 +1,8 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, current_app, jsonify, render_template, request, redirect, url_for
+import requests
 from models import data_store
 from utils import get_current_user
+from settings import settings
 
 category_blueprint = Blueprint('category', __name__)
 
@@ -37,3 +39,19 @@ def search_categories():
     
     # If no query or no results, redirect home
     return redirect(url_for('article.home'))
+
+@category_blueprint.route('/categories/list', methods=['GET'])
+def get_all_categories():
+    """API endpoint to get categories from FastAPI."""
+    try:
+        print("getting categories")
+        headers = {'Content-Type': 'application/json'}
+        print("settings url: ", settings.API_URL)
+        # Fix the URL to correctly point to the /categories endpoint on FastAPI
+        response = requests.get(f"{settings.API_URL}/categories", headers=headers)
+        print("category response", response.json())
+        response.raise_for_status()
+        return jsonify(response.json())
+    except requests.RequestException as e:
+        current_app.logger.error(f"Error fetching categories: {str(e)}")
+        return jsonify({"error": "Failed to fetch categories"}), 500
