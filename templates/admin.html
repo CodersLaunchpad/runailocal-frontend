@@ -425,88 +425,52 @@ Local{% endblock %} {% block content %}
 </div>
 
 <!-- Category Modal -->
-<div id="category-modal" class="modal" style="display: none">
-  <div class="modal-content">
-    <span class="close">&times;</span>
-    <h2 id="modal-title">Add New Category</h2>
-    <form id="category-form">
-      <input type="hidden" id="category-id" name="id" />
-
-      <div class="general-input-wrap">
-        <img
-          src="{{url_for('static', filename='icons/Tag.svg')}}"
-          loading="lazy"
-          alt=""
-        />
-        <input
-          class="text-field w-input"
-          maxlength="50"
-          name="name"
-          id="category-name"
-          placeholder="Category Name"
-          required
-        />
-      </div>
-
-      <div class="general-input-wrap">
-        <img
-          src="{{url_for('static', filename='icons/document.svg')}}"
-          loading="lazy"
-          alt=""
-        />
-        <textarea
-          class="text-field w-input"
-          name="description"
-          id="category-description"
-          placeholder="Category Description"
-          rows="3"
-        ></textarea>
-      </div>
-
-      <div class="general-input-wrap">
-        <img
-          src="{{url_for('static', filename='icons/palette.svg')}}"
-          loading="lazy"
-          alt=""
-        />
-        <div class="color-input-container">
-          <input
-            type="color"
-            id="category-color"
-            name="color"
-            class="color-input"
-            value="#b8e986"
-          />
-          <span class="color-label">Select a color for the category</span>
-        </div>
-      </div>
-
-      <div class="general-input-wrap">
-        <img
-          src="{{url_for('static', filename='icons/Image.svg')}}"
-          loading="lazy"
-          alt=""
-        />
-        <input
-          type="text"
-          class="text-field w-input"
-          name="icon_url"
-          id="category-icon"
-          placeholder="Icon URL (optional)"
-        />
-      </div>
-
-      <div class="form-actions">
-        <button type="button" class="cancel-btn close-modal">Cancel</button>
-        <button type="submit" class="auth-primary-btn w-button">
-          Save Category
-        </button>
-      </div>
-    </form>
-  </div>
+<div id="category-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 id="modal-title">Add New Category</h2>
+        <form id="category-form">
+            <input type="hidden" id="category-id" name="id">
+            
+            <div class="general-input-wrap">
+                <img src="{{url_for('static', filename='icons/Tag.svg')}}" loading="lazy" alt="">
+                <input class="text-field w-input" maxlength="50" name="name" id="category-name" placeholder="Category Name" required>
+            </div>
+            
+            <!-- Slug field - auto-generated but can be edited -->
+            <div class="general-input-wrap">
+                <img src="{{url_for('static', filename='icons/link.svg')}}" loading="lazy" alt="">
+                <input class="text-field w-input" maxlength="50" name="slug" id="category-slug" placeholder="Category Slug (auto-generated)">
+            </div>
+            
+            <div class="general-input-wrap">
+                <img src="{{url_for('static', filename='icons/document.svg')}}" loading="lazy" alt="">
+                <textarea class="text-field w-input" name="description" id="category-description" placeholder="Category Description (optional)" rows="3"></textarea>
+            </div>
+            
+            <div class="general-input-wrap">
+                <img src="{{url_for('static', filename='icons/palette.svg')}}" loading="lazy" alt="">
+                <div class="color-input-container">
+                    <input type="color" id="category-color" name="color" class="color-input" value="#b8e986">
+                    <span class="color-label">Select a color for the category (optional)</span>
+                </div>
+            </div>
+            
+            <div class="general-input-wrap">
+                <img src="{{url_for('static', filename='icons/Image.svg')}}" loading="lazy" alt="">
+                <input type="text" class="text-field w-input" name="icon_url" id="category-icon" placeholder="Icon URL (optional)">
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="cancel-btn close-modal">Cancel</button>
+                <button type="submit" class="auth-primary-btn w-button">Save Category</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 {% endblock %} {% block scripts %}
+
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // Toggle action dropdowns

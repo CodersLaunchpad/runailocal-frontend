@@ -320,33 +320,55 @@ def get_category(category_id):
 def add_category():
     """API endpoint to add a new category"""
     try:
+        # Get the data from the request
         data = request.json
         
         # Validate required fields
         if not data.get('name'):
             return jsonify({'success': False, 'message': 'Category name is required'}), 400
         
-        # Prepare the data to send to the API
-        category_data = {
-            'name': data.get('name'),
-            'description': data.get('description', ''),
-            'color': data.get('color', '#b8e986'),
-            'icon_url': data.get('icon_url', None)
+        if not data.get('slug'):
+            return jsonify({'success': False, 'message': 'Category slug is required'}), 400
+        
+        # Create the API request to your backend
+        access_token = session.get('access_token')
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
         }
         
-        # Add authorization header if token exists
-        headers = {'Content-Type': 'application/json'}
-        if 'access_token' in session:
-            headers['Authorization'] = f"Bearer {session['access_token']}"
+        # Prepare the data for the API
+        category_data = {
+            'name': data.get('name'),
+            'slug': data.get('slug')
+        }
         
-        # Make the API request to create a category
-        response = requests.post(f"{settings.API_URL}/categories", json=category_data, headers=headers)
+        # Add optional fields if they exist
+        if data.get('description'):
+            category_data['description'] = data.get('description')
         
-        if response.status_code in [200, 201]:
-            return jsonify({'success': True, 'message': 'Category added successfully'})
+        if data.get('icon_url'):
+            category_data['icon_url'] = data.get('icon_url')
+        
+        if data.get('color'):
+            category_data['color'] = data.get('color')
+        
+        # Make the request to the backend API
+        response = requests.post(f"{settings.API_URL}/categories/", json=category_data, headers=headers)
+        
+        # Handle the response
+        if response.status_code == 201 or response.status_code == 200:
+            return jsonify({
+                'success': True,
+                'message': 'Category added successfully',
+                'category': response.json()
+            })
         else:
             error_data = response.json()
-            return jsonify({'success': False, 'message': error_data.get('detail', 'Failed to add category')}), response.status_code
+            return jsonify({
+                'success': False, 
+                'message': error_data.get('detail', 'Failed to add category')
+            }), response.status_code
             
     except Exception as e:
         print(f"Error adding category: {str(e)}")
