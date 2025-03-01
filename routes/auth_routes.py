@@ -48,11 +48,11 @@ def api_login():
     try:
         data = request.json
         
-        if 'email' not in data or 'password' not in data:
-            return jsonify({'error': 'Missing Email or password'}), 400
+        if 'username' not in data or 'password' not in data:
+            return jsonify({'error': 'Missing username or password'}), 400
 
         username_form = data['username']
-        email_form = data['email']
+        # email_form = data['email']
         password_form = data['password']
 
         headers = {'Content-Type': 'application/x-www-form-urlencoded'}
