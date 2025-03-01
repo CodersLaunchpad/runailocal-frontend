@@ -424,23 +424,34 @@ def delete_category():
         if not category_id:
             return jsonify({'success': False, 'message': 'Category ID is required'}), 400
         
-        # Add authorization header if token exists
-        headers = {'Content-Type': 'application/json'}
-        if 'access_token' in session:
-            headers['Authorization'] = f"Bearer {session['access_token']}"
+        # Create the API request to your backend
+        access_token = session.get('access_token')
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
         
-        # Make the API request to delete the category
+        # Make the request to the backend API with category_id as a URL parameter
         response = requests.delete(f"{settings.API_URL}/categories/{category_id}", headers=headers)
         
-        if response.status_code in [200, 204]:
-            return jsonify({'success': True, 'message': 'Category deleted successfully'})
+        # Handle the response
+        if response.status_code == 200 or response.status_code == 204:
+            return jsonify({
+                'success': True,
+                'message': 'Category deleted successfully'
+            })
         else:
             try:
                 error_data = response.json()
                 message = error_data.get('detail', 'Failed to delete category')
             except:
-                message = 'Failed to delete category'
-            return jsonify({'success': False, 'message': message}), response.status_code
+                # Handle case where response might not contain JSON
+                message = f"Failed to delete category (Status code: {response.status_code})"
+                
+            return jsonify({
+                'success': False, 
+                'message': message
+            }), response.status_code
             
     except Exception as e:
         print(f"Error deleting category: {str(e)}")

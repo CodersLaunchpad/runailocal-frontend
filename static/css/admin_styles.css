@@ -178,7 +178,7 @@
 }
 
 /* Reject action styling */
-.dropdown-item.reject-article {
+.dropdown-item.reject-article,  .dropdown-item.delete-category {
     color: #F44336;
 }
 
