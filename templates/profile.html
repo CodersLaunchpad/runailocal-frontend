@@ -1,4 +1,4 @@
-{% extends "layout/base.html" %} 
+{% extends "layout/base.html" %}
 {% from 'components/profile_image.html' import render_profile_image %}
 
 {% block title %}{{ user.username|default('User') }} - Profile | RunAI Local{% endblock %}
@@ -9,42 +9,33 @@
     <div class="profile-header-wrap">
       <div class="flex y-center gap-12">
         {% if user %}
-          {{ render_profile_image(user, class="dy-profile-pic", width=80, height=80) }}
-          <div>
-            <h2>{{ user.first_name|default('') }} {{ user.last_name|default('') }}</h2>
-            <div class="flex y-center">
-              <div class="username">
-                @<span>{{ user.username|default('user') }}</span>
-              </div>
-              <div class="bio">{{ user.bio|default('No bio available') }}</div>
+        {{ render_profile_image(user, class="dy-profile-pic", width=80, height=80) }}
+        <div>
+          <h2>{{ user.first_name|default('') }} {{ user.last_name|default('') }}</h2>
+          <div class="flex y-center">
+            <div class="username">
+              @<span>{{ user.username|default('user') }}</span>
             </div>
+            <div class="bio">{{ user.bio|default('No bio available') }}</div>
           </div>
+        </div>
         {% else %}
-          <img
-            src="{{ url_for('static', filename='images/default-profile.jpg') }}"
-            loading="lazy"
-            width="80"
-            height="80"
-            alt="User"
-            class="dy-profile-pic"
-          />
-          <div>
-            <h2>User</h2>
-            <div class="flex y-center">
-              <div class="username">@<span>user</span></div>
-              <div class="bio">No bio available</div>
-            </div>
+        <img src="{{ url_for('static', filename='images/default-profile.jpg') }}" loading="lazy" width="80" height="80"
+          alt="User" class="dy-profile-pic" />
+        <div>
+          <h2>User</h2>
+          <div class="flex y-center">
+            <div class="username">@<span>user</span></div>
+            <div class="bio">No bio available</div>
           </div>
+        </div>
         {% endif %}
       </div>
       {% if current_user and not is_own_profile and user %}
-        <button 
-          class="primary-btn follow-btn {% if is_following %}followed{% endif %}"
-          data-author-id="{{ user.id }}"
-          onclick="toggleFollow({{ user.id }})"
-        >
-          {{ 'Following' if is_following else 'Follow' }}
-        </button>
+      <button class="primary-btn follow-btn {% if is_following %}followed{% endif %}" data-author-id="{{ user.id }}"
+        onclick="toggleFollow({{ user.id }})">
+        {{ 'Following' if is_following else 'Follow' }}
+      </button>
       {% endif %}
     </div>
 
@@ -57,25 +48,23 @@
         <div class="dy-follower-count">{{ user.followers|default(0) }}</div>
         <div class="small-text">Followers</div>
       </div>
+      <div class="stat">
+        <div class="dy-following-count">{{ user.following|default(0) }}</div>
+        <div class="small-text">Following</div>
+      </div>
     </div>
 
     <!-- User's Content Tabs -->
     <div class="tab-container">
       <div class="w-tabs">
         <div class="profile-post-tab-menu w-tab-menu">
-          <a
-            class="profile-posts-tab-button w-inline-block w-tab-link w--current"
-            data-tab="articles"
-          >
+          <a class="profile-posts-tab-button w-inline-block w-tab-link w--current" data-tab="articles">
             <div>Articles</div>
           </a>
           {% if is_own_profile %}
-            <a
-              class="profile-posts-tab-button w-inline-block w-tab-link"
-              data-tab="bookmarks"
-            >
-              <div>Bookmarks</div>
-            </a>
+          <a class="profile-posts-tab-button w-inline-block w-tab-link" data-tab="bookmarks">
+            <div>Bookmarks</div>
+          </a>
           {% endif %}
         </div>
 
@@ -83,93 +72,81 @@
           <!-- Articles Tab -->
           <div class="w-tab-pane w--tab-active" data-tab-content="articles">
             {% if user_articles and user_articles|length > 0 %}
-              <div class="post-grid">
-                {% for article in user_articles %}
-                  <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
-                    <img
-                      src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
-                      loading="lazy"
-                      alt="{{ article.title|default('Article') }}"
-                      class="profile-grid-post-bg"
-                    />
-                    <div class="dark-blue-hue _100">
-                      <div class="top-left-flex">
-                        <div
-                          style="background-color: {{ article.category.color|default('#b8e986') }}"
-                          class="category-wrap"
-                        >
-                          <div class="dy-category">{{ article.category.name|default('Category') }}</div>
-                        </div>
+            <div class="post-grid">
+              {% for article in user_articles %}
+              <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+                <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                  loading="lazy" alt="{{ article.title|default('Article') }}" class="profile-grid-post-bg" />
+                <div class="dark-blue-hue _100">
+                  <div class="top-left-flex">
+                    <div style="background-color: {{ article.category.color|default('#b8e986') }}"
+                      class="category-wrap">
+                      <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                    </div>
+                  </div>
+                  <div class="content-wrap">
+                    <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
+                    <div class="flex y-center">
+                      <div class="small-text white">
+                        {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
                       </div>
-                      <div class="content-wrap">
-                        <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
-                        <div class="flex y-center">
-                          <div class="small-text white">
-                            {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
-                          </div>
-                          <div class="circle small"></div>
-                          <div class="small-text white">
-                            {{ article.read_time|default(0) }} min read
-                          </div>
-                        </div>
+                      <div class="circle small"></div>
+                      <div class="small-text white">
+                        {{ article.read_time|default(0) }} min read
                       </div>
                     </div>
-                  </a>
-                {% endfor %}
-              </div>
+                  </div>
+                </div>
+              </a>
+              {% endfor %}
+            </div>
             {% else %}
-              <div class="empty-state">
-                <h3>No articles yet</h3>
-                <p>This user hasn't published any articles yet.</p>
-              </div>
+            <div class="empty-state">
+              <h3>No articles yet</h3>
+              <p>This user hasn't published any articles yet.</p>
+            </div>
             {% endif %}
           </div>
 
           <!-- Bookmarks Tab (Only visible to profile owner) -->
           {% if is_own_profile %}
-            <div class="w-tab-pane" data-tab-content="bookmarks" style="display: none;">
-              {% if bookmarked_articles and bookmarked_articles|length > 0 %}
-                <div class="post-grid">
-                  {% for article in bookmarked_articles %}
-                    <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
-                      <img
-                        src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
-                        loading="lazy"
-                        alt="{{ article.title|default('Article') }}"
-                        class="profile-grid-post-bg"
-                      />
-                      <div class="dark-blue-hue _100">
-                        <div class="top-left-flex">
-                          <div
-                            style="background-color: {{ article.category.color|default('#b8e986') }}"
-                            class="category-wrap"
-                          >
-                            <div class="dy-category">{{ article.category.name|default('Category') }}</div>
-                          </div>
-                        </div>
-                        <div class="content-wrap">
-                          <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
-                          <div class="flex y-center">
-                            <div class="small-text white">
-                              {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
-                            </div>
-                            <div class="circle small"></div>
-                            <div class="small-text white">
-                              {{ article.read_time|default(0) }} min read
-                            </div>
-                          </div>
-                        </div>
+          <div class="w-tab-pane" data-tab-content="bookmarks" style="display: none;">
+            {% if bookmarked_articles and bookmarked_articles|length > 0 %}
+            <div class="post-grid">
+              {% for article in bookmarked_articles %}
+              <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+                <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                  loading="lazy" alt="{{ article.title|default('Article') }}" class="profile-grid-post-bg" />
+                <div class="dark-blue-hue _100">
+                  <div class="top-left-flex">
+                    <div style="background-color: {{ article.category.color|default('#b8e986') }}"
+                      class="category-wrap">
+                      <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                    </div>
+                  </div>
+                  <div class="content-wrap">
+                    <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
+                    <div class="flex y-center">
+                      <div class="small-text white">
+                        {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
                       </div>
-                    </a>
-                  {% endfor %}
+                      <div class="circle small"></div>
+                      <div class="small-text white">
+                        {{ article.read_time|default(0) }} min read
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              {% else %}
-                <div class="empty-state">
-                  <h3>No bookmarks yet</h3>
-                  <p>You haven't bookmarked any articles yet.</p>
-                </div>
-              {% endif %}
+              </a>
+              {% endfor %}
             </div>
+            {% else %}
+            <div class="empty-state">
+              <h3>No bookmarks yet</h3>
+              <p>You haven't bookmarked any articles yet.</p>
+            </div>
+            {% endif %}
+          </div>
           {% endif %}
         </div>
       </div>
@@ -180,22 +157,22 @@
 
 {% block scripts %}
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', function () {
     // Tab switching functionality
     const tabButtons = document.querySelectorAll('.profile-posts-tab-button');
     const tabContents = document.querySelectorAll('.w-tab-pane');
-    
+
     tabButtons.forEach(button => {
-      button.addEventListener('click', function() {
+      button.addEventListener('click', function () {
         // Get the tab to show
         const tabToShow = this.getAttribute('data-tab');
-        
+
         // Update active tab button
         tabButtons.forEach(btn => {
           btn.classList.remove('w--current');
         });
         this.classList.add('w--current');
-        
+
         // Show the corresponding tab content
         tabContents.forEach(content => {
           if (content.getAttribute('data-tab-content') === tabToShow) {
@@ -216,7 +193,7 @@
       console.error('Invalid author ID');
       return;
     }
-    
+
     fetch("/follow", {
       method: "POST",
       headers: {
