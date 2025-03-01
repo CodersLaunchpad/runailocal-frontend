@@ -199,6 +199,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
         <!-- Popular Articles Loop -->
         {% for article in popular_articles %}
         <article role="listitem" class="article-card w-dyn-item">
+          <a></a>
           <div class="post-header">
             <div
               style="background-color: {{ article.category.color }}"
@@ -391,10 +392,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               />
               <div class="article-content-wrap">
                 <div class="article-author-wrap">
-                  <a
-                    href="{{ url_for('user.author', author_id=article.author.id) }}"
-                    class="article-author-details w-inline-block"
-                  >
+                  <div class="article-author-details">
                     <img
                       src="{{ article.author.profile_picture }}"
                       loading="lazy"
@@ -406,7 +404,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                     <div class="article-author-name">
                       {{ article.author.username }}
                     </div>
-                  </a>
+                  </div>
                   <div class="article-small-info-wrap">
                     <img
                       src="{{url_for('static', filename='icons/watch.svg')}}"

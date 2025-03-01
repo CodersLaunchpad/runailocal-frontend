@@ -269,10 +269,10 @@
     transition: color 0.2s ease;
 }
 
-.article-link:hover {
+/* .article-link:hover {
     color: var(--blue);
     text-decoration: underline;
-}
+} */
 
 .modal {
     display: none;
