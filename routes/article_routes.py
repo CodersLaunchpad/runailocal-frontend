@@ -45,8 +45,8 @@ def home():
     from_admin = request.args.get('from_admin', '0') == '1'
     
     # If user is admin and this is not a redirect from admin, go to admin dashboard
-    if is_admin(current_user) and not from_admin:
-        return redirect(url_for('admin.admin_dashboard'))
+    # if is_admin(current_user) and not from_admin:
+    #     return redirect(url_for('admin.admin_dashboard'))
     
     # Get query parameters for filtering and pagination
     selected_category = request.args.get('category', 'all')
