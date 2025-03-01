@@ -3244,8 +3244,8 @@ html {
   
   .hero-section {
     margin-bottom: 120px;
-    padding-left: 20px;
-    padding-right: 20px;
+    /* padding-left: 20px; */
+    /* padding-right: 20px; */
   }
   
   .featured-post-author-card {
@@ -3504,7 +3504,8 @@ html {
     margin-left: auto;
     margin-right: auto;
     overflow: hidden;
-    box-shadow: 15px 30px 100px #001e94;
+    /* box-shadow: 15px 30px 100px #001e94; */
+    box-shadow: 9px 18px 60px #001e94;
   }
   
   .featured-post-wrap.flex {
@@ -3753,6 +3754,7 @@ html {
     align-items: center;
     padding: 10px 24px;
     display: inline-flex;
+    text-decoration: none;
   }
   
   .button.display-in-flex {
@@ -4688,7 +4690,7 @@ html {
 
   .swiper-button-next {
     position: absolute;
-    inset: auto -1% 50% auto;
+    inset: auto 10px 50% auto;
     z-index: 1;
     display: flex;
     width: 3rem;
@@ -4706,7 +4708,7 @@ html {
 
 .swiper-button-prev {
     position: absolute;
-    inset: auto auto 50% -1%;
+    inset: auto auto 50% 10px;
     z-index: 1;
     display: flex;
     width: 3rem;
