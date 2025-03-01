@@ -353,30 +353,73 @@ def bookmark_article():
     result = data_store.toggle_bookmark(session['user_id'], article_id)
     return jsonify(result)
 
-@article_blueprint.route('/follow', methods=['POST'])
-def follow_author():
+@article_blueprint.route('/follow/<author_id>', methods=['POST'])
+def follow_author(author_id):
+    """API endpoint to follow/unfollow a user"""
     if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in to follow authors'}), 401
+        return jsonify({'success': False, 'message': 'You must be logged in'}), 401
     
-    data = request.json
-    author_id = data.get('author_id')
+    # data = request.json
+    # author_id = data.get('author_id')
     
     if not author_id:
-        return jsonify({'success': False, 'message': 'Author ID is required'}), 400
+        return jsonify({'success': False, 'message': 'Missing author ID'}), 400
     
-    # Check if author exists
-    author = data_store.get_user_by_id(author_id)
-    if not author:
-        return jsonify({'success': False, 'message': 'Author not found'}), 404
+    try:
+        # Get the access token from session
+        access_token = session.get('access_token')
+        
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to backend API
+        response = requests.post(f"{settings.API_URL}/users/follow/{author_id}", headers=headers)
+        
+        # Check response from backend
+        if response.status_code == 200:
+            result = response.json()
+            print('result', result)
+            
+            # Update local user data store if needed
+            target_user = data_store.get_user_by_id(author_id)
+            if target_user:
+                # Adjust followers count based on current followers
+                if result.get('status') in ['success', 'fixed']:
+                    target_user['followers'] += 1
+                elif result.get('status') == 'info':
+                    # Already following, potentially decrement
+                    target_user['followers'] = max(0, target_user['followers'] - 1)
+            
+            return jsonify({
+                'success': True,
+                'action': 'followed' if result.get('status') in ['success', 'fixed'] else 'unfollowed',
+                'followers': target_user['followers'] if target_user else 0,
+                'message': result.get('message', 'Follow action completed')
+            }), 200
+        else:
+            # Handle API error response
+            error_data = response.json()
+            flash('Failed to follow author', 'error')
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', 'Failed to follow author')
+            }), response.status_code
     
-    # Toggle follow status
-    action = data_store.toggle_follow(session['user_id'], author_id)
-    
-    return jsonify({
-        'success': True, 
-        'action': action, 
-        'followers': author["followers"]
-    })
+    except requests.RequestException as e:
+        # Handle network or request errors
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
+    except Exception as e:
+        # Handle any other unexpected errors
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
+        }), 500
 
 @article_blueprint.route('/featured')
 def featured():
