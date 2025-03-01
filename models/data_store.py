@@ -16,7 +16,7 @@ class DataStore:
                 "followers": 1000000
             },
             {
-                "id": 2,
+                "id": "67c0866838bf4f1083d273df",
                 "username": "asil_bastaki",
                 "first_name":"Asil",
                 "last_name":"Nasiri",
@@ -53,7 +53,7 @@ class DataStore:
                 "likes": 156,
                 "comments": 42,
                 "featured": True,
-                "author_id": 2,
+                "author_id": "67c0866838bf4f1083d273df",
                 "author_username": "asil_bastaki",
                 "category_id": 3  # Education
             },
