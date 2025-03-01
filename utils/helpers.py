@@ -15,7 +15,8 @@ def get_current_user():
         
         # If we have a user_id in session, try to get the full user data
         if 'user_id' in session:
-            user_id = session['user_id']            
+            user_id = session['user_id']    
+            role = session['role']        
             user = data_store.get_user_by_id(user_id)
             if user:
                 # Add base64 profile picture data if available in session
@@ -29,7 +30,8 @@ def get_current_user():
         user_data = {
             'id': session.get('user_id'),
             'username': session.get('username') or session.get('name', 'User'),
-            'profile_picture': session.get('profile_picture', 'https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg')
+            'profile_picture': session.get('profile_picture', 'https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg'),
+            'role' : role
         }
         
         # Include base64 data if available
