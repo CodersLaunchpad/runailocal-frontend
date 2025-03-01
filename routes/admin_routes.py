@@ -1,7 +1,9 @@
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash
+import requests
 from models import data_store
 from utils import is_logged_in, get_current_user
 from functools import wraps
+from settings import settings
 
 admin_blueprint = Blueprint('admin', __name__)
 
@@ -78,11 +80,37 @@ def admin_dashboard():
     # Enrich all articles with author and category info
     enriched_all_articles = data_store.enrich_articles(all_articles)
     
+    # Fetch categories from the API
+    try:
+        # Add authorization header if token exists
+        headers = {'Content-Type': 'application/json'}
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # Make the API request to get categories
+        response = requests.get(f"{settings.API_URL}/categories", headers=headers)
+        
+        if response.status_code == 200:
+            categories = response.json()
+            
+            # Get article counts for each category
+            for category in categories:
+                category_id = category.get('id')
+                # Count articles in this category
+                category['article_count'] = len([a for a in data_store.articles if a.get('category_id') == category_id])
+        else:
+            categories = []
+            print(f"Error fetching categories: {response.status_code}")
+    except Exception as e:
+        categories = []
+        print(f"Error fetching categories: {str(e)}")
+    
     return render_template(
         'admin.html',
         pending_articles=enriched_pending_articles,
         users=users,
         all_articles=enriched_all_articles,
+        categories=categories,
         current_user=get_current_user()
     )
 
@@ -266,3 +294,132 @@ def edit_article(article_id):
         categories=categories,
         current_user=get_current_user()
     )
+
+@admin_blueprint.route('/admin/get-category/<int:category_id>')
+@admin_required
+def get_category(category_id):
+    """API endpoint to get a single category by ID"""
+    try:
+        headers = {'Content-Type': 'application/json'}
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+            
+        response = requests.get(f"{settings.API_URL}/categories/{category_id}", headers=headers)
+        
+        if response.status_code == 200:
+            category_data = response.json()
+            return jsonify({'success': True, 'category': category_data})
+        else:
+            return jsonify({'success': False, 'message': 'Category not found'}), 404
+    except Exception as e:
+        print(f"Error fetching category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@admin_blueprint.route('/admin/add-category', methods=['POST'])
+@admin_required
+def add_category():
+    """API endpoint to add a new category"""
+    try:
+        data = request.json
+        
+        # Validate required fields
+        if not data.get('name'):
+            return jsonify({'success': False, 'message': 'Category name is required'}), 400
+        
+        # Prepare the data to send to the API
+        category_data = {
+            'name': data.get('name'),
+            'description': data.get('description', ''),
+            'color': data.get('color', '#b8e986'),
+            'icon_url': data.get('icon_url', None)
+        }
+        
+        # Add authorization header if token exists
+        headers = {'Content-Type': 'application/json'}
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # Make the API request to create a category
+        response = requests.post(f"{settings.API_URL}/categories", json=category_data, headers=headers)
+        
+        if response.status_code in [200, 201]:
+            return jsonify({'success': True, 'message': 'Category added successfully'})
+        else:
+            error_data = response.json()
+            return jsonify({'success': False, 'message': error_data.get('detail', 'Failed to add category')}), response.status_code
+            
+    except Exception as e:
+        print(f"Error adding category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@admin_blueprint.route('/admin/update-category', methods=['POST'])
+@admin_required
+def update_category():
+    """API endpoint to update an existing category"""
+    try:
+        data = request.json
+        
+        # Validate required fields
+        if not data.get('id') or not data.get('name'):
+            return jsonify({'success': False, 'message': 'Category ID and name are required'}), 400
+        
+        category_id = data.get('id')
+        
+        # Prepare the data to send to the API
+        category_data = {
+            'name': data.get('name'),
+            'description': data.get('description', ''),
+            'color': data.get('color', '#b8e986'),
+            'icon_url': data.get('icon_url', None)
+        }
+        
+        # Add authorization header if token exists
+        headers = {'Content-Type': 'application/json'}
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # Make the API request to update the category
+        response = requests.put(f"{settings.API_URL}/categories/{category_id}", json=category_data, headers=headers)
+        
+        if response.status_code == 200:
+            return jsonify({'success': True, 'message': 'Category updated successfully'})
+        else:
+            error_data = response.json()
+            return jsonify({'success': False, 'message': error_data.get('detail', 'Failed to update category')}), response.status_code
+            
+    except Exception as e:
+        print(f"Error updating category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@admin_blueprint.route('/admin/delete-category', methods=['POST'])
+@admin_required
+def delete_category():
+    """API endpoint to delete a category"""
+    try:
+        data = request.json
+        category_id = data.get('category_id')
+        
+        if not category_id:
+            return jsonify({'success': False, 'message': 'Category ID is required'}), 400
+        
+        # Add authorization header if token exists
+        headers = {'Content-Type': 'application/json'}
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # Make the API request to delete the category
+        response = requests.delete(f"{settings.API_URL}/categories/{category_id}", headers=headers)
+        
+        if response.status_code in [200, 204]:
+            return jsonify({'success': True, 'message': 'Category deleted successfully'})
+        else:
+            try:
+                error_data = response.json()
+                message = error_data.get('detail', 'Failed to delete category')
+            except:
+                message = 'Failed to delete category'
+            return jsonify({'success': False, 'message': message}), response.status_code
+            
+    except Exception as e:
+        print(f"Error deleting category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
