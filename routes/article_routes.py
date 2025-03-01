@@ -215,7 +215,7 @@ def submit_article():
             "author_id": author_id,
             "category_id": category_id
         }
-        # print ("article data to save:", new_article)
+        
         # Send to API
         try:
             access_token = session.get('access_token')
@@ -227,23 +227,24 @@ def submit_article():
             
             if response.status_code == 201:
                 flash("Article successfully saved!", "success")
-                return redirect(url_for('article.view', slug=slug))
+                # Use article.article endpoint instead of article.view
+                return redirect(url_for('article.home'))  # Redirect to home instead
             else:
                 error_data = response.json()
-                flash(f"Error saving article: {error_data.get('detail', 'Unknown error')}", "error")
-                print(f"Error saving article: {error_data.get('detail', 'Unknown error')}", "error")
-                # return redirect(url_for('article.create'))
-                return error_data
+                error_message = error_data.get('detail', 'Unknown error')
+                flash(f"Error saving article: {error_message}", "error")
+                print(f"Error saving article: {error_message}", "error")
+                return redirect(url_for('article.write_article'))
                 
         except requests.exceptions.RequestException as e:
             flash(f"Error connecting to API service: {str(e)}", "error")
             print(f"Error connecting to API service: {str(e)}", "error")
-            # return redirect(url_for('article.create'))
+            return redirect(url_for('article.write_article'))
         
     except Exception as e:
         flash(f'Error publishing article: {str(e)}', 'error')
         print(f'Error publishing article: {str(e)}', 'error')
-        # return redirect(url_for('article.write_article'))    
+        return redirect(url_for('article.write_article'))
     
 @article_blueprint.route('/upload', methods=['POST'])
 def upload_file():
