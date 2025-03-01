@@ -218,7 +218,7 @@ def delete_user():
     
     return jsonify({'success': True, 'message': 'User deleted successfully'})
 
-@admin_blueprint.route('/admin/edit-user/<int:user_id>', methods=['GET', 'POST'])
+@admin_blueprint.route('/admin/edit-user/<user_id>', methods=['GET', 'POST'])
 @admin_required
 def edit_user(user_id):
     """Page to edit user details"""
