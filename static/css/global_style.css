@@ -2982,6 +2982,13 @@ html {
     margin-right: auto;
     padding: 20px;
   }
+
+  .swiper-container {
+    width: 100%;
+    max-width: 1168px;
+    margin-left: auto;
+    margin-right: auto;
+  }
   
   .container.flex {
     grid-column-gap: 48px;
