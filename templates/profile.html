@@ -33,7 +33,7 @@
       </div>
       {% if current_user and not is_own_profile and user %}
       <button class="primary-btn follow-btn {% if is_following %}followed{% endif %}" data-author-id="{{ user.id }}"
-        onclick="toggleFollow({{ user.id }})">
+        onclick="toggleFollow(`{{ user.id }}`)">
         {{ 'Following' if is_following else 'Follow' }}
       </button>
       {% endif %}
@@ -194,7 +194,7 @@
       return;
     }
 
-    fetch("/follow", {
+    fetch(`/follow/${authorId}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
