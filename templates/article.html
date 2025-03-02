@@ -33,7 +33,7 @@ Local{% endblock %} {% block content %}
   <div class="container">
     <div class="post-author-wrap">
       <a
-        href="{{ url_for('user.author', author_id=article.author.username) }}"
+        href="{{ url_for('user.author', author_id=article.author.id) }}"
         class="flex author-link"
       >
         <img
