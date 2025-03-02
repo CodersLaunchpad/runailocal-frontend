@@ -44,10 +44,6 @@ def home():
     # Check if this is a normal user request or if we're being redirected from admin
     from_admin = request.args.get('from_admin', '0') == '1'
     
-    # If user is admin and this is not a redirect from admin, go to admin dashboard
-    # if is_admin(current_user) and not from_admin:
-    #     return redirect(url_for('admin.admin_dashboard'))
-    
     # Get query parameters for filtering and pagination
     selected_category = request.args.get('category', 'all')
     page = request.args.get('page', 1, type=int)
@@ -59,28 +55,51 @@ def home():
     # Get popular articles
     popular_articles = data_store.enrich_articles(data_store.get_popular_articles())
     
-    # For client-side filtering, we'll get ALL articles
-    all_articles = data_store.articles
+    # Default articles from data store (will be used as fallback if API fails)
+    local_articles = data_store.articles
     
     # Sort by date (newest first)
-    all_articles = sorted(all_articles, key=lambda x: x["date"], reverse=True)
+    local_articles = sorted(local_articles, key=lambda x: x["date"], reverse=True)
     
     # Enrich all articles with author and category information
-    enriched_all_articles = data_store.enrich_articles(all_articles)
+    enriched_local_articles = data_store.enrich_articles(local_articles)
     
     # Get categories for the tab menu (just the names)
     categories = [category["name"] for category in data_store.categories]
+
+    # Initialize all_articles with the local data as fallback
+    all_articles = enriched_local_articles
+
+    try:
+        # API request to get articles
+        headers = {
+            'Content-Type': 'application/json',
+        }
+        response = requests.get(f"{settings.API_URL}/articles/home/", headers=headers)
+        
+        if response.status_code == 200:
+            # Update all_articles with the data from API
+            all_articles = response.json()
+            print("Successfully fetched articles from API")
+        else:
+            error_data = response.json()
+            error_message = error_data.get('detail', 'Unknown error')
+            print(f"Error fetching articles: {error_message}", "error")
+                
+    except requests.exceptions.RequestException as e:
+        print(f"Error connecting to API service: {str(e)}", "error")
     
     return render_template(
         "home copy.html",
         featured_articles=featured_articles,
         popular_articles=popular_articles,
-        category_articles=enriched_all_articles,  # Now sending all articles
+        category_articles=enriched_local_articles,
         categories=categories,
         selected_category=selected_category,
         current_page=page,
         total_pages=1,  # This will be calculated client-side now
-        current_user=current_user
+        current_user=current_user,  # Added missing comma here
+        all_articles=all_articles  # This sends the API data to the template
     )
 
 @article_blueprint.route('/search')
@@ -101,34 +120,132 @@ def search():
         return redirect(url_for('article.home'))
     
 
-@article_blueprint.route('/article/<int:article_id>')
+@article_blueprint.route('/article/<article_id>')
 def article(article_id):
-    article = data_store.get_article_by_id(article_id)
+    # Initialize variables to store article data and related info
+    enriched_article = None
+    enriched_related = []
+    comments = []
     
-    if not article:
-        return render_template('404.html'), 404
-    
-    # Enrich article with author and category info
-    enriched_article = data_store.enrich_article(article)
-    
-    # Get related articles (same category)
-    related = [a for a in data_store.articles if a["category_id"] == article["category_id"] and a["id"] != article_id]
-    # Sort by most recent
-    related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
-    enriched_related = data_store.enrich_articles(related)
+    try:
+        # Fetch article data from API
+        headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+        
+        api_url = f"{settings.API_URL}/articles/{article_id}?published_only=true"
+        print(f"Making API request to: {api_url}")
+        
+        # Use the API endpoint with the article ID and published_only parameter
+        response = requests.get(api_url, headers=headers)
+        
+        # Log response details for debugging
+        print(f"API Response Status: {response.status_code}")
+        print(f"API Response Headers: {response.headers}")
+        
+        if response.status_code == 200:
+            # Get article data from API response
+            api_data = response.json()
+            
+            # Debug the API response structure
+            print(f"API Response Structure: {type(api_data)}")
+            print(f"API Response Keys: {api_data.keys() if isinstance(api_data, dict) else 'Not a dictionary'}")
+            
+            # Handle different possible API response formats
+            # 1. If the response is the article itself (flat structure)
+            if isinstance(api_data, dict) and 'id' in api_data:
+                enriched_article = api_data
+                # Related articles and comments might not be included in this format
+                enriched_related = []
+                comments = []
+            # 2. If the response has nested structure with 'article' key
+            elif isinstance(api_data, dict) and 'article' in api_data:
+                enriched_article = api_data.get('article')
+                enriched_related = api_data.get('related_articles', [])
+                comments = api_data.get('comments', [])
+            # 3. If the response is a list (in case API returns array instead of object)
+            elif isinstance(api_data, list) and len(api_data) > 0:
+                enriched_article = api_data[0]  # Assume first item is the article
+                enriched_related = api_data[1:] if len(api_data) > 1 else []
+                comments = []
+            else:
+                print(f"Unexpected API response format, falling back to local data")
+                enriched_article = None
+            
+            # If we still couldn't extract article data, fall back to local store
+            if not enriched_article:
+                print(f"Failed to extract article from API response, falling back to local data")
+                article = data_store.get_article_by_id(article_id)
+                if not article:
+                    return render_template('404.html'), 404
+                enriched_article = data_store.enrich_article(article)
+            
+            if not enriched_related:
+                # Get related articles (same category) from local data
+                related = [a for a in data_store.articles if a["category_id"] == enriched_article["category_id"] and a["id"] != article_id]
+                # Sort by most recent
+                related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
+                enriched_related = data_store.enrich_articles(related)
+            
+            if not comments:
+                # Get comments from local data
+                comments = data_store.get_comments_for_article(article_id)
+                
+        else:
+            # API request failed, fall back to local data
+            error_data = response.json()
+            error_message = error_data.get('detail', 'Unknown error')
+            print(f"Error fetching article from API: {error_message}", "error")
+            
+            # Get article from local data store
+            article = data_store.get_article_by_id(article_id)
+            if not article:
+                return render_template('404.html'), 404
+            
+            # Enrich article with author and category info
+            enriched_article = data_store.enrich_article(article)
+            
+            # Get related articles (same category)
+            related = [a for a in data_store.articles if a["category_id"] == article["category_id"] and a["id"] != article_id]
+            # Sort by most recent
+            related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
+            enriched_related = data_store.enrich_articles(related)
+            
+            # Get comments for this article
+            comments = data_store.get_comments_for_article(article_id)
+                
+    except requests.exceptions.RequestException as e:
+        print(f"Error connecting to API service: {str(e)}", "error")
+        
+        # Fall back to local data store
+        article = data_store.get_article_by_id(article_id)
+        if not article:
+            return render_template('404.html'), 404
+        
+        # Enrich article with author and category info
+        enriched_article = data_store.enrich_article(article)
+        
+        # Get related articles (same category)
+        related = [a for a in data_store.articles if a["category_id"] == article["category_id"] and a["id"] != article_id]
+        # Sort by most recent
+        related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
+        enriched_related = data_store.enrich_articles(related)
+        
+        # Get comments for this article
+        comments = data_store.get_comments_for_article(article_id)
     
     # Check if bookmarked by current user
     is_bookmarked = False
     if is_logged_in():
         is_bookmarked = data_store.is_article_bookmarked(session['user_id'], article_id)
     
-    # Get comments for this article
-    comments = data_store.get_comments_for_article(article_id)
-    
     # Check if user is following the author
     is_following = False
     if is_logged_in():
-        is_following = data_store.is_user_following_author(session['user_id'], article["author_id"])
+        author_id = enriched_article.get("author_id")
+        if author_id:
+            is_following = data_store.is_user_following_author(session['user_id'], author_id)
     
     return render_template(
         'article.html', 
@@ -450,7 +567,7 @@ def saved_posts():
     
 #     return redirect(url_for('article.article', article_id=article_id))
 
-@article_blueprint.route('/post_comment/<int:article_id>', methods=['POST'])
+@article_blueprint.route('/post_comment/<article_id>', methods=['POST'])
 def post_comment(article_id):
     if not is_logged_in():
         return redirect(url_for('static.login'))
