@@ -226,7 +226,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             <img
               src="{{ article.image }}"
               loading="lazy"
-              alt="{{ article.title }}"
+              alt="{{ article.name }}"
               class="article-thumbnail"
             />
             <div class="article-content-wrap">
@@ -256,7 +256,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                   </div>
                 </div>
               </div>
-              <h3 class="dy-post-title">{{ article.title }}</h3>
+              <h3 class="dy-post-title">{{ article.name }}</h3>
               <p class="dy-post-summary">{{ article.excerpt }}</p>
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
@@ -327,46 +327,47 @@ Articles &amp; Insights{% endblock %} {% block content %}
     </div>
 
     <!-- Category tabs -->
-    <div class="tab-menu">
-      <a
-        href="javascript:void(0);"
-        data-category="all"
-        class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
-      >
-        <div>All</div>
-      </a>
-      {% for category in all_articles.by_category %}
-      <a
-        href="javascript:void(0);"
-        data-category="{{ category|lower|replace(' ', '-') }}"
-        class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
-      >
-        <div>{{ category }}</div>
-      </a>
-      {% endfor %}
-    </div>
+<div class="tab-menu">
+  <a
+    href="javascript:void(0);"
+    data-category="all"
+    class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
+  >
+    <div>All</div>
+  </a>
+  {% for category in all_articles.by_category %}
+  <a
+    href="javascript:void(0);"
+    data-category="{{ category|lower|replace(' ', '-') }}"
+    class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
+  >
+    <div>{{ category }}</div>
+  </a>
+  {% endfor %}
+</div>
 
-    <div id="category-articles-container">
-      <!-- This is where the filtered articles will be displayed -->
-      <div class="popular-articles w-dyn-list">
-        <div
-          role="list"
-          class="articles-grid w-dyn-items"
-          id="category-articles-grid"
-        >
-          <!-- Articles will be inserted here by JavaScript -->
-          {% for article in category_articles %}
+<div id="category-articles-container">
+  <!-- This is where the filtered articles will be displayed -->
+  <div class="popular-articles w-dyn-list">
+    <div
+      role="list"
+      class="articles-grid w-dyn-items"
+      id="category-articles-grid"
+    >
+      <!-- Articles will be inserted here by JavaScript -->
+      {% for category, articles in all_articles.by_category.items() %}
+        {% for article in articles %}
           <article
             role="listitem"
             class="article-card w-dyn-item"
-            data-category="{{ article.category.name|lower|replace(' ', '-') }}"
+            data-category="{{ category|lower|replace(' ', '-') }}"
           >
             <div class="post-header">
               <div
                 style="background-color: {{ article.category.color }}"
                 class="category-wrap"
               >
-                <div class="dy-category">{{ article.category.name }}</div>
+                <div class="dy-category">{{ category }}</div>
               </div>
               <button
                 class="icon-button bookmark-btn"
@@ -387,22 +388,22 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <img
                 src="{{ article.image }}"
                 loading="lazy"
-                alt="{{ article.title }}"
+                alt="{{ article.name }}"
                 class="article-thumbnail"
               />
               <div class="article-content-wrap">
                 <div class="article-author-wrap">
                   <div class="article-author-details">
                     <img
-                      src="{{ article.author.profile_picture }}"
+                      src="{{ article.author.profile_picture_base64 }}"
                       loading="lazy"
                       width="36"
                       height="36"
-                      alt="{{ article.author.username }}"
+                      alt="{{ article.author.username if article.author else 'Unknown' }}"
                       class="dy-author-img"
                     />
                     <div class="article-author-name">
-                      {{ article.author.username }}
+                      {{ article.author.username if article.author else 'Unknown' }}
                     </div>
                   </div>
                   <div class="article-small-info-wrap">
@@ -412,14 +413,12 @@ Articles &amp; Insights{% endblock %} {% block content %}
                       alt=""
                     />
                     <div class="small-text">
-                      <span class="dy-likes-count"
-                        >{{ article.read_time }}</span
-                      >
+                      <span class="dy-likes-count">{{ article.read_time }}</span>
                       minutes to read
                     </div>
                   </div>
                 </div>
-                <h3 class="dy-post-title">{{ article.title }}</h3>
+                <h3 class="dy-post-title">{{ article.name }}</h3>
                 <p class="dy-post-summary">{{ article.excerpt }}</p>
                 <div class="social-count-wrap">
                   <div class="article-small-info-wrap">
@@ -440,9 +439,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                       alt=""
                     />
                     <div class="small-text">
-                      <span class="dy-comment-count"
-                        >{{ article.comments }}</span
-                      >
+                      <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
                       Comments
                     </div>
                   </div>
@@ -450,8 +447,11 @@ Articles &amp; Insights{% endblock %} {% block content %}
               </div>
             </a>
           </article>
-          {% endfor %}
-        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
 
         <!-- Client-side pagination controls -->
         <div id="category-pagination" class="w-pagination-wrapper pagination">
@@ -858,9 +858,9 @@ Articles &amp; Insights{% endblock %} {% block content %}
       });
 
       item.innerHTML = `
-      <img src="${article.image}" alt="${article.title}" class="search-result-thumbnail">
+      <img src="${article.image}" alt="${article.name}" class="search-result-thumbnail">
       <div class="search-result-content">
-        <div class="search-result-title">${article.title}</div>
+        <div class="search-result-title">${article.name}</div>
         <div class="search-result-category" style="background-color: ${article.category.color}; color: white;">
           ${article.category.name}
         </div>
@@ -955,7 +955,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               // Filter articles by search query
               const filteredArticles = allArticles.filter(
                 (article) =>
-                  article.title.toLowerCase().includes(query) ||
+                  article.name.toLowerCase().includes(query) ||
                   article.excerpt.toLowerCase().includes(query)
               );
 
