@@ -248,9 +248,9 @@ Local{% endblock %} {% block extra_head %}
               placeholder="Enter article title"
               required
             />
-          </div>
-          <div class="character-count">
-            <span id="title-count">0</span>/150 characters
+            <div class="character-count small-text">
+              <span id="title-count">0</span>/150 characters
+            </div>
           </div>
         </div>
 
@@ -280,7 +280,7 @@ Local{% endblock %} {% block extra_head %}
         <!-- Summary/Excerpt -->
         <div class="form-group">
           <label for="excerpt" class="required-field">Summary/Excerpt</label>
-          <div class="general-input-wrap">
+          <div class="general-input-wrap" style="display: block">
             <img
               src="{{url_for('static', filename='icons/document.svg')}}"
               loading="lazy"
@@ -295,9 +295,9 @@ Local{% endblock %} {% block extra_head %}
               maxlength="300"
               required
             ></textarea>
-          </div>
-          <div class="character-count">
-            <span id="excerpt-count">0</span>/300 characters
+            <div class="character-count small-text">
+              <span id="excerpt-count">0</span>/300 characters
+            </div>
           </div>
         </div>
 
@@ -328,31 +328,28 @@ Local{% endblock %} {% block extra_head %}
         <!-- Main Image -->
         <div class="form-group">
           <label for="main_image" class="required-field">Main Image</label>
-          <div class="general-input-wrap">
+          <div class="general-input-wrap file-input-wrap">
             <img
               src="{{url_for('static', filename='icons/Image.svg')}}"
               loading="lazy"
               alt=""
             />
-            <input
-              type="file"
-              class="comment-input w-input"
-              name="main_image"
-              id="main_image"
-              accept="image/*"
-              required
-            />
+            <div class="custom-file-input">
+              <span class="button">Upload an image</span>
+              <input
+                type="file"
+                class="comment-input w-input"
+                name="main_image"
+                id="main_image"
+                accept="image/*"
+                required
+              />
+            </div>
           </div>
           <img
             id="main-image-preview"
             class="image-preview"
             alt="Main image preview"
-            style="
-              display: none;
-              width: 100%;
-              max-height: 564px;
-              object-fit: cover;
-            "
           />
           <p class="small-text">
             This will be used as the large header image for your article.
