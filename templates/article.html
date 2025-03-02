@@ -1,6 +1,10 @@
 {% extends "layout/base.html" %} {% block title %}{{ article.title }} - RunAI
 Local{% endblock %} {% block content %}
 <div class="post-header-section">
+  <div
+    class="dark-blue-hue"
+    style="border-bottom-right-radius: 24px; border-bottom-left-radius: 24px"
+  ></div>
   <img
     src="{{ article.image }}"
     loading="lazy"
@@ -8,15 +12,19 @@ Local{% endblock %} {% block content %}
     sizes="100vw"
     class="post-header-img"
   />
-  <div class="container">
-    <div class="featured-post-text-wrap">
+  <div class="container" style="position: relative">
+    <div
+      class="featured-post-text-wrap"
+    >
       <div
         style="background-color: {{ article.category.color }}"
         class="category-wrap"
       >
         <div class="dy-category">{{ article.category.name }}</div>
       </div>
-      <h2 class="featured-post-title">{{ article.title|default('') }} {{ article.name|default('') }}</h2>
+      <h2 class="featured-post-title">
+        {{ article.title|default('') }} {{ article.name|default('') }}
+      </h2>
       <div class="flex y-center gap-12">
         <div class="large-text">{{ article.created_at }}</div>
         <div class="circle"></div>
@@ -33,7 +41,7 @@ Local{% endblock %} {% block content %}
   <div class="container">
     <div class="post-author-wrap">
       <a
-        href="{{ url_for('user.author', author_id=article.author.id) }}"
+        href="{{ url_for('user.author', author_id=article.author.username) }}"
         class="flex author-link"
       >
         <img
