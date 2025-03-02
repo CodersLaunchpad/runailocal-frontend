@@ -1,7 +1,5 @@
-{% extends "layout/base.html" %} 
-{% block title %}Write New Article - RunAI Local{% endblock %} 
-
-{% block extra_head %}
+{% extends "layout/base.html" %} {% block title %}Write New Article - RunAI
+Local{% endblock %} {% block extra_head %}
 <!-- Include Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
 <style>
@@ -67,7 +65,7 @@
     right: 0;
     bottom: 0;
     background-color: #ccc;
-    transition: .4s;
+    transition: 0.4s;
     border-radius: 34px;
   }
 
@@ -79,12 +77,12 @@
     left: 4px;
     bottom: 4px;
     background-color: white;
-    transition: .4s;
+    transition: 0.4s;
     border-radius: 50%;
   }
 
   input:checked + .slider {
-    background-color: #2196F3;
+    background-color: #2196f3;
   }
 
   input:checked + .slider:before {
@@ -136,7 +134,7 @@
     align-items: center !important;
     justify-content: center !important;
   }
-  
+
   #quill-toolbar button svg {
     width: 18px !important;
     height: 18px !important;
@@ -169,8 +167,12 @@
     margin-bottom: 16px !important;
   }
 
-  .ql-editor h1, .ql-editor h2, .ql-editor h3, 
-  .ql-editor h4, .ql-editor h5, .ql-editor h6 {
+  .ql-editor h1,
+  .ql-editor h2,
+  .ql-editor h3,
+  .ql-editor h4,
+  .ql-editor h5,
+  .ql-editor h6 {
     margin-top: 24px !important;
     margin-bottom: 16px !important;
     font-weight: 600 !important;
@@ -210,38 +212,63 @@
     background-color: #e0e0e0;
   }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <div class="profile-section">
   <div class="container profile">
     <h1 class="article-form-title">Write New Article</h1>
-    
+
     {% if current_user %}
     <div class="write-article-form">
       <!-- <form id="article-form" method="post" action="{{ url_for('article.submit_article') }}" enctype="multipart/form-data"> -->
-        <form id="article-form" method="post" action="/save_article" enctype="multipart/form-data">
+      <form
+        id="article-form"
+        method="post"
+        action="/save_article"
+        enctype="multipart/form-data"
+      >
         <!-- Hidden fields for user data -->
-        <input type="hidden" name="author_id" value="{{ current_user.id }}">
-        <input type="hidden" name="slug" id="slug-field">
-        <input type="hidden" name="content" id="content-input">
-        
+        <input type="hidden" name="author_id" value="{{ current_user.id }}" />
+        <input type="hidden" name="slug" id="slug-field" />
+        <input type="hidden" name="content" id="content-input" />
+
         <!-- Title -->
         <div class="form-group">
           <label for="title" class="required-field">Title</label>
           <div class="general-input-wrap">
-            <img src="{{url_for('static', filename='icons/list.svg')}}" loading="lazy" alt="">
-            <input class="comment-input w-input" maxlength="150" name="title" id="title" placeholder="Enter article title" required>
+            <img
+              src="{{url_for('static', filename='icons/list.svg')}}"
+              loading="lazy"
+              alt=""
+            />
+            <input
+              class="comment-input w-input"
+              maxlength="150"
+              name="title"
+              id="title"
+              placeholder="Enter article title"
+              required
+            />
           </div>
-          <div class="character-count"><span id="title-count">0</span>/150 characters</div>
+          <div class="character-count">
+            <span id="title-count">0</span>/150 characters
+          </div>
         </div>
-        
+
         <!-- Category Selection -->
         <div class="form-group">
           <label for="category" class="required-field">Category</label>
           <div class="general-input-wrap">
-            <img src="{{url_for('static', filename='icons/Tag.svg')}}" loading="lazy" alt="">
-            <select class="comment-input w-input" name="category_id" id="category" required>
+            <img
+              src="{{url_for('static', filename='icons/Tag.svg')}}"
+              loading="lazy"
+              alt=""
+            />
+            <select
+              class="comment-input w-input"
+              name="category_id"
+              id="category"
+              required
+            >
               <option value="">Select a category</option>
               <!-- {% for category in categories %}
               <option value="{{ category.id }}">{{ category.name }}</option>
@@ -249,100 +276,193 @@
             </select>
           </div>
         </div>
-        
+
         <!-- Summary/Excerpt -->
         <div class="form-group">
           <label for="excerpt" class="required-field">Summary/Excerpt</label>
           <div class="general-input-wrap">
-            <img src="{{url_for('static', filename='icons/document.svg')}}" loading="lazy" alt="">
-            <textarea class="comment-input w-input" name="excerpt" id="excerpt" placeholder="Enter a brief summary of your article (will appear in article listings)" rows="3" maxlength="300" required></textarea>
+            <img
+              src="{{url_for('static', filename='icons/document.svg')}}"
+              loading="lazy"
+              alt=""
+            />
+            <textarea
+              class="comment-input w-input"
+              name="excerpt"
+              id="excerpt"
+              placeholder="Enter a brief summary of your article (will appear in article listings)"
+              rows="3"
+              maxlength="300"
+              required
+            ></textarea>
           </div>
-          <div class="character-count"><span id="excerpt-count">0</span>/300 characters</div>
+          <div class="character-count">
+            <span id="excerpt-count">0</span>/300 characters
+          </div>
         </div>
-        
+
         <!-- Read Time -->
         <div class="form-group">
-          <label for="read_time" class="required-field">Estimated Read Time (minutes)</label>
+          <label for="read_time" class="required-field"
+            >Estimated Read Time (minutes)</label
+          >
           <div class="general-input-wrap">
-            <img src="{{url_for('static', filename='icons/Time.svg')}}" loading="lazy" alt="">
-            <input type="number" class="comment-input w-input" name="read_time" id="read_time" min="1" max="60" placeholder="Estimated reading time in minutes" required>
+            <img
+              src="{{url_for('static', filename='icons/Time.svg')}}"
+              loading="lazy"
+              alt=""
+            />
+            <input
+              type="number"
+              class="comment-input w-input"
+              name="read_time"
+              id="read_time"
+              min="1"
+              max="60"
+              placeholder="Estimated reading time in minutes"
+              required
+            />
           </div>
         </div>
-        
+
         <!-- Main Image -->
         <div class="form-group">
           <label for="main_image" class="required-field">Main Image</label>
           <div class="general-input-wrap">
-            <img src="{{url_for('static', filename='icons/Image.svg')}}" loading="lazy" alt="">
-            <input type="file" class="comment-input w-input" name="main_image" id="main_image" accept="image/*" required>
+            <img
+              src="{{url_for('static', filename='icons/Image.svg')}}"
+              loading="lazy"
+              alt=""
+            />
+            <input
+              type="file"
+              class="comment-input w-input"
+              name="main_image"
+              id="main_image"
+              accept="image/*"
+              required
+            />
           </div>
-          <img id="main-image-preview" class="image-preview" alt="Main image preview">
-          <p class="small-text">This will be used as the large header image for your article. Recommended size: 1200×630 pixels.</p>
+          <img
+            id="main-image-preview"
+            class="image-preview"
+            alt="Main image preview"
+            style="
+              display: none;
+              width: 100%;
+              max-height: 564px;
+              object-fit: cover;
+            "
+          />
+          <p class="small-text">
+            This will be used as the large header image for your article.
+            Recommended size: 1200×630 pixels.
+          </p>
         </div>
-        
+
         <!-- Article Content -->
         <div class="form-group">
-          <label for="quill-editor" class="required-field">Article Content</label>
-          <div class="editor-wrapper">
+          <label for="quill-editor" class="required-field"
+            >Article Content</label
+          >
+          <div
+            class="editor-wrapper"
+            style="
+              background: white;
+              border-radius: 16px;
+              box-shadow: 0 0 24px 8px #54545426;
+              padding: 8px;
+            "
+          >
             <!-- Quill toolbar with a specific ID -->
-            <div id="quill-toolbar">
+            <div
+              id="quill-toolbar"
+              style="
+                border: 0px;
+                border-radius: 8px;
+                background: rgb(62 50 50 / 10%);
+              "
+            >
               <span class="ql-formats">
                 <select class="ql-header">
-                  <option value="1">Heading 1</option>
-                  <option value="2">Heading 2</option>
-                  <option value="3">Heading 3</option>
-                  <option value="4">Heading 4</option>
-                  <option value="5">Heading 5</option>
-                  <option value="6">Heading 6</option>
+                  <!-- <option value="1">Heading 1</option> -->
+                  <option value="2">Heading 1</option>
+                  <option value="3">Heading 2</option>
+                  <option value="4">Heading 3</option>
+                  <option value="5">Heading 4</option>
+                  <option value="6">Heading 5</option>
                   <option selected>Normal</option>
                 </select>
               </span>
               <span class="ql-formats">
-                <button class="ql-bold"></button>
-                <button class="ql-italic"></button>
-                <button class="ql-underline"></button>
-                <button class="ql-strike"></button>
+                <button class="ql-bold" title="Bold"></button>
+                <button class="ql-italic" title="Italic"></button>
+                <button class="ql-underline" title="underline"></button>
+                <button class="ql-strike" title="strike"></button>
               </span>
               <span class="ql-formats">
-                <select class="ql-color"></select>
-                <select class="ql-background"></select>
+                <select class="ql-color" title="text color"></select>
+                <select class="ql-background" title="text highlight"></select>
               </span>
               <span class="ql-formats">
-                <button class="ql-list" value="ordered"></button>
-                <button class="ql-list" value="bullet"></button>
-                <button class="ql-indent" value="-1"></button>
-                <button class="ql-indent" value="+1"></button>
+                <button
+                  class="ql-list"
+                  value="ordered"
+                  title="ordered list"
+                ></button>
+                <button
+                  class="ql-list"
+                  value="bullet"
+                  title="unordered list"
+                ></button>
+                <button
+                  class="ql-indent"
+                  value="-1"
+                  title="left indent"
+                ></button>
+                <button
+                  class="ql-indent"
+                  value="+1"
+                  title="right indent"
+                ></button>
               </span>
               <span class="ql-formats">
-                <button class="ql-link"></button>
-                <button class="ql-image"></button>
-                <button class="ql-video"></button>
-                <button class="ql-blockquote"></button>
-                <button class="ql-code-block"></button>
+                <button class="ql-link" title="link"></button>
+                <button class="ql-image" title="image"></button>
+                <button class="ql-video" title="video"></button>
+                <button class="ql-blockquote" title="quote"></button>
+                <button class="ql-code-block" title="code block"></button>
               </span>
               <span class="ql-formats">
-                <button class="ql-clean"></button>
+                <button class="ql-clean" title="erase format"></button>
               </span>
             </div>
-            
+
             <!-- Editor container with specific ID -->
-            <div id="quill-editor"></div>
+            <div id="quill-editor" style="border: 0px"></div>
           </div>
         </div>
-        
+
         <!-- Preview button -->
-        <button type="button" id="preview-button" class="preview-button">Preview Content</button>
-        
+        <button
+          type="button"
+          id="preview-button"
+          class="preview-button button"
+          style="margin: 8px 0px"
+        >
+          Preview Content
+        </button>
+
         <!-- Preview area for content -->
-        <div id="preview-area" class="card">
-          <div class="card-body">
+        <div id="preview-area" class="container body-text-wrap hidden">
+          <div class="article-body w-richtext">
             <h3>Content Preview</h3>
             <div id="preview-content"></div>
           </div>
         </div>
-        
+
         <!-- Featured Switch -->
-        <div class="form-group">
+        <!-- <div class="form-group">
           <div class="featured-toggle">
             <label for="featured">Feature this article on homepage</label>
             <label class="toggle-switch">
@@ -351,29 +471,35 @@
             </label>
           </div>
           <p class="small-text">Featured articles appear in the homepage slider. Only select this if your article is of high importance.</p>
-        </div>
-        
+        </div> -->
+
         <!-- Submit Button -->
         <!-- Replace the submit button with this version -->
         <div class="form-group">
-          <button type="submit" id="submit-btn" class="auth-primary-btn w-button">
-            <span class="spinner" style="display: none;"></span>
+          <button
+            type="submit"
+            id="submit-btn"
+            class="auth-primary-btn w-button"
+          >
+            <span class="spinner" style="display: none"></span>
             <span class="btn-text">Save Article</span>
           </button>
         </div>
       </form>
     </div>
     {% else %}
-    <div class="container text-center" style="padding: 50px 20px;">
+    <div class="container text-center" style="padding: 50px 20px">
       <h2>You need to be logged in to write articles</h2>
-      <p>Please <a href="{{ url_for('static.login') }}">log in</a> or <a href="{{ url_for('static.register') }}">create an account</a> to contribute articles.</p>
+      <p>
+        Please <a href="{{ url_for('static.login') }}">log in</a> or
+        <a href="{{ url_for('static.register') }}">create an account</a> to
+        contribute articles.
+      </p>
     </div>
     {% endif %}
   </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <!-- Include highlight.js BEFORE Quill -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
 <!-- Include Quill syntax module (which depends on highlight.js) -->
@@ -386,498 +512,525 @@
 <script src="https://cdn.jsdelivr.net/npm/quill-syntax@2.0.0/dist/quill-syntax.min.js"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Initialize Quill editor with specific IDs to avoid conflicts
-  var quill = new Quill('#quill-editor', {
-    modules: {
-      toolbar: '#quill-toolbar',
-      // Add syntax highlighting for code blocks
-      syntax: true
-    },
-    placeholder: 'Compose your article...',
-    theme: 'snow'
-  });
-  
-  // Example content pre-loaded in editor for demonstration
-  quill.setContents([
-    { insert: 'Start writing your article here...\n' }
-  ]);
-  
-  // Title character counter
-  const titleInput = document.getElementById('title');
-  const titleCount = document.getElementById('title-count');
-  
-  titleInput.addEventListener('input', function() {
-    titleCount.textContent = this.value.length;
-    
-    // Generate slug from title
-    const slug = this.value
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '') // Remove special characters
-      .replace(/\s+/g, '-')     // Replace spaces with hyphens
-      .replace(/--+/g, '-')     // Replace multiple hyphens with single hyphen
-      .trim();                  // Trim leading/trailing spaces
-    
-    document.getElementById('slug-field').value = slug;
-  });
-  
-  // Excerpt character counter
-  const excerptInput = document.getElementById('excerpt');
-  const excerptCount = document.getElementById('excerpt-count');
-  
-  excerptInput.addEventListener('input', function() {
-    excerptCount.textContent = this.value.length;
-  });
-  
-  // Main image preview
-  const mainImageInput = document.getElementById('main_image');
-  const mainImagePreview = document.getElementById('main-image-preview');
-  
-  mainImageInput.addEventListener('change', function() {
-    if (this.files && this.files[0]) {
-      const reader = new FileReader();
-      
-      reader.onload = function(e) {
-        mainImagePreview.src = e.target.result;
-        mainImagePreview.style.display = 'block';
-      };
-      
-      reader.readAsDataURL(this.files[0]);
-    }
-  });
-  
-  // Custom image upload handler
-  // Replace the existing imageHandler function with this one
-const imageHandler = () => {
-  const input = document.createElement('input');
-  input.setAttribute('type', 'file');
-  input.setAttribute('accept', 'image/*');
-  input.click();
-  
-  input.onchange = () => {
-    const file = input.files[0];
-    if (file) {
-      // Show loading indicator
-      const range = quill.getSelection();
-      if (range) {
-        // Insert a placeholder
-        quill.insertText(range.index, "Processing image...");
-      }
-      
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        // This is the base64 string
-        const base64String = e.target.result;
-        
-        // Remove the placeholder text if it was added
-        if (range) {
-          quill.deleteText(range.index, "Processing image...".length);
-        }
-        
-        // Insert the image with base64 source directly into the editor
-        quill.insertEmbed(range ? range.index : 0, 'image', base64String);
-        
-        // Move cursor after image
-        quill.setSelection((range ? range.index : 0) + 1);
-      };
-      
-      reader.onerror = () => {
-        // Remove the placeholder text if it was added
-        if (range) {
-          quill.deleteText(range.index, "Processing image...".length);
-        }
-        alert('Error processing the image. Please try again.');
-      };
-      
-      // Read the image file as a data URL (base64)
-      reader.readAsDataURL(file);
-    }
-  };
-};
-  
-  // Video embed handler
-  const videoHandler = () => {
-    const url = prompt('Enter the video URL (YouTube, Vimeo, etc.):');
-    if (!url) return;
-    
-    // Extract video ID for common platforms
-    let videoId = '';
-    let embedUrl = '';
-    
-    if (url.includes('youtube.com') || url.includes('youtu.be')) {
-      // Handle YouTube URLs
-      if (url.includes('youtube.com/watch?v=')) {
-        videoId = url.split('v=')[1].split('&')[0];
-      } else if (url.includes('youtu.be/')) {
-        videoId = url.split('youtu.be/')[1].split('?')[0];
-      }
-      
-      if (videoId) {
-        embedUrl = `https://www.youtube.com/embed/${videoId}`;
-      }
-    } else if (url.includes('vimeo.com')) {
-      // Handle Vimeo URLs
-      videoId = url.split('vimeo.com/')[1].split('?')[0];
-      if (videoId) {
-        embedUrl = `https://player.vimeo.com/video/${videoId}`;
-      }
-    } else {
-      // Use the URL as is for other video providers
-      embedUrl = url;
-    }
-    
-    if (embedUrl) {
-      const range = quill.getSelection(true);
-      // Insert the iframe embed code
-      quill.insertEmbed(range.index, 'video', embedUrl);
-      // Move cursor after video
-      quill.setSelection(range.index + 1);
-    } else {
-      alert('Could not process the video URL. Please ensure it is from a supported platform.');
-    }
-  };
-  
-  // Bind custom handlers to toolbar buttons
-  const toolbar = quill.getModule('toolbar');
-  toolbar.addHandler('image', imageHandler);
-  toolbar.addHandler('video', videoHandler);
-  
-  // Preview button functionality
-  const previewBtn = document.getElementById('preview-button');
-  const previewArea = document.getElementById('preview-area');
-  const previewContent = document.getElementById('preview-content');
-  
-  previewBtn.addEventListener('click', function() {
-    if (previewArea.style.display === 'none' || !previewArea.style.display) {
-      previewContent.innerHTML = quill.root.innerHTML;
-      previewArea.style.display = 'block';
-      previewBtn.textContent = 'Hide Preview';
-    } else {
-      previewArea.style.display = 'none';
-      previewBtn.textContent = 'Preview Content';
-    }
-  });
-  
-  // Form validation and submission
-  const articleForm = document.getElementById('article-form');
-  const contentInput = document.getElementById('content-input');
-  
-  articleForm.addEventListener('submit', function(event) {
-    // Get Quill content
-    const editorContent = quill.root.innerHTML;
-    
-    // Check if editor content is empty or just has the placeholder
-    if (!editorContent || editorContent.trim() === '<p>Start writing your article here...</p>') {
-      event.preventDefault();
-      alert('Please write some content for your article');
-      return;
-    }
-    
-    // Set the hidden input value to the HTML content
-    contentInput.value = editorContent;
-    
-    // Ensure important fields are filled
-    const requiredFields = ['title', 'category', 'excerpt', 'read_time', 'main_image'];
-    let hasError = false;
-    
-    requiredFields.forEach(field => {
-      const element = document.getElementById(field);
-      if (!element.value) {
-        hasError = true;
-        element.classList.add('input-error');
-      } else {
-        element.classList.remove('input-error');
+  document.addEventListener("DOMContentLoaded", function () {
+    // Initialize Quill editor with specific IDs to avoid conflicts
+    var quill = new Quill("#quill-editor", {
+      modules: {
+        toolbar: "#quill-toolbar",
+        // Add syntax highlighting for code blocks
+        syntax: true,
+      },
+      placeholder: "Compose your article...",
+      theme: "snow",
+    });
+
+    // Example content pre-loaded in editor for demonstration
+    quill.setContents([{ insert: "Start writing your article here...\n" }]);
+
+    // Title character counter
+    const titleInput = document.getElementById("title");
+    const titleCount = document.getElementById("title-count");
+
+    titleInput.addEventListener("input", function () {
+      titleCount.textContent = this.value.length;
+
+      // Generate slug from title
+      const slug = this.value
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, "") // Remove special characters
+        .replace(/\s+/g, "-") // Replace spaces with hyphens
+        .replace(/--+/g, "-") // Replace multiple hyphens with single hyphen
+        .trim(); // Trim leading/trailing spaces
+
+      document.getElementById("slug-field").value = slug;
+    });
+
+    // Excerpt character counter
+    const excerptInput = document.getElementById("excerpt");
+    const excerptCount = document.getElementById("excerpt-count");
+
+    excerptInput.addEventListener("input", function () {
+      excerptCount.textContent = this.value.length;
+    });
+
+    // Main image preview
+    const mainImageInput = document.getElementById("main_image");
+    const mainImagePreview = document.getElementById("main-image-preview");
+
+    mainImageInput.addEventListener("change", function () {
+      if (this.files && this.files[0]) {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          mainImagePreview.src = e.target.result;
+          mainImagePreview.style.display = "block";
+        };
+
+        reader.readAsDataURL(this.files[0]);
       }
     });
-    
-    if (hasError) {
-      event.preventDefault();
-      alert('Please fill in all required fields');
-      return;
-    }
-    
-    // Clear the draft from local storage
-    localStorage.removeItem('article_draft');
-  });
-  
-  // Auto-save functionality
-  let autoSaveTimer;
-  const autoSave = () => {
-    const content = {
-      title: titleInput.value,
-      excerpt: excerptInput.value,
-      readTime: document.getElementById('read_time').value,
-      category: document.getElementById('category').value,
-      html: quill.root.innerHTML,
-      delta: quill.getContents()
-    };
-    
-    localStorage.setItem('article_draft', JSON.stringify(content));
-    console.log('Draft auto-saved');
-  };
-  
-  // Auto-save when typing in the editor
-  quill.on('text-change', function() {
-    clearTimeout(autoSaveTimer);
-    autoSaveTimer = setTimeout(autoSave, 1000); // Save after 1 second of inactivity
-  });
-  
-  // Auto-save when changing other fields
-  [titleInput, excerptInput, document.getElementById('read_time'), document.getElementById('category')].forEach(el => {
-    if (el) {
-      el.addEventListener('input', function() {
-        clearTimeout(autoSaveTimer);
-        autoSaveTimer = setTimeout(autoSave, 1000);
-      });
-    }
-  });
-  
-  // Load saved draft if available
-  const savedDraft = localStorage.getItem('article_draft');
-  if (savedDraft) {
-    try {
-      const content = JSON.parse(savedDraft);
-      if (content.title) {
-        titleInput.value = content.title;
-        // Also update the slug
-        const slug = content.title
-          .toLowerCase()
-          .replace(/[^\w\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .replace(/--+/g, '-')
-          .trim();
-        document.getElementById('slug-field').value = slug;
-      }
-      if (content.excerpt) excerptInput.value = content.excerpt;
-      if (content.readTime) document.getElementById('read_time').value = content.readTime;
-      if (content.category) document.getElementById('category').value = content.category;
-      
-      // Load the content into the editor
-      if (content.delta) {
-        quill.setContents(content.delta);
-      } else if (content.html) {
-        quill.root.innerHTML = content.html;
-      }
-      
-      // Update character counters
-      titleCount.textContent = titleInput.value.length;
-      excerptCount.textContent = excerptInput.value.length;
-      
-      console.log('Draft loaded from localStorage');
-    } catch (e) {
-      console.error('Error loading saved draft:', e);
-    }
-  }
-  
-  // Option to fetch categories dynamically if not provided in the initial render
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch('/categories/list');
-      if (!response.ok) throw new Error('Failed to fetch categories');
-      
-      const categories = await response.json();
-      const categorySelect = document.getElementById('category');
-      console.log("categories: ", categories);
-      
-      // Clear existing options except the first placeholder
-      while (categorySelect.options.length > 1) {
-        categorySelect.remove(1);
-      }
-      
-      // Add new options
-      categories.forEach(category => {
-        const option = new Option(category.name, category.id);
-        categorySelect.add(option);
-      });
-      
-      // If there's a saved category in the draft, select it
-      const savedDraft = localStorage.getItem('article_draft');
-      if (savedDraft) {
-        const content = JSON.parse(savedDraft);
-        if (content.category) categorySelect.value = content.category;
-      }
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
-  };
-  
-  // Uncomment the line below if you want to fetch categories dynamically
-  fetchCategories();
 
-   // Enhanced form submission
-  //  const articleForm = document.getElementById('article-form');
-    // const contentInput = document.getElementById('content-input');
-    const submitBtn = document.getElementById('submit-btn');
-    const spinner = submitBtn.querySelector('.spinner');
-    const btnText = submitBtn.querySelector('.btn-text');
-    
-    articleForm.addEventListener('submit', function(event) {
-      // Prevent the default form submission
-      event.preventDefault();
-      
+    // Custom image upload handler
+    // Replace the existing imageHandler function with this one
+    const imageHandler = () => {
+      const input = document.createElement("input");
+      input.setAttribute("type", "file");
+      input.setAttribute("accept", "image/*");
+      input.click();
+
+      input.onchange = () => {
+        const file = input.files[0];
+        if (file) {
+          // Show loading indicator
+          const range = quill.getSelection();
+          if (range) {
+            // Insert a placeholder
+            quill.insertText(range.index, "Processing image...");
+          }
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            // This is the base64 string
+            const base64String = e.target.result;
+
+            // Remove the placeholder text if it was added
+            if (range) {
+              quill.deleteText(range.index, "Processing image...".length);
+            }
+
+            // Insert the image with base64 source directly into the editor
+            quill.insertEmbed(range ? range.index : 0, "image", base64String);
+
+            // Move cursor after image
+            quill.setSelection((range ? range.index : 0) + 1);
+          };
+
+          reader.onerror = () => {
+            // Remove the placeholder text if it was added
+            if (range) {
+              quill.deleteText(range.index, "Processing image...".length);
+            }
+            alert("Error processing the image. Please try again.");
+          };
+
+          // Read the image file as a data URL (base64)
+          reader.readAsDataURL(file);
+        }
+      };
+    };
+
+    // Video embed handler
+    const videoHandler = () => {
+      const url = prompt("Enter the video URL (YouTube, Vimeo, etc.):");
+      if (!url) return;
+
+      // Extract video ID for common platforms
+      let videoId = "";
+      let embedUrl = "";
+
+      if (url.includes("youtube.com") || url.includes("youtu.be")) {
+        // Handle YouTube URLs
+        if (url.includes("youtube.com/watch?v=")) {
+          videoId = url.split("v=")[1].split("&")[0];
+        } else if (url.includes("youtu.be/")) {
+          videoId = url.split("youtu.be/")[1].split("?")[0];
+        }
+
+        if (videoId) {
+          embedUrl = `https://www.youtube.com/embed/${videoId}`;
+        }
+      } else if (url.includes("vimeo.com")) {
+        // Handle Vimeo URLs
+        videoId = url.split("vimeo.com/")[1].split("?")[0];
+        if (videoId) {
+          embedUrl = `https://player.vimeo.com/video/${videoId}`;
+        }
+      } else {
+        // Use the URL as is for other video providers
+        embedUrl = url;
+      }
+
+      if (embedUrl) {
+        const range = quill.getSelection(true);
+        // Insert the iframe embed code
+        quill.insertEmbed(range.index, "video", embedUrl);
+        // Move cursor after video
+        quill.setSelection(range.index + 1);
+      } else {
+        alert(
+          "Could not process the video URL. Please ensure it is from a supported platform."
+        );
+      }
+    };
+
+    // Bind custom handlers to toolbar buttons
+    const toolbar = quill.getModule("toolbar");
+    toolbar.addHandler("image", imageHandler);
+    toolbar.addHandler("video", videoHandler);
+
+    // Preview button functionality
+    const previewBtn = document.getElementById("preview-button");
+    const previewArea = document.getElementById("preview-area");
+    const previewContent = document.getElementById("preview-content");
+
+    previewBtn.addEventListener("click", function () {
+      if (previewArea.style.display === "none" || !previewArea.style.display) {
+        previewContent.innerHTML = quill.root.innerHTML;
+        previewArea.style.display = "block";
+        previewBtn.textContent = "Hide Preview";
+      } else {
+        previewArea.style.display = "none";
+        previewBtn.textContent = "Preview Content";
+      }
+    });
+
+    // Form validation and submission
+    const articleForm = document.getElementById("article-form");
+    const contentInput = document.getElementById("content-input");
+
+    articleForm.addEventListener("submit", function (event) {
       // Get Quill content
       const editorContent = quill.root.innerHTML;
-      
+
       // Check if editor content is empty or just has the placeholder
-      if (!editorContent || editorContent.trim() === '<p>Start writing your article here...</p>') {
-        alert('Please write some content for your article');
+      if (
+        !editorContent ||
+        editorContent.trim() === "<p>Start writing your article here...</p>"
+      ) {
+        event.preventDefault();
+        alert("Please write some content for your article");
         return;
       }
-      
+
       // Set the hidden input value to the HTML content
       contentInput.value = editorContent;
-      
+
       // Ensure important fields are filled
-      const requiredFields = ['title', 'category', 'excerpt', 'read_time', 'main_image'];
+      const requiredFields = [
+        "title",
+        "category",
+        "excerpt",
+        "read_time",
+        "main_image",
+      ];
       let hasError = false;
-      
-      requiredFields.forEach(field => {
+
+      requiredFields.forEach((field) => {
         const element = document.getElementById(field);
         if (!element.value) {
           hasError = true;
-          element.classList.add('input-error');
+          element.classList.add("input-error");
         } else {
-          element.classList.remove('input-error');
+          element.classList.remove("input-error");
         }
       });
-      
+
       if (hasError) {
-        alert('Please fill in all required fields');
+        event.preventDefault();
+        alert("Please fill in all required fields");
         return;
       }
-      
+
+      // Clear the draft from local storage
+      localStorage.removeItem("article_draft");
+    });
+
+    // Auto-save functionality
+    let autoSaveTimer;
+    const autoSave = () => {
+      const content = {
+        title: titleInput.value,
+        excerpt: excerptInput.value,
+        readTime: document.getElementById("read_time").value,
+        category: document.getElementById("category").value,
+        html: quill.root.innerHTML,
+        delta: quill.getContents(),
+      };
+
+      localStorage.setItem("article_draft", JSON.stringify(content));
+      console.log("Draft auto-saved");
+    };
+
+    // Auto-save when typing in the editor
+    quill.on("text-change", function () {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(autoSave, 1000); // Save after 1 second of inactivity
+    });
+
+    // Auto-save when changing other fields
+    [
+      titleInput,
+      excerptInput,
+      document.getElementById("read_time"),
+      document.getElementById("category"),
+    ].forEach((el) => {
+      if (el) {
+        el.addEventListener("input", function () {
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(autoSave, 1000);
+        });
+      }
+    });
+
+    // Load saved draft if available
+    const savedDraft = localStorage.getItem("article_draft");
+    if (savedDraft) {
+      try {
+        const content = JSON.parse(savedDraft);
+        if (content.title) {
+          titleInput.value = content.title;
+          // Also update the slug
+          const slug = content.title
+            .toLowerCase()
+            .replace(/[^\w\s-]/g, "")
+            .replace(/\s+/g, "-")
+            .replace(/--+/g, "-")
+            .trim();
+          document.getElementById("slug-field").value = slug;
+        }
+        if (content.excerpt) excerptInput.value = content.excerpt;
+        if (content.readTime)
+          document.getElementById("read_time").value = content.readTime;
+        if (content.category)
+          document.getElementById("category").value = content.category;
+
+        // Load the content into the editor
+        if (content.delta) {
+          quill.setContents(content.delta);
+        } else if (content.html) {
+          quill.root.innerHTML = content.html;
+        }
+
+        // Update character counters
+        titleCount.textContent = titleInput.value.length;
+        excerptCount.textContent = excerptInput.value.length;
+
+        console.log("Draft loaded from localStorage");
+      } catch (e) {
+        console.error("Error loading saved draft:", e);
+      }
+    }
+
+    // Option to fetch categories dynamically if not provided in the initial render
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch("/categories/list");
+        if (!response.ok) throw new Error("Failed to fetch categories");
+
+        const categories = await response.json();
+        const categorySelect = document.getElementById("category");
+        console.log("categories: ", categories);
+
+        // Clear existing options except the first placeholder
+        while (categorySelect.options.length > 1) {
+          categorySelect.remove(1);
+        }
+
+        // Add new options
+        categories.forEach((category) => {
+          const option = new Option(category.name, category.id);
+          categorySelect.add(option);
+        });
+
+        // If there's a saved category in the draft, select it
+        const savedDraft = localStorage.getItem("article_draft");
+        if (savedDraft) {
+          const content = JSON.parse(savedDraft);
+          if (content.category) categorySelect.value = content.category;
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    // Uncomment the line below if you want to fetch categories dynamically
+    fetchCategories();
+
+    // Enhanced form submission
+    //  const articleForm = document.getElementById('article-form');
+    // const contentInput = document.getElementById('content-input');
+    const submitBtn = document.getElementById("submit-btn");
+    const spinner = submitBtn.querySelector(".spinner");
+    const btnText = submitBtn.querySelector(".btn-text");
+
+    articleForm.addEventListener("submit", function (event) {
+      // Prevent the default form submission
+      event.preventDefault();
+
+      // Get Quill content
+      const editorContent = quill.root.innerHTML;
+
+      // Check if editor content is empty or just has the placeholder
+      if (
+        !editorContent ||
+        editorContent.trim() === "<p>Start writing your article here...</p>"
+      ) {
+        alert("Please write some content for your article");
+        return;
+      }
+
+      // Set the hidden input value to the HTML content
+      contentInput.value = editorContent;
+
+      // Ensure important fields are filled
+      const requiredFields = [
+        "title",
+        "category",
+        "excerpt",
+        "read_time",
+        "main_image",
+      ];
+      let hasError = false;
+
+      requiredFields.forEach((field) => {
+        const element = document.getElementById(field);
+        if (!element.value) {
+          hasError = true;
+          element.classList.add("input-error");
+        } else {
+          element.classList.remove("input-error");
+        }
+      });
+
+      if (hasError) {
+        alert("Please fill in all required fields");
+        return;
+      }
+
       // Show loading state
       // submitBtn.classList.add('btn-loading');
       // spinner.style.display = 'inline-block';
       // btnText.textContent = 'Saving...';
       // submitBtn.disabled = true;
-      
+
       // Convert the main image to base64 if it exists
-      const mainImageInput = document.getElementById('main_image');
+      const mainImageInput = document.getElementById("main_image");
       let imagePromise = Promise.resolve(null);
-      
+
       if (mainImageInput.files && mainImageInput.files[0]) {
         imagePromise = new Promise((resolve) => {
           const reader = new FileReader();
-          reader.onload = e => resolve(e.target.result);
+          reader.onload = (e) => resolve(e.target.result);
           reader.readAsDataURL(mainImageInput.files[0]);
         });
       }
-      
+
       // Once the image is converted (if applicable), proceed with the submission
-      imagePromise.then(imageBase64 => {
+      imagePromise.then((imageBase64) => {
         // Create a FormData object
         const formData = new FormData(articleForm);
-        
+
         // If we have a base64 image, replace the file with the base64 string
         if (imageBase64) {
           // formData.delete('main_image'); // Remove the file
-          formData.append('main_image_base64', imageBase64); // Add base64 string
+          formData.append("main_image_base64", imageBase64); // Add base64 string
         }
-        
+
         // Send the data using fetch
-        fetch('/save_article', {
-          method: 'POST',
-          body: formData
+        fetch("/save_article", {
+          method: "POST",
+          body: formData,
         })
-        .then(response => {
-          if (!response.ok) {
-            return response.json().then(data => {
-              throw new Error(data.message || 'Error saving article');
-            });
-          }
-          return response.json();
-        })
-        .then(data => {
-          // Success!
-          console.log('Success:', data);
-          
-          // Clear the draft from local storage
-          localStorage.removeItem('article_draft');
-          
-          // Show success message
-          const successMessage = document.createElement('div');
-          successMessage.className = 'alert alert-success';
-          successMessage.style.padding = '15px';
-          successMessage.style.marginBottom = '20px';
-          successMessage.style.backgroundColor = '#d4edda';
-          successMessage.style.color = '#155724';
-          successMessage.style.borderRadius = '4px';
-          successMessage.style.border = '1px solid #c3e6cb';
-          successMessage.textContent = data.message || 'Article saved successfully!';
-          
-          // Insert the message before the form
-          articleForm.parentNode.insertBefore(successMessage, articleForm);
-          
-          // Scroll to the success message
-          successMessage.scrollIntoView({ behavior: 'smooth' });
-          
-          // Hide message after 5 seconds
-          setTimeout(() => {
-            successMessage.style.opacity = '0';
-            successMessage.style.transition = 'opacity 1s';
-            
-            // Remove after fade out
+          .then((response) => {
+            if (!response.ok) {
+              return response.json().then((data) => {
+                throw new Error(data.message || "Error saving article");
+              });
+            }
+            return response.json();
+          })
+          .then((data) => {
+            // Success!
+            console.log("Success:", data);
+
+            // Clear the draft from local storage
+            localStorage.removeItem("article_draft");
+
+            // Show success message
+            const successMessage = document.createElement("div");
+            successMessage.className = "alert alert-success";
+            successMessage.style.padding = "15px";
+            successMessage.style.marginBottom = "20px";
+            successMessage.style.backgroundColor = "#d4edda";
+            successMessage.style.color = "#155724";
+            successMessage.style.borderRadius = "4px";
+            successMessage.style.border = "1px solid #c3e6cb";
+            successMessage.textContent =
+              data.message || "Article saved successfully!";
+
+            // Insert the message before the form
+            articleForm.parentNode.insertBefore(successMessage, articleForm);
+
+            // Scroll to the success message
+            successMessage.scrollIntoView({ behavior: "smooth" });
+
+            // Hide message after 5 seconds
             setTimeout(() => {
-              successMessage.remove();
-            }, 1000);
-          }, 5000);
-          
-          // Reset form or redirect if needed
-          // if (data.redirect) {
-          //   window.location.href = data.redirect;
-          // }
-          
-          // Reset button state
-          // submitBtn.classList.remove('btn-loading');
-          // spinner.style.display = 'none';
-          // btnText.textContent = 'Save Article';
-          // submitBtn.disabled = false;
-        })
-        .catch(error => {
-          // Handle error
-          console.error('Error:', error);
-          
-          // Show error message
-          const errorMessage = document.createElement('div');
-          errorMessage.className = 'alert alert-danger';
-          errorMessage.style.padding = '15px';
-          errorMessage.style.marginBottom = '20px';
-          errorMessage.style.backgroundColor = '#f8d7da';
-          errorMessage.style.color = '#721c24';
-          errorMessage.style.borderRadius = '4px';
-          errorMessage.style.border = '1px solid #f5c6cb';
-          errorMessage.textContent = error.message || 'Error saving article. Please try again.';
-          
-          // Insert the message before the form
-          articleForm.parentNode.insertBefore(errorMessage, articleForm);
-          
-          // Scroll to the error message
-          errorMessage.scrollIntoView({ behavior: 'smooth' });
-          
-          // Hide message after 5 seconds
-          setTimeout(() => {
-            errorMessage.style.opacity = '0';
-            errorMessage.style.transition = 'opacity 1s';
-            
-            // Remove after fade out
+              successMessage.style.opacity = "0";
+              successMessage.style.transition = "opacity 1s";
+
+              // Remove after fade out
+              setTimeout(() => {
+                successMessage.remove();
+              }, 1000);
+            }, 5000);
+
+            // Reset form or redirect if needed
+            // if (data.redirect) {
+            //   window.location.href = data.redirect;
+            // }
+
+            // Reset button state
+            // submitBtn.classList.remove('btn-loading');
+            // spinner.style.display = 'none';
+            // btnText.textContent = 'Save Article';
+            // submitBtn.disabled = false;
+          })
+          .catch((error) => {
+            // Handle error
+            console.error("Error:", error);
+
+            // Show error message
+            const errorMessage = document.createElement("div");
+            errorMessage.className = "alert alert-danger";
+            errorMessage.style.padding = "15px";
+            errorMessage.style.marginBottom = "20px";
+            errorMessage.style.backgroundColor = "#f8d7da";
+            errorMessage.style.color = "#721c24";
+            errorMessage.style.borderRadius = "4px";
+            errorMessage.style.border = "1px solid #f5c6cb";
+            errorMessage.textContent =
+              error.message || "Error saving article. Please try again.";
+
+            // Insert the message before the form
+            articleForm.parentNode.insertBefore(errorMessage, articleForm);
+
+            // Scroll to the error message
+            errorMessage.scrollIntoView({ behavior: "smooth" });
+
+            // Hide message after 5 seconds
             setTimeout(() => {
-              errorMessage.remove();
-            }, 1000);
-          }, 5000);
-          
-          // Reset button state
-          submitBtn.classList.remove('btn-loading');
-          spinner.style.display = 'none';
-          btnText.textContent = 'Save Article';
-          submitBtn.disabled = false;
-        });
+              errorMessage.style.opacity = "0";
+              errorMessage.style.transition = "opacity 1s";
+
+              // Remove after fade out
+              setTimeout(() => {
+                errorMessage.remove();
+              }, 1000);
+            }, 5000);
+
+            // Reset button state
+            submitBtn.classList.remove("btn-loading");
+            spinner.style.display = "none";
+            btnText.textContent = "Save Article";
+            submitBtn.disabled = false;
+          });
       });
     });
-    
+
     // Make sure the content is saved regularly
     setInterval(autoSave, 30000); // Save every 30 seconds as backup
-  // });
-});
+    // });
+  });
 </script>
 {% endblock %}
