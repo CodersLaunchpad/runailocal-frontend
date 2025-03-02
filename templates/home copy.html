@@ -72,19 +72,19 @@ Articles &amp; Insights{% endblock %} {% block content %}
     <div class="slider_slider-wrapper">
       <div class="swiper-container">
         <div class="swiper-wrapper" style="display: flex">
-          {% for article in featured_articles %}
+          {% for article in all_articles.spotlighted %}
           <article class="featured-post-wrap swiper-slide">
             <div class="w-dyn-list">
               <div role="list" class="w-dyn-items">
                 <div role="listitem" class="w-dyn-item">
                   <a
-                    href="{{ url_for('article.article', article_id=article.id) }}"
+                    href="{{ url_for('article.article', article_id=article.slug) }}"
                     class="featured-post w-inline-block"
                   >
                     <img
                       src="{{ article.image }}"
                       loading="lazy"
-                      alt="{{ article.title }}"
+                      alt="{{ article.name }}"
                       class="featured-post-bg"
                     />
                     <div class="dark-blue-hue">
@@ -112,10 +112,10 @@ Articles &amp; Insights{% endblock %} {% block content %}
                             {{ article.category.name }}
                           </div>
                         </div>
-                        <h2 class="featured-post-title">{{ article.title }}</h2>
+                        <h2 class="featured-post-title">{{ article.name }}</h2>
                         <div class="flex y-center gap-12">
                           <div class="large-text">
-                            {{ article.date.strftime('%B %d, %Y') }}
+                            {{ article.created_at }}
                           </div>
                           <div class="circle"></div>
                           <div class="large-text">
@@ -129,7 +129,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                       <div class="flex sp-between bottom">
                         <div class="featured-post-author-card">
                           <img
-                            src="{{ article.author.profile_picture }}"
+                            src="{{ article.author.profile_picture_base64 }}"
                             loading="lazy"
                             width="48"
                             height="48"

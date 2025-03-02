@@ -16,9 +16,9 @@ Local{% endblock %} {% block content %}
       >
         <div class="dy-category">{{ article.category.name }}</div>
       </div>
-      <h2 class="featured-post-title">{{ article.title }}</h2>
+      <h2 class="featured-post-title">{{ article.title|default('') }} {{ article.name|default('') }}</h2>
       <div class="flex y-center gap-12">
-        <div class="large-text">{{ article.date.strftime('%B %d, %Y') }}</div>
+        <div class="large-text">{{ article.created_at }}</div>
         <div class="circle"></div>
         <div class="large-text">
           <span class="dy-likes-count">{{ article.read_time }}</span> minutes to
@@ -37,7 +37,7 @@ Local{% endblock %} {% block content %}
         class="flex author-link"
       >
         <img
-          src="{{ article.author.profile_picture }}"
+          src="{{ article.author.profile_picture_base64 }}"
           loading="lazy"
           width="48"
           height="48"
