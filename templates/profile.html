@@ -45,11 +45,11 @@
         <div class="small-text">Articles</div>
       </div>
       <div class="stat">
-        <div class="dy-follower-count">{{ user.followers|default(0) }}</div>
+        <div class="dy-follower-count">{{ (user.followers|default([]))|length }}</div>
         <div class="small-text">Followers</div>
       </div>
       <div class="stat">
-        <div class="dy-following-count">{{ user.following|default(0) }}</div>
+        <div class="dy-following-count">{{ (user.following|default([]))|length }}</div>
         <div class="small-text">Following</div>
       </div>
     </div>
