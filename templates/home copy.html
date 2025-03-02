@@ -197,7 +197,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
     <div class="popular-articles w-dyn-list">
       <div role="list" class="articles-grid w-dyn-items">
         <!-- Popular Articles Loop -->
-        {% for article in popular_articles %}
+        {% for article in all_articles.popular %}
         <article role="listitem" class="article-card w-dyn-item">
           <a></a>
           <div class="post-header">
@@ -233,7 +233,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <div class="article-author-wrap">
                 <div class="article-author-details">
                   <img
-                    src="{{ article.author.profile_picture }}"
+                    src="{{ article.author.profile_picture_base64 }}"
                     loading="lazy"
                     width="36"
                     height="36"
@@ -276,7 +276,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-comment-count">{{ article.comments }}</span>
+                    <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
                     Comments
                   </div>
                 </div>
@@ -335,7 +335,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
       >
         <div>All</div>
       </a>
-      {% for category in categories %}
+      {% for category in all_articles.by_category %}
       <a
         href="javascript:void(0);"
         data-category="{{ category|lower|replace(' ', '-') }}"
