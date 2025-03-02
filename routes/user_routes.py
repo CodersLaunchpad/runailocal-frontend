@@ -131,23 +131,25 @@ def author(author_id):
         is_following = False
         current_user = get_current_user()
         
-        if current_user and 'access_token' in session:
-            # If we have an API for checking follow status, use it
-            try:
-                follow_response = requests.get(
-                    f"{settings.API_URL}/users/follow-status?user_id={current_user.get('id')}&author_id={author_id}",
-                    headers=headers
-                )
-                if follow_response.status_code == 200:
-                    follow_data = follow_response.json()
-                    is_following = follow_data.get('is_following', False)
-            except Exception as e:
-                print(f"Error checking follow status: {str(e)}")
-                # Fallback to data_store if API call fails
-                try:
-                    is_following = data_store.is_user_following_author(current_user.get('id'), author_id)
-                except (KeyError, AttributeError, TypeError):
-                    is_following = False
+        # if current_user and 'access_token' in session:
+        #     # If we have an API for checking follow status, use it
+
+        #     try:
+        #         follow_response = requests.get(
+        #             f"{settings.API_URL}/users/follow-status?user_id={current_user.get('id')}&author_id={author_id}",
+        #             headers=headers
+        #         )
+                
+        #         if follow_response.status_code == 200:
+        #             follow_data = follow_response.json()
+        #             is_following = follow_data.get('is_following', False)
+        #     except Exception as e:
+        #         print(f"Error checking follow status: {str(e)}")
+        #         # Fallback to data_store if API call fails
+        #         try:
+        #             is_following = data_store.is_user_following_author(current_user.get('id'), author_id)
+        #         except (KeyError, AttributeError, TypeError):
+        #             is_following = False
                     
         # Format articles if needed
         for article in author_articles:

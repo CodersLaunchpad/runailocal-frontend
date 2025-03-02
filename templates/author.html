@@ -23,15 +23,14 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
           </div>
         </div>
       </div>
-      {% if current_user and current_user.id != author.id %}
+      
       <button
-        class="primary-btn follow-btn"
-        data-author-id="{{ author.id }}"
-        onclick="toggleFollow('{{ author.id }}')"
+        class="primary-btn follow-btn {% if author.is_following %}followed{% endif %}"
+        data-author-id="{{ author.username }}"
+        onclick="toggleFollow('{{ author.username }}')"
       >
-        {{ 'Following' if is_following else 'Follow' }}
+        {{ 'Following' if author.is_following else 'Follow' }}
       </button>
-      {% endif %}
     </div>
 
     <div class="stat-wrap">
@@ -116,31 +115,50 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
 <script>
   function toggleFollow(authorId) {
     fetch(`/follow/${authorId}`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ author_id: authorId }),
-})
-  .then((response) => response.json())
-  .then((data) => {
-    console.log(data); // Debugging line
-    if (data.success) {
-      const followBtns = document.querySelectorAll(
-        `.follow-btn[data-author-id="${authorId}"]`
-      );
-      // const followerCounts = document.querySelectorAll(".dy-follower-count");
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      // body: JSON.stringify({ author_id: authorId }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        console.log("Follow response:", data); // Debugging line
+        if (data.success) {
+          // Update all follow buttons for this author
+          const followBtns = document.querySelectorAll(
+            `.follow-btn[data-author-id="${authorId}"]`
+          );
 
-      // followerCounts.forEach((el) => (el.textContent = data.followers));
+          // Update followers count display
+          const followerCounts =
+            document.querySelectorAll(".dy-follower-count");
+          followerCounts.forEach((el) => {
+            el.textContent = data.followers;
+          });
 
-      followBtns.forEach((btn) => {
-        btn.textContent = data.action === "followed" ? "Following" : "Follow";
-        btn.classList.toggle("followed", data.action === "followed");
+          // Update button text and styling
+          followBtns.forEach((btn) => {
+            if (data.action === "followed") {
+              btn.textContent = "Following";
+              btn.classList.add("followed");
+            } else {
+              btn.textContent = "Follow";
+              btn.classList.remove("followed");
+            }
+          });
+        } else {
+          console.error("Error:", data.message);
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("Failed to update follow status. Please try again.");
       });
-    } else {
-      alert("Error: " + data.message);
-    }
-  })
-  .catch((error) => console.error("Error:", error));
-
   }
 </script>
 {% endblock %}

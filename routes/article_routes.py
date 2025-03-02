@@ -476,15 +476,15 @@ def follow_author(author_id):
     if not is_logged_in():
         return jsonify({'success': False, 'message': 'You must be logged in'}), 401
     
-    # data = request.json
-    # author_id = data.get('author_id')
-    
     if not author_id:
         return jsonify({'success': False, 'message': 'Missing author ID'}), 400
     
     try:
         # Get the access token from session
         access_token = session.get('access_token')
+        
+        if not access_token:
+            return jsonify({'success': False, 'message': 'Invalid session'}), 401
         
         # Prepare headers for API request
         headers = {
@@ -498,28 +498,27 @@ def follow_author(author_id):
         # Check response from backend
         if response.status_code == 200:
             result = response.json()
-            print('result', result)
             
-            # Update local user data store if needed
-            target_user = data_store.get_user_by_id(author_id)
-            if target_user:
-                # Adjust followers count based on current followers
-                if result.get('status') in ['success', 'fixed']:
-                    target_user['followers'] += 1
-                elif result.get('status') == 'info':
-                    # Already following, potentially decrement
-                    target_user['followers'] = max(0, target_user['followers'] - 1)
+            # Determine action type from response
+            action_type = 'followed'
+            if result.get('status') == 'info' and 'unfollowed' in result.get('message', '').lower():
+                action_type = 'unfollowed'
+            
+            # Get updated follower count directly from API response
+            follower_count = result.get('follower_count', 0)
+            
+            # If the API doesn't provide a follower count, we'll use 0 as default
+            # The frontend will update with the correct value on page refresh
             
             return jsonify({
                 'success': True,
-                'action': 'followed' if result.get('status') in ['success', 'fixed'] else 'unfollowed',
-                'followers': target_user['followers'] if target_user else 0,
+                'action': action_type,
+                'followers': follower_count,
                 'message': result.get('message', 'Follow action completed')
             }), 200
         else:
             # Handle API error response
-            error_data = response.json()
-            flash('Failed to follow author', 'error')
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
             return jsonify({
                 'success': False,
                 'message': error_data.get('detail', 'Failed to follow author')
