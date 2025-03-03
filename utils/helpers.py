@@ -26,7 +26,8 @@ def get_current_user():
                     headers['Authorization'] = f"Bearer {session['access_token']}"
                 
                 # Make the API request to get categories
-                response = requests.get(f"{settings.API_URL}/users/{user_id}", headers=headers)
+                # response = requests.get(f"{settings.API_URL}/users/{user_id}", headers=headers)
+                response = requests.get(f"{settings.API_URL}/users/me", headers=headers)
                 
                 if response.status_code == 200:
                     user = response.json()

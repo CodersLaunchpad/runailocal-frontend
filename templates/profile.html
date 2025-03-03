@@ -63,7 +63,7 @@
           </a>
           <a class="profile-posts-tab-button w-inline-block w-tab-link" data-tab="draft">
             <img src="{{ url_for('static', filename='icons/draft.svg') }}" width="16" height="16" alt="" />
-            <div>Draft</div>
+            <div>Drafts</div>
           </a>
           {% endif %}
         </div>
@@ -151,7 +151,7 @@
 
           <!-- Draft Tab -->
           {% if is_own_profile %}
-          <div class="w-tab-pane" data-tab-content="bookmarks" style="display: none;">
+          <div class="w-tab-pane" data-tab-content="draft" style="display: none;">
             {% if draft_articles and draft_articles|length > 0 %}
             <div class="post-grid">
               {% for article in draft_articles %}
@@ -211,7 +211,7 @@
             {% for follower in user.followers %}
             <div class="user-item">
               <a href="{{ url_for('user.author', author_id=follower.username) }}" class="user-item-link flex y-center gap-12">
-                <img src="{{ follower.profile_picture }}" alt="{{ follower.username }}" class="user-avatar" width="48" height="48">
+                <img src="{{ follower.profile_picture_base64 }}" alt="{{ follower.username }}" class="user-avatar" width="48" height="48">
                 <div class="user-info">
                   <h4 class="user-name">{{ follower.first_name|default('') }} {{ follower.last_name|default('') }}</h4>
                   <p class="user-username">@{{ follower.username }}</p>
@@ -230,14 +230,14 @@
           {% else %}
             <!-- Empty state will be shown via JavaScript -->
           {% endif %}
-        </div>
-        
+        </div>      
         <div id="following-list" class="user-list" style="display: none;">
           {% if user.following is defined and user.following|length > 0 %}
             {% for followed in user.following %}
             <div class="user-item">
-              <a href="{{ url_for('user.author', author_id=followed) }}" class="user-item-link flex y-center gap-12">
-                <img src="{{ followed.profile_picture }}" alt="{{ followed.username }}" class="user-avatar" width="48" height="48">
+              
+              <a href="{{ url_for('user.author', author_id=followed.username) }}" class="user-item-link flex y-center gap-12">
+                <img src="{{ followed.profile_picture_base64 }}" alt="{{ followed.username }}" class="user-avatar" width="48" height="48">
                 <div class="user-info">
                   <h4 class="user-name">{{ followed.first_name|default('') }} {{ followed.last_name|default('') }}</h4>
                   <p class="user-username">@{{ followed.username }}</p>
@@ -248,7 +248,8 @@
                 class="follow-btn primary-btn small {% if followed.is_following %}followed{% endif %}" 
                 data-user-id="{{ followed.id }}"
                 onclick="toggleFollow('{{ followed.id }}', this)">
-                {{ 'Following' if followed.is_following else 'Follow' }}
+                Following
+                
               </button>
               {% endif %}
             </div>
