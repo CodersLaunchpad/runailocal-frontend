@@ -121,135 +121,139 @@ Local{% endblock %} {% block content %}
 
 <div class="comments-section">
   <div class="container">
-    <h2>Comments ({{ comments|length }})</h2>
+    <h2>Comments ({{ article.comments|length }})</h2>
     <div class="comments-list-wrap">
-      {% if comments %} {% for comment in comments %}
-      <div class="comment-block">
-        <div class="flex sp-between">
-          <div class="flex y-center">
-            <img
-              src="{{ comment.user.profile_picture }}"
-              loading="lazy"
-              width="48"
-              height="48"
-              alt="{{ comment.user.username }}"
-              class="dy-author-img"
-            />
-            <div>
-              <h3 class="dy-commenter-name">{{ comment.user.username }}</h3>
-              <div class="flex">
-                <img
-                  src="{{url_for('static', filename='icons/calendar.svg')}}"
-                  loading="lazy"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-                <div class="text-block">
-                  <span class="dy-comment-date"
-                    >{{ comment.date_posted.strftime('%B %d, %Y') }}</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-          <button
-            class="button display-in-flex"
-            onclick="showReplyForm({{ comment.id }})"
-          >
-            <img
-              src="{{url_for('static', filename='icons/reply.svg')}}"
-              loading="lazy"
-              alt=""
-            />
-            <div>Reply</div>
-          </button>
-        </div>
-        <p class="dy-comment-text">{{ comment.content }}</p>
-
-        {% if comment.replies %} {% for reply in comment.replies %}
-        <div class="sub-comment-block">
-          <div class="comment-line"></div>
-          <div>
-            <div class="flex sp-between">
-              <div class="flex y-center">
-                <img
-                  src="{{ reply.user.profile_picture }}"
-                  loading="lazy"
-                  width="48"
-                  height="48"
-                  alt="{{ reply.user.username }}"
-                  class="dy-author-img"
-                />
-                <div>
-                  <h3 class="dy-commenter-name">{{ reply.user.username }}</h3>
-                  <div class="flex">
-                    <img
-                      src="{{url_for('static', filename='icons/calendar.svg')}}"
-                      loading="lazy"
-                      width="16"
-                      height="16"
-                      alt=""
-                    />
-                    <div class="text-block">
-                      <span class="dy-comment-date"
-                        >{{ reply.date_posted.strftime('%B %d, %Y') }}</span
-                      >
-                    </div>
+      {% if article.comments %}
+        {% for comment in article.comments %}
+        <div class="comment-block">
+          <div class="flex sp-between">
+            <div class="flex y-center">
+              <img
+                src="{{ comment.user.profile_picture if comment.user and comment.user.profile_picture else url_for('static', filename='images/default-profile.jpg') }}"
+                loading="lazy"
+                width="48"
+                height="48"
+                alt="{{ comment.user.username if comment.user else 'Anonymous' }}"
+                class="dy-author-img"
+              />
+              <div>
+                <h3 class="dy-commenter-name">{{ comment.user.username if comment.user else 'Anonymous' }}</h3>
+                <div class="flex">
+                  <img
+                    src="{{url_for('static', filename='icons/calendar.svg')}}"
+                    loading="lazy"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                  <div class="text-block">
+                    <span class="dy-comment-date">
+                      {{ comment.created_at }}
+                    </span>
                   </div>
                 </div>
               </div>
-              <button
-                class="button display-in-flex"
-                onclick="showReplyForm({{ comment.id }})"
-              >
-                <img
-                  src="{{url_for('static', filename='icons/reply.svg')}}"
-                  loading="lazy"
-                  alt=""
-                />
-                <div>Reply</div>
-              </button>
             </div>
-            <p class="dy-comment-text">{{ reply.content }}</p>
-          </div>
-        </div>
-        {% endfor %} {% endif %}
-
-        <div
-          id="reply-form-{{ comment.id }}"
-          class="reply-form"
-          style="display: none"
-        >
-          <form
-            method="post"
-            action="{{ url_for('article.post_reply', comment_id=comment.id) }}"
-            class="comment-input-wrap"
-          >
-            <div class="form-block w-form">
-              <input
-                class="comment-input w-input"
-                maxlength="256"
-                name="reply_content"
-                placeholder="Write a reply..."
-                type="text"
-                required
-              />
-            </div>
-            <button type="submit" class="icon-button primary">
+            <button
+              class="button display-in-flex"
+              onclick="showReplyForm('{{ comment.id }}')"
+            >
               <img
-                src="{{url_for('static', filename='icons/send.svg')}}"
+                src="{{url_for('static', filename='icons/reply.svg')}}"
                 loading="lazy"
                 alt=""
               />
+              <div>Reply</div>
             </button>
-          </form>
+          </div>
+          <p class="dy-comment-text">{{ comment.content }}</p>
+
+          {% if comment.replies and comment.replies|length > 0 %}
+            {% for reply in comment.replies %}
+            <div class="sub-comment-block">
+              <div class="comment-line"></div>
+              <div>
+                <div class="flex sp-between">
+                  <div class="flex y-center">
+                    <img
+                      src="{{ reply.user.profile_picture if reply.user and reply.user.profile_picture else url_for('static', filename='images/default-profile.jpg') }}"
+                      loading="lazy"
+                      width="48"
+                      height="48"
+                      alt="{{ reply.user.username if reply.user else 'Anonymous' }}"
+                      class="dy-author-img"
+                    />
+                    <div>
+                      <h3 class="dy-commenter-name">{{ reply.user.username if reply.user else 'Anonymous' }}</h3>
+                      <div class="flex">
+                        <img
+                          src="{{url_for('static', filename='icons/calendar.svg')}}"
+                          loading="lazy"
+                          width="16"
+                          height="16"
+                          alt=""
+                        />
+                        <div class="text-block">
+                          <span class="dy-comment-date">
+                            {{ reply.created_at }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    class="button display-in-flex"
+                    onclick="showReplyForm('{{ comment.id }}')"
+                  >
+                    <img
+                      src="{{url_for('static', filename='icons/reply.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div>Reply</div>
+                  </button>
+                </div>
+                <p class="dy-comment-text">{{ reply.content }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          {% endif %}
+
+          <div
+            id="reply-form-{{ comment.id }}"
+            class="reply-form"
+            style="display: none"
+          >
+            <form
+              method="post"
+              action="{{ url_for('article.post_reply', comment_id='comment.id') }}"
+              class="comment-input-wrap"
+            >
+              <div class="form-block w-form">
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="reply_content"
+                  placeholder="Write a reply..."
+                  type="text"
+                  required
+                />
+              </div>
+              <button type="submit" class="icon-button primary">
+                <img
+                  src="{{url_for('static', filename='icons/send.svg')}}"
+                  loading="lazy"
+                  alt=""
+                />
+              </button>
+            </form>
+          </div>
         </div>
-      </div>
-      {% endfor %} {% else %}
-      <div class="empty-state">
-        <p>No comments yet. Be the first to share your thoughts!</p>
-      </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <p>No comments yet. Be the first to share your thoughts!</p>
+        </div>
       {% endif %}
     </div>
 
@@ -280,7 +284,7 @@ Local{% endblock %} {% block content %}
     {% else %}
     <div class="login-prompt">
       <p>
-        Please <a href="{{ url_for('auth.api_login') }}">log in</a> to comment.
+        Please <a href="{{ url_for('static.login') }}">log in</a> to comment.
       </p>
     </div>
     {% endif %}

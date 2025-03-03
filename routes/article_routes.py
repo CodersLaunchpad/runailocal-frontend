@@ -375,7 +375,7 @@ def upload_file():
     
 #     return redirect(url_for('article.article', article_id=article_id))
 
-@article_blueprint.route('/post_reply/<int:comment_id>', methods=['POST'])
+@article_blueprint.route('/post_reply/<comment_id>', methods=['POST'])
 def post_reply(comment_id):
     if not is_logged_in():
         return redirect(url_for('auth.login'))
