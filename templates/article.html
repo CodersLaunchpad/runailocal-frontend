@@ -424,10 +424,15 @@ Local{% endblock %} {% block content %}
 <script>
   function bookmarkArticle(articleId) {
     // Get all bookmark buttons for this article (there might be multiple on the page)
+
     const bookmarkBtns = document.querySelectorAll(
       `.bookmark-btn[data-article-id="${articleId}"]`
     );
+    const isBookmarked = bookmarkBtns.classList.contains("active");
 
+    const endpoint = isFollowing
+      ? `/bookmark/delete`
+      : `/bookmark`;
     // Show loading state on the buttons
     bookmarkBtns.forEach((btn) => {
       // Store original image for later
@@ -441,7 +446,7 @@ Local{% endblock %} {% block content %}
       btn.disabled = true;
     });
 
-    fetch("/bookmark", {
+    fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
