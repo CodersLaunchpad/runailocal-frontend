@@ -220,7 +220,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             </button>
           </div>
           <a
-            href="{{ url_for('article.article', article_id=article.id) }}"
+            href="{{ url_for('article.article', article_id=article.slug) }}"
             class="article-link"
           >
             <img
@@ -382,7 +382,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               </button>
             </div>
             <a
-              href="{{ url_for('article.article', article_id=article.id) }}"
+              href="{{ url_for('article.article', article_id=article.slug) }}"
               class="article-link"
             >
               <img
