@@ -23,7 +23,7 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
           </div>
         </div>
       </div>
-      
+
       <button
         class="primary-btn follow-btn {% if author.is_following %}followed{% endif %}"
         data-author-id="{{ author.username }}"
@@ -114,10 +114,23 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
 {% endblock %} {% block scripts %}
 <script>
   function toggleFollow(authorId) {
-    fetch(`/follow/${authorId}`, {
+    // Get the follow button for this author
+    const followBtn = document.querySelector(
+      `.follow-btn[data-author-id="${authorId}"]`
+    );
+
+    // Determine if user is currently following the author (check button text/class)
+    const isFollowing = followBtn.classList.contains("followed");
+
+    // Choose the appropriate endpoint based on current follow status
+    const endpoint = isFollowing
+      ? `/unfollow/${authorId}`
+      : `/follow/${authorId}`;
+
+    // Send request to the appropriate endpoint
+    fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      // body: JSON.stringify({ author_id: authorId }),
     })
       .then((response) => {
         if (!response.ok) {
@@ -126,9 +139,8 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
         return response.json();
       })
       .then((data) => {
-        console.log("Follow response:", data); // Debugging line
         if (data.success) {
-          // Update all follow buttons for this author
+          // Get all follow buttons for this author (there might be multiple)
           const followBtns = document.querySelectorAll(
             `.follow-btn[data-author-id="${authorId}"]`
           );
@@ -140,12 +152,12 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
             el.textContent = data.followers;
           });
 
-          // Update button text and styling
+          // Update button text and styling based on action
           followBtns.forEach((btn) => {
             if (data.action === "followed") {
               btn.textContent = "Following";
               btn.classList.add("followed");
-            } else {
+            } else if (data.action === "unfollowed") {
               btn.textContent = "Follow";
               btn.classList.remove("followed");
             }

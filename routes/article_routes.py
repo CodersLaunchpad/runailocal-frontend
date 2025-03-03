@@ -122,140 +122,105 @@ def search():
 
 @article_blueprint.route('/article/<article_id>')
 def article(article_id):
-    # Initialize variables to store article data and related info
-    enriched_article = None
-    enriched_related = []
-    comments = []
+    """Render the article page with data fetched from the API."""
+    current_user = get_current_user()
+    is_bookmarked = False
+    is_following = False
     
     try:
-        # Fetch article data from API
+        # Set up headers for API request
         headers = {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
         }
         
+        # Add authorization if user is logged in
+        if current_user and 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # API URL for fetching article data
         api_url = f"{settings.API_URL}/articles/{article_id}?published_only=true"
         print(f"Making API request to: {api_url}")
         
-        # Use the API endpoint with the article ID and published_only parameter
+        # Fetch article data from API
         response = requests.get(api_url, headers=headers)
         
-        # Log response details for debugging
+        # Log response for debugging
         print(f"API Response Status: {response.status_code}")
-        print(f"API Response Headers: {response.headers}")
         
-        if response.status_code == 200:
-            # Get article data from API response
-            api_data = response.json()
-            
-            # Debug the API response structure
-            print(f"API Response Structure: {type(api_data)}")
-            print(f"API Response Keys: {api_data.keys() if isinstance(api_data, dict) else 'Not a dictionary'}")
-            
-            # Handle different possible API response formats
-            # 1. If the response is the article itself (flat structure)
-            if isinstance(api_data, dict) and 'id' in api_data:
-                enriched_article = api_data
-                # Related articles and comments might not be included in this format
-                enriched_related = []
-                comments = []
-            # 2. If the response has nested structure with 'article' key
-            elif isinstance(api_data, dict) and 'article' in api_data:
-                enriched_article = api_data.get('article')
-                enriched_related = api_data.get('related_articles', [])
-                comments = api_data.get('comments', [])
-            # 3. If the response is a list (in case API returns array instead of object)
-            elif isinstance(api_data, list) and len(api_data) > 0:
-                enriched_article = api_data[0]  # Assume first item is the article
-                enriched_related = api_data[1:] if len(api_data) > 1 else []
-                comments = []
-            else:
-                print(f"Unexpected API response format, falling back to local data")
-                enriched_article = None
-            
-            # If we still couldn't extract article data, fall back to local store
-            if not enriched_article:
-                print(f"Failed to extract article from API response, falling back to local data")
-                article = data_store.get_article_by_id(article_id)
-                if not article:
-                    return render_template('404.html'), 404
-                enriched_article = data_store.enrich_article(article)
-            
-            if not enriched_related:
-                # Get related articles (same category) from local data
-                related = [a for a in data_store.articles if a["category_id"] == enriched_article["category_id"] and a["id"] != article_id]
-                # Sort by most recent
-                related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
-                enriched_related = data_store.enrich_articles(related)
-            
-            if not comments:
-                # Get comments from local data
-                comments = data_store.get_comments_for_article(article_id)
-                
-        else:
-            # API request failed, fall back to local data
-            error_data = response.json()
+        if response.status_code != 200:
+            # If API request fails, log the error and render 404 page
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
             error_message = error_data.get('detail', 'Unknown error')
-            print(f"Error fetching article from API: {error_message}", "error")
+            print(f"Error fetching article from API: {error_message}")
+            return render_template('404.html', current_user=current_user), 404
             
-            # Get article from local data store
-            article = data_store.get_article_by_id(article_id)
-            if not article:
-                return render_template('404.html'), 404
+        # Parse article data from API response
+        article_data = response.json()
+        
+        # Format the article data based on expected structure in template
+        enriched_article = article_data
+        
+        # If the user is logged in, check if they've bookmarked this article
+        if is_logged_in():
+            # Make API call to check bookmark status
+            bookmark_url = f"{settings.API_URL}/users/bookmarks/check/{article_id}"
+            bookmark_response = requests.get(bookmark_url, headers=headers)
             
-            # Enrich article with author and category info
-            enriched_article = data_store.enrich_article(article)
+            if bookmark_response.status_code == 200:
+                bookmark_data = bookmark_response.json()
+                is_bookmarked = bookmark_data.get('is_bookmarked', False)
+        
+        # Now fetch related articles from the API
+        related_url = f"{settings.API_URL}/articles/related/{article_id}"
+        related_response = requests.get(related_url, headers=headers)
+        
+        if related_response.status_code == 200:
+            related_articles = related_response.json()
+        else:
+            # If related articles can't be fetched, use an empty list
+            related_articles = []
             
-            # Get related articles (same category)
-            related = [a for a in data_store.articles if a["category_id"] == article["category_id"] and a["id"] != article_id]
-            # Sort by most recent
-            related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
-            enriched_related = data_store.enrich_articles(related)
+        # Fetch comments for this article
+        comments_url = f"{settings.API_URL}/articles/{article_id}/comments"
+        comments_response = requests.get(comments_url, headers=headers)
+        
+        if comments_response.status_code == 200:
+            comments = comments_response.json()
+        else:
+            # If comments can't be fetched, use an empty list
+            comments = []
             
-            # Get comments for this article
-            comments = data_store.get_comments_for_article(article_id)
+        # If user is logged in, check if following the author
+        if current_user and 'access_token' in session:
+            author_id = enriched_article.get("author", {}).get("username")
+            if author_id:
+                # Get user statistics which includes following status
+                stats_url = f"{settings.API_URL}/users/user/{author_id}/stats"
+                stats_response = requests.get(stats_url, headers=headers)
                 
+                if stats_response.status_code == 200:
+                    stats_data = stats_response.json()
+                    is_following = stats_data.get('is_following', False)
+                    
+                    # Update the author data with following status
+                    if 'author' in enriched_article:
+                        enriched_article['author']['is_following'] = is_following
+                        
+        return render_template(
+            'article.html', 
+            article=enriched_article, 
+            related_articles=related_articles,
+            is_bookmarked=is_bookmarked,
+            comments=comments,
+            is_following=is_following,
+            current_user=current_user
+        )
+        
     except requests.exceptions.RequestException as e:
-        print(f"Error connecting to API service: {str(e)}", "error")
-        
-        # Fall back to local data store
-        article = data_store.get_article_by_id(article_id)
-        if not article:
-            return render_template('404.html'), 404
-        
-        # Enrich article with author and category info
-        enriched_article = data_store.enrich_article(article)
-        
-        # Get related articles (same category)
-        related = [a for a in data_store.articles if a["category_id"] == article["category_id"] and a["id"] != article_id]
-        # Sort by most recent
-        related = sorted(related, key=lambda x: x["date"], reverse=True)[:3]
-        enriched_related = data_store.enrich_articles(related)
-        
-        # Get comments for this article
-        comments = data_store.get_comments_for_article(article_id)
-    
-    # Check if bookmarked by current user
-    is_bookmarked = False
-    if is_logged_in():
-        is_bookmarked = data_store.is_article_bookmarked(session['user_id'], article_id)
-    
-    # Check if user is following the author
-    is_following = False
-    if is_logged_in():
-        author_id = enriched_article.get("author_id")
-        if author_id:
-            is_following = data_store.is_user_following_author(session['user_id'], author_id)
-    
-    return render_template(
-        'article.html', 
-        article=enriched_article, 
-        related_articles=enriched_related,
-        is_bookmarked=is_bookmarked,
-        comments=comments,
-        is_following=is_following,
-        current_user=get_current_user()
-    )
+        # Handle any request errors
+        print(f"API request failed: {str(e)}")
+        return render_template('404.html', current_user=current_user), 404
 
 @article_blueprint.route('/write')
 def write_article():
@@ -570,6 +535,65 @@ def follow_author(author_id):
             return jsonify({
                 'success': False,
                 'message': error_data.get('detail', 'Failed to follow author')
+            }), response.status_code
+    
+    except requests.RequestException as e:
+        # Handle network or request errors
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
+    except Exception as e:
+        # Handle any other unexpected errors
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
+        }), 500
+    
+@article_blueprint.route('/unfollow/<author_id>', methods=['POST'])
+def unfollow_author(author_id):
+    """API endpoint to unfollow a user"""
+    if not is_logged_in():
+        return jsonify({'success': False, 'message': 'You must be logged in'}), 401
+    
+    if not author_id:
+        return jsonify({'success': False, 'message': 'Missing author ID'}), 400
+    
+    try:
+        # Get the access token from session
+        access_token = session.get('access_token')
+        
+        if not access_token:
+            return jsonify({'success': False, 'message': 'Invalid session'}), 401
+        
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to backend API unfollow endpoint
+        response = requests.post(f"{settings.API_URL}/users/unfollow/{author_id}", headers=headers)
+        
+        # Check response from backend
+        if response.status_code == 200:
+            result = response.json()
+            
+            # Get updated follower count directly from API response
+            follower_count = result.get('follower_count', 0)
+            
+            return jsonify({
+                'success': True,
+                'action': 'unfollowed',
+                'followers': follower_count,
+                'message': result.get('message', 'Unfollowed successfully')
+            }), 200
+        else:
+            # Handle API error response
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', 'Failed to unfollow author')
             }), response.status_code
     
     except requests.RequestException as e:
