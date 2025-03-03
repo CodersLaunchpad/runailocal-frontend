@@ -452,6 +452,7 @@ def like_article():
 
 @article_blueprint.route('/bookmark', methods=['POST'])
 def bookmark_article():
+    """API endpoint to bookmark/unbookmark an article"""
     if not is_logged_in():
         return jsonify({'success': False, 'message': 'You must be logged in to bookmark articles'}), 401
     
@@ -461,14 +462,61 @@ def bookmark_article():
     if not article_id:
         return jsonify({'success': False, 'message': 'Article ID is required'}), 400
     
-    # Check if article exists
-    article = data_store.get_article_by_id(article_id)
-    if not article:
-        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    try:
+        # Get the access token from session
+        access_token = session.get('access_token')
+        
+        if not access_token:
+            return jsonify({'success': False, 'message': 'Invalid session'}), 401
+        
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to backend API - using the articles/:article_id/favorite endpoint
+        response = requests.post(
+            f"{settings.API_URL}/articles/{article_id}/favorite", 
+            headers=headers
+        )
+        
+        # Check response from backend
+        if response.status_code == 200:
+            # Successfully toggled bookmark status
+            result = response.json()
+            
+            # Determine action type from response
+            action = result.get('action', 'toggled')
+            is_favorited = result.get('is_favorited', True)
+            
+            return jsonify({
+                'success': True,
+                'action': 'added' if is_favorited else 'removed',
+                'message': result.get('message', 'Bookmark status updated')
+            })
+        else:
+            # Handle API error response
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', 'Failed to update bookmark status')
+            }), response.status_code
     
-    # Toggle bookmark
-    result = data_store.toggle_bookmark(session['user_id'], article_id)
-    return jsonify(result)
+    except requests.RequestException as e:
+        # Handle network or request errors
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
+    
+    except Exception as e:
+        # Handle any other unexpected errors
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
+        }), 500
+    
 
 @article_blueprint.route('/follow/<author_id>', methods=['POST'])
 def follow_author(author_id):

@@ -92,7 +92,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
                         <button
                           class="icon-button bookmark-btn"
                           data-article-id="{{ article.id }}"
-                          onclick="bookmarkArticle({{ article.id }})"
+                          onclick="bookmarkArticle('{{ article.id }}')"
                         >
                           <img
                             src="{{url_for('static', filename='icons/Save.svg')}}"
@@ -210,7 +210,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             <button
               class="icon-button bookmark-btn"
               data-article-id="{{ article.id }}"
-              onclick="bookmarkArticle({{ article.id }})"
+              onclick="bookmarkArticle('{{ article.id }}')"
             >
               <img
                 src="{{url_for('static', filename='icons/Save.svg')}}"
@@ -372,7 +372,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <button
                 class="icon-button bookmark-btn"
                 data-article-id="{{ article.id }}"
-                onclick="bookmarkArticle({{ article.id }})"
+                onclick="bookmarkArticle('{{ article.id }}')"
               >
                 <img
                   src="{{url_for('static', filename='icons/Save.svg')}}"
@@ -481,25 +481,151 @@ Articles &amp; Insights{% endblock %} {% block content %}
 {% endblock %} {% block scripts %}
 <script>
   function bookmarkArticle(articleId) {
-    fetch("/bookmark", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ article_id: articleId }),
+  // Get all bookmark buttons for this article (there might be multiple on the page)
+  const bookmarkBtns = document.querySelectorAll(`.bookmark-btn[data-article-id="${articleId}"]`);
+  
+  // Show loading state on the buttons
+  bookmarkBtns.forEach(btn => {
+    // Store original image for later
+    const originalImg = btn.querySelector('img').src;
+    btn.setAttribute('data-original-img', originalImg);
+    
+    // Add loading state
+    btn.classList.add('loading');
+    
+    // Disable the button during the request
+    btn.disabled = true;
+  });
+
+  fetch("/bookmark", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ article_id: articleId }),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        return response.json().then(data => {
+          throw new Error(data.message || "Failed to bookmark article");
+        });
+      }
+      return response.json();
     })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success) {
-          alert("Article bookmarked!");
-        } else {
-          alert("Error: " + data.message);
+    .then((data) => {
+      if (data.success) {
+        // Update UI based on bookmark status
+        bookmarkBtns.forEach(btn => {
+          const imgElement = btn.querySelector('img');
+          
+          if (data.action === "added") {
+            // Update to saved/filled icon
+            btn.classList.add("active");
+            imgElement.src = "/static/icons/saved.svg";
+            
+            // Show a brief feedback message
+            showToast("Article saved to bookmarks");
+          } else {
+            // Update to unsaved/outline icon
+            btn.classList.remove("active");
+            imgElement.src = "/static/icons/save.svg";
+            
+            // Show a brief feedback message
+            showToast("Article removed from bookmarks");
+          }
+        });
+      } else {
+        throw new Error(data.message || "Unknown error occurred");
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      
+      // Show error message to user
+      showToast(`Error: ${error.message}`, "error");
+      
+      // Restore original button state
+      bookmarkBtns.forEach(btn => {
+        if (btn.hasAttribute('data-original-img')) {
+          btn.querySelector('img').src = btn.getAttribute('data-original-img');
         }
-      })
-      .catch((error) => {
-        console.error("Error:", error);
       });
+    })
+    .finally(() => {
+      // Remove loading state and re-enable buttons
+      bookmarkBtns.forEach(btn => {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      });
+    });
+}
+
+// Helper function to show toast notifications
+function showToast(message, type = "success") {
+  // Check if toast container exists, if not create it
+  let toastContainer = document.querySelector('.toast-container');
+  
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.className = 'toast-container';
+    document.body.appendChild(toastContainer);
+    
+    // Add styles if not already in stylesheet
+    if (!document.getElementById('toast-styles')) {
+      const style = document.createElement('style');
+      style.id = 'toast-styles';
+      style.textContent = `
+        .toast-container {
+          position: fixed;
+          bottom: 20px;
+          right: 20px;
+          z-index: 9999;
+        }
+        .toast {
+          min-width: 250px;
+          margin-top: 10px;
+          padding: 12px 16px;
+          border-radius: 8px;
+          font-size: 14px;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          animation: toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards;
+          color: white;
+        }
+        .toast.success {
+          background-color: #4CAF50;
+        }
+        .toast.error {
+          background-color: #f44336;
+        }
+        @keyframes toast-in {
+          from { transform: translateY(100%); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes toast-out {
+          from { transform: translateY(0); opacity: 1; }
+          to { transform: translateY(20px); opacity: 0; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
   }
+  
+  // Create toast element
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  
+  // Add to container
+  toastContainer.appendChild(toast);
+  
+  // Remove after animation completes
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
 
   // Initialize Swiper for Featured Articles
   document.addEventListener("DOMContentLoaded", function () {
