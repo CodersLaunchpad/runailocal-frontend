@@ -150,9 +150,9 @@ Articles &amp; Insights{% endblock %} {% block content %}
                               />
                               <div class="text-block">
                                 <span class="dy-follower-count"
-                                  >{{ article.author.followers }}</span
+                                  >{{ article.author.follower_count }}</span
                                 >
-                                Follower{{ 's' if article.author.followers != 1
+                                Follower{{ 's' if article.author.follower_count != 1
                                 }}
                               </div>
                             </div>
