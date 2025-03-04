@@ -1125,7 +1125,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       item.innerHTML = `
       <img src="${article.image}" alt="${article.name}" class="search-result-thumbnail">
       <div class="search-result-content">
-        <div class="search-result-title">${article.name}</div>
+        <div class="search-result-title">${article.title}</div>
         <div class="search-result-category" style="background-color: ${article.category.color}; color: white;">
           ${article.category.name}
         </div>
