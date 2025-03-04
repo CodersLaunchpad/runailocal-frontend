@@ -472,7 +472,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             </button>
           </div>
           <a
-            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
+            href="{{ url_for('article.article', article_category=related_article.category.slug, article_id=related_article.slug) }}"
             class="article-link"
           >
             <img
@@ -484,11 +484,11 @@ Local{% endblock %} {% block head %} {{ super() }}
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <a
-                  href="{{ url_for('author', author_id=related_article.author.id) }}"
+                  href="{{ url_for('user.author', author_id=related_article.author.username) }}"
                   class="article-author-details w-inline-block"
                 >
                   <img
-                    src="{{ related_article.author.profile_picture }}"
+                    src="{{ related_article.author.profile_picture_base64 }}"
                     loading="lazy"
                     width="36"
                     height="36"
@@ -537,7 +537,7 @@ Local{% endblock %} {% block head %} {{ super() }}
                   />
                   <div class="small-text">
                     <span class="dy-comment-count"
-                      >{{ related_article.comments }}</span
+                      >{{ related_article.comments|default([])|length }}</span
                     >
                     Comments
                   </div>

@@ -140,13 +140,13 @@ def article(article_id, article_category):
         
         # API URL for fetching article data
         api_url = f"{settings.API_URL}/articles/{article_id}?published_only=true&article_status=published"
-        print(f"Making API request to: {api_url}")
+        # print(f"Making API request to: {api_url}")
         
         # Fetch article data from API
         response = requests.get(api_url, headers=headers)
         
         # Log response for debugging
-        print(f"API Response Status: {response.status_code}")
+        # print(f"API Response Status: {response.status_code}")
         
         if response.status_code != 200:
             # If API request fails, log the error and render 404 page
@@ -172,8 +172,10 @@ def article(article_id, article_category):
                 is_bookmarked = bookmark_data.get('is_bookmarked', False)
         
         # Now fetch related articles from the API
-        related_url = f"{settings.API_URL}/articles/related/{article_id}"
-        # related_url = f"{settings.API_URL}/?category={article_category}&article_status=published&limit=3"
+        category_id = article_data.get("category", {}).get("id")
+
+        #related_url = f"{settings.API_URL}/articles/related/{article_id}"
+        related_url = f"{settings.API_URL}/articles/?category={category_id}&limit=3&article_status=published"
         related_response = requests.get(related_url, headers=headers)
         
         if related_response.status_code == 200:
