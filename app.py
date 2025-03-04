@@ -43,7 +43,13 @@ def create_app():
     
     # Register error handlers
     app.register_error_handler(404, page_not_found)
-    
+
+    def load_datetime(value):
+        """Convert a string into a Python datetime object."""
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f")
+
+    app.jinja_env.filters['load_datetime'] = load_datetime
+    app.jinja_env.filters['strftime'] = lambda dt, fmt: dt.strftime(fmt)
     return app
 
 if __name__ == "__main__":
