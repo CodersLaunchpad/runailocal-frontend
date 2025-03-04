@@ -1,0 +1,228 @@
+{% extends "layout/base.html" %} {% block title %}{{ category_name }} AI News &
+Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
+<meta
+  name="title"
+  content="{{ category_name }} AI News & Articles - RunAI Local"
+/>
+<meta
+  name="description"
+  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local."
+/>
+<meta
+  name="keywords"
+  content="{{ category_name|lower }}, {{ category_name|lower }} AI, {{ category_name|lower }} artificial intelligence, {{ category_name|lower }} machine learning, {{ category_name|lower }} technology, {{ category_name|lower }} news, AI news"
+/>
+
+<meta name="author" content="RunAI Local" />
+<meta name="robots" content="index, follow" />
+<meta name="language" content="English" />
+<meta name="revisit-after" content="7 days" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<link
+  rel="canonical"
+  href="https://runailocal.com/?category={{ selected_category }}"
+/>
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta
+  property="og:url"
+  content="https://runailocal.com/?category={{ selected_category }}"
+/>
+<meta
+  property="og:title"
+  content="{{ category_name }} AI News & Articles - RunAI Local"
+/>
+<meta
+  property="og:description"
+  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local."
+/>
+
+<meta
+  property="og:image"
+  content="{{url_for('static', filename='images/open-graph.png')}}"
+/>
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="RunAI Local" />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta
+  name="twitter:url"
+  content="https://runailocal.com/?category={{ selected_category }}"
+/>
+<meta
+  name="twitter:title"
+  content="{{ category_name }} AI News & Articles - RunAI Local"
+/>
+<meta
+  name="twitter:description"
+  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local."
+/>
+
+<meta
+  name="twitter:image"
+  content="{{url_for('static', filename='images/open-graph.png')}}"
+/>
+<meta name="twitter:site" content="@runailocal" />
+
+<!-- Structured Data - CollectionPage -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "{{ category_name }} AI News & Articles",
+    "description": "Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "RunAI Local",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://runailocal.com/static/images/logo-runailocal-black.svg",
+        "width": "295",
+        "height": "60"
+      }
+    },
+    "url": "https://runailocal.com/?category={{ selected_category }}"
+  }
+</script>
+
+<!-- Structured Data - BreadcrumbList -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://runailocal.com"
+      },
+
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Categories",
+        "item": "https://runailocal.com/categories"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "{{ category_name }}",
+        "item": "https://runailocal.com/?category={{ selected_category }}"
+      }
+    ]
+  }
+</script>
+{% endblock %} {% block content %}
+<div class="popular-article-section">
+  <div class="container">
+    <h2 class="section-heading">Popular Articles</h2>
+    <div class="popular-articles w-dyn-list">
+      <div role="list" class="articles-grid w-dyn-items">
+        <!-- Popular Articles Loop -->
+        {% for article in all_articles %}
+        <article role="listitem" class="article-card w-dyn-item">
+          <a></a>
+          <div class="post-header">
+            <div
+              style="background-color: {{ article.category.color }}"
+              class="category-wrap"
+            >
+              <div class="dy-category">{{ article.category.name }}</div>
+            </div>
+            <button
+              class="icon-button bookmark-btn"
+              data-article-id="{{ article.id }}"
+              onclick="bookmarkArticle('{{ article.id }}')"
+            >
+              <img
+                src="{{url_for('static', filename='icons/Save.svg')}}"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
+          </div>
+          <a
+            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+            class="article-link"
+          >
+            <img
+              src="{{ article.image }}"
+              loading="lazy"
+              alt="{{ article.name }}"
+              class="article-thumbnail"
+            />
+            <div class="article-content-wrap">
+              <div class="article-author-wrap">
+                <div class="article-author-details">
+                  <img
+                    src="{{ article.author.profile_picture_base64 }}"
+                    loading="lazy"
+                    width="36"
+                    height="36"
+                    alt="{{ article.author.username }}"
+                    class="dy-author-img"
+                  />
+                  <div class="article-author-name">
+                    {{ article.author.username }}
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="{{url_for('static', filename='icons/watch.svg')}}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-likes-count">{{ article.read_time }}</span>
+                    minutes to read
+                  </div>
+                </div>
+              </div>
+              <h3 class="dy-post-title">{{ article.name }}</h3>
+              <p class="dy-post-summary">{{ article.excerpt }}</p>
+              <div class="social-count-wrap">
+                <div class="article-small-info-wrap">
+                  <img
+                    src="{{url_for('static', filename='icons/Like.svg')}}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-like-count">{{ article.likes }}</span> Likes
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="{{url_for('static', filename='icons/chat.svg')}}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-comment-count"
+                      >{{ (article.comments|default('0'))|length }}</span
+                    >
+                    Comments
+                  </div>
+                </div>
+              </div>
+            </div>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <img
+    src="{{url_for('static', filename='images/bg-circle.svg')}}"
+    loading="lazy"
+    alt=""
+    class="body-bg"
+  />
+</div>
+{% endblock %}

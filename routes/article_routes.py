@@ -102,6 +102,34 @@ def home():
         all_articles=all_articles  # This sends the API data to the template
     )
 
+@article_blueprint.route('/category/<category_slug>')
+def category_page(category_slug):
+    try:
+        # Set up headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+        current_user = get_current_user()
+        all_articles_url = f"{settings.API_URL}/articles/?category={category_slug}&article_status=published"
+        related_response = requests.get(all_articles_url, headers=headers)
+        
+        if related_response.status_code == 200:
+            all_articles = related_response.json()
+        else:
+            # If related articles can't be fetched, use an empty list
+            all_articles = []
+
+        return render_template(
+            "category.html",
+            current_user=current_user,  # Added missing comma here
+            all_articles=all_articles
+        )
+    except requests.exceptions.RequestException as e:
+        # Handle any request errors
+        print(f"API request failed: {str(e)}")
+        return render_template('404.html', current_user=current_user), 404
+
 @article_blueprint.route('/search')
 def search():
     query = request.args.get('q', '')
