@@ -90,7 +90,7 @@ def home():
         print(f"Error connecting to API service: {str(e)}", "error")
     
     return render_template(
-        "home copy.html",
+        "home.html",
         featured_articles=featured_articles,
         popular_articles=popular_articles,
         category_articles=enriched_local_articles,
