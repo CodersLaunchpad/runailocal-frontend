@@ -78,7 +78,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               <div role="list" class="w-dyn-items">
                 <div role="listitem" class="w-dyn-item">
                   <a
-                    href="{{ url_for('article.article', article_id=article.slug) }}"
+                    href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
                     class="featured-post w-inline-block"
                   >
                     <img
@@ -221,7 +221,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
             </button>
           </div>
           <a
-            href="{{ url_for('article.article', article_id=article.slug) }}"
+            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
             class="article-link"
           >
             <img
@@ -385,7 +385,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
               </button>
             </div>
             <a
-              href="{{ url_for('article.article', article_id=article.slug) }}"
+              href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
               class="article-link"
             >
               <img
@@ -980,7 +980,7 @@ Articles &amp; Insights{% endblock %} {% block content %}
     // Create a search result item element
     function createSearchResultItem(article) {
       const item = document.createElement("a");
-      item.href = `/article/${article.id}`;
+      item.href = `/article/${article.slug}`;
       item.className = "search-result-item";
 
       // Format date for display

@@ -15,7 +15,7 @@ Local{% endblock %} {% block content %}
   <div class="container" style="position: relative">
     <div class="featured-post-text-wrap">
       <div
-        style="background-color: {{ article.category.color }}"
+        style="background-color: {{ article.category.color|default('#b8e986') }}"
         class="category-wrap"
       >
         <div class="dy-category">{{ article.category.name }}</div>
@@ -315,6 +315,7 @@ Local{% endblock %} {% block content %}
   />
 </div>
 
+{% if related_articles and related_articles|length > 0 %}
 <div class="similar-article-section">
   <div class="container">
     <h2 class="section-heading">Similar Articles</h2>
@@ -324,7 +325,7 @@ Local{% endblock %} {% block content %}
         <article role="listitem" class="article-card w-dyn-item">
           <div class="post-header">
             <div
-              style="background-color: {{ related_article.category.color }}"
+              style="background-color: {{ related_article.category.color|default('#b8e986') }}"
               class="category-wrap"
             >
               <div class="dy-category">{{ related_article.category.name }}</div>
@@ -342,7 +343,7 @@ Local{% endblock %} {% block content %}
             </button>
           </div>
           <a
-            href="{{ url_for('article.article', article_id=article.id) }}"
+            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
             class="article-link"
           >
             <img
@@ -421,6 +422,7 @@ Local{% endblock %} {% block content %}
     </div>
   </div>
 </div>
+{% endif %}
 {% endblock %} {% block scripts %}
 
 <script>

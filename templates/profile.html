@@ -74,7 +74,7 @@
             {% if user_articles and user_articles|length > 0 %}
             <div class="post-grid">
               {% for article in user_articles %}
-              <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+              <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}" class="article-grid-card">
                 <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
                   loading="lazy" alt="{{ article.name|default('Article') }}" class="profile-grid-post-bg" />
                 <div class="dark-blue-hue _100">
@@ -114,7 +114,7 @@
             {% if bookmarked_articles and bookmarked_articles|length > 0 %}
             <div class="post-grid">
               {% for article in bookmarked_articles %}
-              <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+              <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}" class="article-grid-card">
                 <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
                   loading="lazy" alt="{{ article.name|default('Article') }}" class="profile-grid-post-bg" />
                 <div class="dark-blue-hue _100">
@@ -155,7 +155,7 @@
             {% if drafts and drafts|length > 0 %}
             <div class="post-grid">
               {% for article in drafts %}
-              <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
+              <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}" class="article-grid-card">
                 <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
                   loading="lazy" alt="{{ article.name|default('Article') }}" class="profile-grid-post-bg" />
                 <div class="dark-blue-hue _100">

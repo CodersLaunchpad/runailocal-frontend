@@ -65,7 +65,7 @@ Expert & Contributor | RunAI Local{% endblock %} {% block content %}
             <div class="post-grid">
               {% for article in articles %}
               <a
-                href="{{ url_for('article.article', article_id=article.slug) }}"
+                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
                 class="article-grid-card"
               >
                 <img

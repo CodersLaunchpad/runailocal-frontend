@@ -120,8 +120,8 @@ def search():
         return redirect(url_for('article.home'))
     
 
-@article_blueprint.route('/article/<article_id>')
-def article(article_id):
+@article_blueprint.route('/article/<article_category>/<article_id>')
+def article(article_id, article_category):
     """Render the article page with data fetched from the API."""
     current_user = get_current_user()
     is_bookmarked = False
@@ -139,7 +139,7 @@ def article(article_id):
             headers['Authorization'] = f"Bearer {session['access_token']}"
         
         # API URL for fetching article data
-        api_url = f"{settings.API_URL}/articles/{article_id}?published_only=true"
+        api_url = f"{settings.API_URL}/articles/{article_id}?published_only=true&article_status=published"
         print(f"Making API request to: {api_url}")
         
         # Fetch article data from API
@@ -173,6 +173,7 @@ def article(article_id):
         
         # Now fetch related articles from the API
         related_url = f"{settings.API_URL}/articles/related/{article_id}"
+        # related_url = f"{settings.API_URL}/?category={article_category}&article_status=published&limit=3"
         related_response = requests.get(related_url, headers=headers)
         
         if related_response.status_code == 200:
