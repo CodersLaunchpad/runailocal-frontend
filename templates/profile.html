@@ -35,15 +35,15 @@
 
     <div class="stat-wrap">
       <div class="stat">
-        <div class="dy-posts-count">{{ user_articles|length|default(0) }}</div>
+        <div class="dy-posts-count">{{ user.article_count|default(0) }}</div>
         <div class="small-text">Articles</div>
       </div>
       <div class="stat">
-        <div class="dy-follower-count">{{ (user.followers|default([]))|length }}</div>
+        <div class="dy-follower-count">{{ (user.follower_count|default('0')) }}</div>
         <div class="small-text">Followers</div>
       </div>
       <div class="stat">
-        <div class="dy-following-count">{{ (user.following|default([]))|length }}</div>
+        <div class="dy-following-count">{{ (user.following_count|default(0)) }}</div>
         <div class="small-text">Following</div>
       </div>
     </div>
@@ -88,7 +88,7 @@
                     <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
                     <div class="flex y-center">
                       <div class="small-text white">
-                        {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
+                        {{ article.created_at | load_datetime | strftime("%B %d, %Y %I:%M %p") }}
                       </div>
                       <div class="circle small"></div>
                       <div class="small-text white">
@@ -151,10 +151,10 @@
 
           <!-- Draft Tab -->
           {% if is_own_profile %}
-          <div class="w-tab-pane" data-tab-content="draft" style="display: none;">
-            {% if draft_articles and draft_articles|length > 0 %}
+          <div class="w-tab-pane w--tab-active" data-tab-content="draft">
+            {% if drafts and drafts|length > 0 %}
             <div class="post-grid">
-              {% for article in draft_articles %}
+              {% for article in drafts %}
               <a href="{{ url_for('article.article', article_id=article.id) }}" class="article-grid-card">
                 <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
                   loading="lazy" alt="{{ article.title|default('Article') }}" class="profile-grid-post-bg" />
@@ -169,7 +169,7 @@
                     <h3 class="profile-post-grid-title">{{ article.title|default('Article Title') }}</h3>
                     <div class="flex y-center">
                       <div class="small-text white">
-                        {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
+                        {{ article.created_at | load_datetime | strftime("%B %d, %Y %I:%M %p") }}
                       </div>
                       <div class="circle small"></div>
                       <div class="small-text white">
@@ -183,8 +183,8 @@
             </div>
             {% else %}
             <div class="empty-state">
-              <h3>No Draft</h3>
-              <p>All articles are published 🎉</p>
+              <h3>No Drafts available</h3>
+              <p>All articles has been published 🎉</p>
             </div>
             {% endif %}
           </div>

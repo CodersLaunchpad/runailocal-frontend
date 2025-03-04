@@ -21,33 +21,56 @@ def profile():
     
     # Still need to get articles from data_store for now
     user_id = session.get('user_id')
+    username= session.get('username')
     
     # Get user's articles safely
     try:
-        user_articles = [a for a in data_store.articles if a.get("author_id") == user_id]
-        user_articles = sorted(user_articles, key=lambda x: x.get("date", ""), reverse=True)
-        enriched_articles = data_store.enrich_articles(user_articles)
-    except (KeyError, AttributeError, TypeError):
-        # If there's any issue getting articles, use an empty list
-        enriched_articles = []
+        # Get the author data from the API
+        headers = {}
+        access_token = session.get('access_token')
+        if access_token:
+            headers['Authorization'] = f"Bearer {access_token}"
+        
+        
+        # Make second API call to get author's published articles
+        articles_response = requests.get(
+            f"{settings.API_URL}/articles/?author={username}&published_only=true", 
+            headers=headers
+        )
+        
+        if articles_response.status_code != 200:
+            print(f"Failed to fetch author articles: {articles_response.text}")
+            # We'll continue with empty articles rather than showing an error
+            author_articles = []
+        else:
+            author_articles = articles_response.json()
+        
+                # Make second API call to get author's published articles
+        drafts_response = requests.get(
+            f"{settings.API_URL}/articles/?author={username}&published_only=false", 
+            headers=headers
+        )
+        
+        if drafts_response.status_code != 200:
+            print(f"Failed to fetch author articles: {drafts_response.text}")
+            # We'll continue with empty articles rather than showing an error
+            drafts = []
+        else:
+            drafts = drafts_response.json()
+        
+        return render_template(
+            'profile.html', 
+            user=user, 
+            user_articles=author_articles,
+            is_own_profile=True,
+            current_user=user,
+            drafts=drafts
+        )
+    except requests.RequestException as e:
+        print(f"API request failed: {str(e)}")
     
-    # Get bookmarked articles safely
-    try:
-        bookmarked_articles = data_store.get_bookmarks_by_user(user_id)
-        bookmarked_articles = data_store.enrich_articles(bookmarked_articles)
-    except (KeyError, AttributeError, TypeError):
-        # If there's any issue getting bookmarks, use an empty list
-        bookmarked_articles = []
-    
-    return render_template(
-        'profile.html',
-        user=user,
-        user_articles=enriched_articles,
-        bookmarked_articles=bookmarked_articles,
-        is_own_profile=True,
-        current_user=user
-    )
 
+# Deprecated
 @user_blueprint.route('/profile/<int:user_id>')
 def view_profile(user_id):
     """View another user's profile"""
