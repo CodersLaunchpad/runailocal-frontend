@@ -4563,7 +4563,7 @@ html {
     }
   
     .general-input-wrap {
-      width: calc(100svw - 24px);
+      /* width: calc(100svw - 24px); */
       min-width: 200px;
       margin-left: auto;
       margin-right: auto;

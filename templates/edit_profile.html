@@ -61,6 +61,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     border-radius: 4px;
     cursor: pointer;
     margin-top: 5px;
+    font-weight: 600;
   }
 
   .upload-label:hover {
@@ -241,12 +242,14 @@ Local{% endblock %} {% block head %} {{ super() }}
           <div class="image-upload-container">
             <div class="general-input-wrap">
               <img
-                src="{{ url_for('static', filename='icons/image.svg') }}"
+                src="{{ user.profile_picture_base64}}"
                 loading="lazy"
                 alt="profile picture"
+                width="36"
+                height="36"
               />
               <label for="profile-picture" class="upload-label"
-                >Choose Profile Picture</label
+                >Upload another Profile Picture</label
               >
               <input
                 type="file"
