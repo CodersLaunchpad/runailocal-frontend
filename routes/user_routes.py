@@ -47,7 +47,7 @@ def profile():
         
                 # Make second API call to get author's published articles
         drafts_response = requests.get(
-            f"{settings.API_URL}/articles/?author={username}&published_only=false", 
+            f"{settings.API_URL}/articles/?author={username}&article_status=draft", 
             headers=headers
         )
         
