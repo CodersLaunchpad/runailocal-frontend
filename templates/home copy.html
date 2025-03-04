@@ -115,7 +115,8 @@ Articles &amp; Insights{% endblock %} {% block content %}
                         <h2 class="featured-post-title">{{ article.name }}</h2>
                         <div class="flex y-center gap-12">
                           <div class="large-text">
-                            {{ article.created_at }}
+                            {{ article.created_at | load_datetime | strftime("%B
+                            %d, %Y") }}
                           </div>
                           <div class="circle"></div>
                           <div class="large-text">
@@ -152,8 +153,8 @@ Articles &amp; Insights{% endblock %} {% block content %}
                                 <span class="dy-follower-count"
                                   >{{ article.author.follower_count }}</span
                                 >
-                                Follower{{ 's' if article.author.follower_count != 1
-                                }}
+                                Follower{{ 's' if article.author.follower_count
+                                != 1 }}
                               </div>
                             </div>
                           </div>
@@ -276,7 +277,9 @@ Articles &amp; Insights{% endblock %} {% block content %}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
+                    <span class="dy-comment-count"
+                      >{{ (article.comments|default('0'))|length }}</span
+                    >
                     Comments
                   </div>
                 </div>
@@ -327,36 +330,36 @@ Articles &amp; Insights{% endblock %} {% block content %}
     </div>
 
     <!-- Category tabs -->
-<div class="tab-menu">
-  <a
-    href="javascript:void(0);"
-    data-category="all"
-    class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
-  >
-    <div>All</div>
-  </a>
-  {% for category in all_articles.by_category %}
-  <a
-    href="javascript:void(0);"
-    data-category="{{ category|lower|replace(' ', '-') }}"
-    class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
-  >
-    <div>{{ category }}</div>
-  </a>
-  {% endfor %}
-</div>
+    <div class="tab-menu">
+      <a
+        href="javascript:void(0);"
+        data-category="all"
+        class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
+      >
+        <div>All</div>
+      </a>
+      {% for category in all_articles.by_category %}
+      <a
+        href="javascript:void(0);"
+        data-category="{{ category|lower|replace(' ', '-') }}"
+        class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
+      >
+        <div>{{ category }}</div>
+      </a>
+      {% endfor %}
+    </div>
 
-<div id="category-articles-container">
-  <!-- This is where the filtered articles will be displayed -->
-  <div class="popular-articles w-dyn-list">
-    <div
-      role="list"
-      class="articles-grid w-dyn-items"
-      id="category-articles-grid"
-    >
-      <!-- Articles will be inserted here by JavaScript -->
-      {% for category, articles in all_articles.by_category.items() %}
-        {% for article in articles %}
+    <div id="category-articles-container">
+      <!-- This is where the filtered articles will be displayed -->
+      <div class="popular-articles w-dyn-list">
+        <div
+          role="list"
+          class="articles-grid w-dyn-items"
+          id="category-articles-grid"
+        >
+          <!-- Articles will be inserted here by JavaScript -->
+          {% for category, articles in all_articles.by_category.items() %} {%
+          for article in articles %}
           <article
             role="listitem"
             class="article-card w-dyn-item"
@@ -403,7 +406,8 @@ Articles &amp; Insights{% endblock %} {% block content %}
                       class="dy-author-img"
                     />
                     <div class="article-author-name">
-                      {{ article.author.username if article.author else 'Unknown' }}
+                      {{ article.author.username if article.author else
+                      'Unknown' }}
                     </div>
                   </div>
                   <div class="article-small-info-wrap">
@@ -413,7 +417,9 @@ Articles &amp; Insights{% endblock %} {% block content %}
                       alt=""
                     />
                     <div class="small-text">
-                      <span class="dy-likes-count">{{ article.read_time }}</span>
+                      <span class="dy-likes-count"
+                        >{{ article.read_time }}</span
+                      >
                       minutes to read
                     </div>
                   </div>
@@ -439,7 +445,9 @@ Articles &amp; Insights{% endblock %} {% block content %}
                       alt=""
                     />
                     <div class="small-text">
-                      <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
+                      <span class="dy-comment-count"
+                        >{{ (article.comments|default('0'))|length }}</span
+                      >
                       Comments
                     </div>
                   </div>
@@ -447,134 +455,134 @@ Articles &amp; Insights{% endblock %} {% block content %}
               </div>
             </a>
           </article>
-        {% endfor %}
-      {% endfor %}
-    </div>
-  </div>
-</div>
-
-        <!-- Client-side pagination controls -->
-        <div id="category-pagination" class="w-pagination-wrapper pagination">
-          <!-- Previous button will be inserted here by JavaScript -->
-          <div id="page-info" class="w-page-count page-count">
-            1 / <span id="total-pages">1</span>
-          </div>
-          <a
-            href="javascript:void(0);"
-            id="load-more-btn"
-            class="w-pagination-next icon-button animated"
-            style="display: none"
-          >
-            <div class="hidden w-inline-block">Next</div>
-            <img
-              src="{{url_for('static', filename='icons/chevron down.svg')}}"
-              loading="lazy"
-              alt=""
-              class="arrow-right"
-            />
-          </a>
+          {% endfor %} {% endfor %}
         </div>
       </div>
+    </div>
+
+    <!-- Client-side pagination controls -->
+    <div id="category-pagination" class="w-pagination-wrapper pagination">
+      <!-- Previous button will be inserted here by JavaScript -->
+      <div id="page-info" class="w-page-count page-count">
+        1 / <span id="total-pages">1</span>
+      </div>
+      <a
+        href="javascript:void(0);"
+        id="load-more-btn"
+        class="w-pagination-next icon-button animated"
+        style="display: none"
+      >
+        <div class="hidden w-inline-block">Next</div>
+        <img
+          src="{{url_for('static', filename='icons/chevron down.svg')}}"
+          loading="lazy"
+          alt=""
+          class="arrow-right"
+        />
+      </a>
     </div>
   </div>
 </div>
 {% endblock %} {% block scripts %}
 <script>
   function bookmarkArticle(articleId) {
-  // Get all bookmark buttons for this article (there might be multiple on the page)
-  const bookmarkBtns = document.querySelectorAll(`.bookmark-btn[data-article-id="${articleId}"]`);
-  
-  // Show loading state on the buttons
-  bookmarkBtns.forEach(btn => {
-    // Store original image for later
-    const originalImg = btn.querySelector('img').src;
-    btn.setAttribute('data-original-img', originalImg);
-    
-    // Add loading state
-    btn.classList.add('loading');
-    
-    // Disable the button during the request
-    btn.disabled = true;
-  });
+    // Get all bookmark buttons for this article (there might be multiple on the page)
+    const bookmarkBtns = document.querySelectorAll(
+      `.bookmark-btn[data-article-id="${articleId}"]`
+    );
 
-  fetch("/bookmark", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ article_id: articleId }),
-  })
-    .then((response) => {
-      if (!response.ok) {
-        return response.json().then(data => {
-          throw new Error(data.message || "Failed to bookmark article");
-        });
-      }
-      return response.json();
+    // Show loading state on the buttons
+    bookmarkBtns.forEach((btn) => {
+      // Store original image for later
+      const originalImg = btn.querySelector("img").src;
+      btn.setAttribute("data-original-img", originalImg);
+
+      // Add loading state
+      btn.classList.add("loading");
+
+      // Disable the button during the request
+      btn.disabled = true;
+    });
+
+    fetch("/bookmark", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
     })
-    .then((data) => {
-      if (data.success) {
-        // Update UI based on bookmark status
-        bookmarkBtns.forEach(btn => {
-          const imgElement = btn.querySelector('img');
-          
-          if (data.action === "added") {
-            // Update to saved/filled icon
-            btn.classList.add("active");
-            imgElement.src = "/static/icons/saved.svg";
-            
-            // Show a brief feedback message
-            showToast("Article saved to bookmarks");
-          } else {
-            // Update to unsaved/outline icon
-            btn.classList.remove("active");
-            imgElement.src = "/static/icons/save.svg";
-            
-            // Show a brief feedback message
-            showToast("Article removed from bookmarks");
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to bookmark article");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on bookmark status
+          bookmarkBtns.forEach((btn) => {
+            const imgElement = btn.querySelector("img");
+
+            if (data.action === "added") {
+              // Update to saved/filled icon
+              btn.classList.add("active");
+              imgElement.src = "/static/icons/saved.svg";
+
+              // Show a brief feedback message
+              showToast("Article saved to bookmarks");
+            } else {
+              // Update to unsaved/outline icon
+              btn.classList.remove("active");
+              imgElement.src = "/static/icons/save.svg";
+
+              // Show a brief feedback message
+              showToast("Article removed from bookmarks");
+            }
+          });
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message to user
+        showToast(`Error: ${error.message}`, "error");
+
+        // Restore original button state
+        bookmarkBtns.forEach((btn) => {
+          if (btn.hasAttribute("data-original-img")) {
+            btn.querySelector("img").src =
+              btn.getAttribute("data-original-img");
           }
         });
-      } else {
-        throw new Error(data.message || "Unknown error occurred");
-      }
-    })
-    .catch((error) => {
-      console.error("Error:", error);
-      
-      // Show error message to user
-      showToast(`Error: ${error.message}`, "error");
-      
-      // Restore original button state
-      bookmarkBtns.forEach(btn => {
-        if (btn.hasAttribute('data-original-img')) {
-          btn.querySelector('img').src = btn.getAttribute('data-original-img');
-        }
+      })
+      .finally(() => {
+        // Remove loading state and re-enable buttons
+        bookmarkBtns.forEach((btn) => {
+          btn.classList.remove("loading");
+          btn.disabled = false;
+        });
       });
-    })
-    .finally(() => {
-      // Remove loading state and re-enable buttons
-      bookmarkBtns.forEach(btn => {
-        btn.classList.remove('loading');
-        btn.disabled = false;
-      });
-    });
-}
+  }
 
-// Helper function to show toast notifications
-function showToast(message, type = "success") {
-  // Check if toast container exists, if not create it
-  let toastContainer = document.querySelector('.toast-container');
-  
-  if (!toastContainer) {
-    toastContainer = document.createElement('div');
-    toastContainer.className = 'toast-container';
-    document.body.appendChild(toastContainer);
-    
-    // Add styles if not already in stylesheet
-    if (!document.getElementById('toast-styles')) {
-      const style = document.createElement('style');
-      style.id = 'toast-styles';
-      style.textContent = `
+  // Helper function to show toast notifications
+  function showToast(message, type = "success") {
+    // Check if toast container exists, if not create it
+    let toastContainer = document.querySelector(".toast-container");
+
+    if (!toastContainer) {
+      toastContainer = document.createElement("div");
+      toastContainer.className = "toast-container";
+      document.body.appendChild(toastContainer);
+
+      // Add styles if not already in stylesheet
+      if (!document.getElementById("toast-styles")) {
+        const style = document.createElement("style");
+        style.id = "toast-styles";
+        style.textContent = `
         .toast-container {
           position: fixed;
           bottom: 20px;
@@ -609,23 +617,23 @@ function showToast(message, type = "success") {
           to { transform: translateY(20px); opacity: 0; }
         }
       `;
-      document.head.appendChild(style);
+        document.head.appendChild(style);
+      }
     }
+
+    // Create toast element
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+
+    // Add to container
+    toastContainer.appendChild(toast);
+
+    // Remove after animation completes
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
   }
-  
-  // Create toast element
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  toast.textContent = message;
-  
-  // Add to container
-  toastContainer.appendChild(toast);
-  
-  // Remove after animation completes
-  setTimeout(() => {
-    toast.remove();
-  }, 3000);
-}
 
   // Initialize Swiper for Featured Articles
   document.addEventListener("DOMContentLoaded", function () {
