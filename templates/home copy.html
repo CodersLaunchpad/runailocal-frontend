@@ -1,5 +1,140 @@
 {% extends "layout/base.html" %} {% block title %}RunAI Local - Latest AI News,
-Articles &amp; Insights{% endblock %} {% block content %}
+Articles &amp; Insights{% endblock %}
+{% block head %}
+{{ super() }}
+<!-- Primary Meta Tags -->
+<meta
+  name="title"
+  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+/>
+<meta
+  name="description"
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry on RunAI Local."
+/>
+<meta
+  name="keywords"
+  content="AI news, local AI models, AI research, machine learning, deep learning, NLP, computer vision, AI inference, edge AI, AI insights, AI tutorials, AI technology, artificial intelligence"
+/>
+<meta name="author" content="RunAI Local" />
+<meta name="robots" content="index, follow" />
+<meta name="language" content="English" />
+<meta name="revisit-after" content="7 days" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!-- Canonical URL -->
+<link rel="canonical" href="https://runailocal.com/" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://runailocal.com/" />
+<meta
+  property="og:title"
+  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+/>
+<meta
+  property="og:description"
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry."
+/>
+<meta
+  property="og:image"
+  content="{{url_for('static', filename='images/open-graph.png')}}"
+/>
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="RunAI Local" />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://runailocal.com/" />
+<meta
+  name="twitter:title"
+  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+/>
+<meta
+  name="twitter:description"
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry."
+/>
+<meta
+  name="twitter:image"
+  content="{{url_for('static', filename='images/open-graph.png')}}"
+/>
+<meta name="twitter:site" content="@runailocal" />
+<meta name="twitter:creator" content="@runailocal" />
+
+<!-- Structured Data - Organization -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "RunAI Local",
+    "url": "https://runailocal.com",
+    "logo": "https://runailocal.com/static/images/logo-runailocal-black.svg",
+    "sameAs": [
+      "https://twitter.com/runailocal",
+      "https://instagram.com/runailocal",
+      "https://youtube.com/runailocal",
+      "https://tiktok.com/runailocal",
+      "https://linkedin.com/in/runailocal"
+    ],
+    "description": "RunAI Local provides AI news, research, and insights with a focus on local models and global impact."
+  }
+</script>
+<!-- Structured Data - WebSite -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "RunAI Local",
+    "url": "https://runailocal.com",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://runailocal.com/search?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+</script>
+
+
+
+<!-- Mobile Web App Capability -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta
+  name="apple-mobile-web-app-status-bar-style"
+  content="black-translucent"
+/>
+<meta name="apple-mobile-web-app-title" content="RunAI Local" />
+<meta name="application-name" content="RunAI Local" />
+<meta name="theme-color" content="#000B36" />
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  const swiperMulti = new Swiper(".swiper-container", {
+    loop: true,
+    speed: 100,
+    spaceBetween: 24,
+    //autoplay: {
+    // delay: 3000,
+    //},
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev",
+    },
+    breakpoints: {
+      480: {
+        slidesPerView: 2,
+        spaceBetween: 20,
+      },
+      768: {
+        slidesPerView: 3,
+        spaceBetween: 25,
+      },
+    },
+  });
+</script>
+
+{% endblock %} {% block content %}
 <h1 class="visually-hidden">Run AI Local</h1>
 <div class="search-bar-section">
   <div class="container flex">
