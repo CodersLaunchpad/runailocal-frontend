@@ -113,7 +113,7 @@ def category_page(category_slug):
         current_user = get_current_user()
         all_articles_url = f"{settings.API_URL}/articles/?category={category_slug}&article_status=published"
         related_response = requests.get(all_articles_url, headers=headers)
-        
+        category_name = category_slug.replace('-', ' ')
         if related_response.status_code == 200:
             all_articles = related_response.json()
         else:
@@ -122,6 +122,7 @@ def category_page(category_slug):
 
         return render_template(
             "category.html",
+            category_name=category_name,
             current_user=current_user,  # Added missing comma here
             all_articles=all_articles
         )
