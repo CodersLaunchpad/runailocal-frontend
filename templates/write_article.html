@@ -1,5 +1,6 @@
 {% extends "layout/base.html" %} {% block title %}Write New Article - RunAI
-Local{% endblock %} {% block extra_head %}
+Local{% endblock %} {% block head %}
+{{ super() }}
 <!-- Include Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
 <style>
@@ -248,7 +249,7 @@ Local{% endblock %} {% block extra_head %}
               placeholder="Enter article title"
               required
             />
-            <div class="character-count small-text">
+            <div class="character-count small-text" style="white-space: nowrap;">
               <span id="title-count">0</span>/150 characters
             </div>
           </div>
