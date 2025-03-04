@@ -45,6 +45,18 @@ def profile():
         else:
             author_articles = articles_response.json()
         
+        bookmarked_articles_response = requests.get(
+            f"{settings.API_URL}/users/me/bookmarks", 
+            headers=headers
+        )
+        
+        if bookmarked_articles_response.status_code != 200:
+            print(f"Failed to fetch author articles: {bookmarked_articles_response.text}")
+            # We'll continue with empty articles rather than showing an error
+            bookmarked_articles = []
+        else:
+            bookmarked_articles = bookmarked_articles_response.json()
+        
                 # Make second API call to get author's published articles
         drafts_response = requests.get(
             f"{settings.API_URL}/articles/?author={username}&article_status=draft", 
@@ -64,7 +76,8 @@ def profile():
             user_articles=author_articles,
             is_own_profile=True,
             current_user=user,
-            drafts=drafts
+            drafts=drafts,
+            bookmarked_articles=bookmarked_articles
         )
     except requests.RequestException as e:
         print(f"API request failed: {str(e)}")
