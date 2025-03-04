@@ -1,5 +1,134 @@
-{% extends "layout/base.html" %} {% block title %}{{ article.title }} - RunAI
-Local{% endblock %} {% block content %}
+{% extends "layout/base.html" %} {% block title %}{{ article.name }} - RunAI
+Local{% endblock %} {% block head %} {{ super() }}
+<!-- Primary Meta Tags -->
+<meta name="title" content="{{ article.name }} - RunAI Local" />
+<meta name="description" content="{{ article.excerpt }}" />
+<meta
+  name="keywords"
+  content="{{ article.category.name }}, AI news, local AI models, {{ article.category.name|lower }} AI, artificial intelligence, {% for tag in article.tags %}{{ tag.name }}{% if not loop.last %}, {% endif %}{% endfor %}"
+/>
+<meta name="author" content="{{ article.author.username }}" />
+<meta name="robots" content="index, follow" />
+<meta name="language" content="English" />
+
+<!-- Canonical URL -->
+<link
+  rel="canonical"
+  href="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
+/>
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="article" />
+<meta
+  property="og:url"
+  content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
+/>
+<meta property="og:title" content="{{ article.name }} - RunAI Local" />
+<meta property="og:description" content="{{ article.excerpt }}" />
+<!-- <meta property="og:image" content="{{ article.image }}" /> -->
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="RunAI Local" />
+<meta property="og:locale" content="en_US" />
+<meta property="article:author" content="{{ article.author.username }}" />
+<meta property="article:section" content="{{ article.category.name }}" />
+<meta property="article:published_time" content="{{ article.created_at }}" />
+<meta
+  property="article:modified_time"
+  content="{{ article.updated_at|default(article.created_at) }}"
+/>
+{% for tag in article.tags %}
+<meta property="article:tag" content="{{ tag.name }}" />
+{% endfor %}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta
+  name="twitter:url"
+  content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
+/>
+<meta name="twitter:title" content="{{ article.name }} - RunAI Local" />
+<meta name="twitter:description" content="{{ article.excerpt }}" />
+<meta name="twitter:image" content="{{ article.image }}" />
+<meta name="twitter:site" content="@runailocal" />
+<meta name="twitter:creator" content="@{{ article.author.username }}" />
+
+<!-- Structured Data - Article -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "{{ article.name }}",
+    "description": "{{ article.excerpt }}",
+    "image": "{{ article.image }}",
+    "wordCount": "{{ article.content|striptags|length }}",
+    "datePublished": "{{ article.created_at }}",
+    "dateModified": "{{ article.updated_at|default(article.created_at) }}",
+    "author": {
+      "@type": "Person",
+      "name": "{{ article.author.username }}",
+      "url": "https://runailocal.com/user/{{ article.author.username }}"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "RunAI Local",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://runailocal.com/static/images/logo-runailocal-black.svg",
+        "width": "295",
+        "height": "60"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
+    }
+  }
+</script>
+
+<!-- Structured Data - BreadcrumbList -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://runailocal.com"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "{{ article.category.name }}",
+        "item": "https://runailocal.com/?category={{ article.category.name|lower|replace(' ', '-') }}"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "{{ article.name }}",
+        "item": "https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
+      }
+    ]
+  }
+</script>
+
+<!-- Additional Metadata for Articles -->
+<meta name="reading-time" content="{{ article.read_time }} minutes" />
+<meta property="article:publisher" content="https://runailocal.com" />
+
+<!-- Open Graph Article-specific Tags -->
+<meta
+  property="og:article:author"
+  content="{{ article.author.first_name }} {{ article.author.last_name }}"
+/>
+<meta property="og:article:published_time" content="{{ article.created_at }}" />
+<meta
+  property="og:article:modified_time"
+  content="{{ article.updated_at|default(article.created_at) }}"
+/>
+{% endblock %} {% block content %}
 <div class="post-header-section">
   <div
     class="dark-blue-hue"
@@ -8,7 +137,7 @@ Local{% endblock %} {% block content %}
   <img
     src="{{ article.image }}"
     loading="lazy"
-    alt="{{ article.title }}"
+    alt="{{ article.name }}"
     sizes="100vw"
     class="post-header-img"
   />
@@ -21,66 +150,66 @@ Local{% endblock %} {% block content %}
         <div class="dy-category">{{ article.category.name }}</div>
       </div>
       <h2 class="featured-post-title">
-        {{ article.title|default('') }} {{ article.name|default('') }}
+        {{ article.name|default('') }} {{ article.name|default('') }}
       </h2>
       <div class="flex sp-between">
-      <div class="flex y-center gap-12">
-        <div class="large-text">{{ article.created_at | load_datetime | strftime("%B%d, %Y") }}</div>
-        <div class="circle"></div>
-        <div class="large-text">
-          <span class="dy-read-time-count">{{ article.read_time }}</span> minutes to
-          read
+        <div class="flex y-center gap-12">
+          <div class="large-text">
+            {{ article.created_at | load_datetime | strftime("%B%d, %Y") }}
+          </div>
+          <div class="circle"></div>
+          <div class="large-text">
+            <span class="dy-read-time-count">{{ article.read_time }}</span>
+            minutes to read
+          </div>
         </div>
-        
-      </div>
-      <!-- Article actions -->
-      <div class="article-actions">
-        <div class="flex sp-between">
-          <div class="article-small-info-wrap">
+        <!-- Article actions -->
+        <div class="article-actions">
+          <div class="flex sp-between">
+            <div class="article-small-info-wrap">
+              <button
+                title="like Article"
+                class="icon-button like-btn"
+                style="width: max-content; gap: 4px"
+                onclick="likeArticle({{ article.id }})"
+              >
+                <img
+                  src="{{url_for('static', filename='icons/Like.svg')}}"
+                  loading="lazy"
+                  alt="Like"
+                />
+                <div class="small-text" style="white-space: nowrap">
+                  <span class="dy-like-count">{{ article.likes }}</span> Likes
+                </div>
+              </button>
+            </div>
+
             <button
-              title="like Article"
-              class="icon-button like-btn"
-              style="width: max-content; gap: 4px;"
-              onclick="likeArticle({{ article.id }})"
+              class="icon-button bookmark-btn {{ 'active' if is_bookmarked else '' }}"
+              data-article-id="{{ article.id }}"
+              onclick="bookmarkArticle('{{ article.id }}')"
+              title="Save to bookmark"
             >
               <img
-                src="{{url_for('static', filename='icons/Like.svg')}}"
+                src="{{url_for('static', filename='icons/saved.svg') if is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
-                alt="Like"
+                alt="add to bookmark"
               />
-              <div class="small-text" style="white-space: nowrap;">
-                <span class="dy-like-count">{{ article.likes }}</span> Likes
-              </div>
             </button>
-            
+            <button
+              class="icon-button"
+              data-article-slug="{{ article.slug }}"
+              title="Share the Article"
+            >
+              <img
+                src="{{url_for('static', filename='icons/share.svg')}}"
+                loading="lazy"
+                alt="Share the article"
+              />
+            </button>
           </div>
-
-          <button
-            class="icon-button bookmark-btn {{ 'active' if is_bookmarked else '' }}"
-            data-article-id="{{ article.id }}"
-            onclick="bookmarkArticle('{{ article.id }}')"
-            title="Save to bookmark"
-          >
-            <img
-              src="{{url_for('static', filename='icons/saved.svg') if is_bookmarked else url_for('static', filename='icons/save.svg')}}"
-              loading="lazy"
-              alt="add to bookmark"
-            />
-          </button>
-          <button
-            class="icon-button"
-            data-article-slug="{{ article.slug }}"
-            title="Share the Article"
-          >
-            <img
-              src="{{url_for('static', filename='icons/share.svg')}}"
-              loading="lazy"
-              alt="Share the article"
-            />
-          </button>
         </div>
       </div>
-    </div>
     </div>
   </div>
 </div>
@@ -349,7 +478,7 @@ Local{% endblock %} {% block content %}
             <img
               src="{{ related_article.image }}"
               loading="lazy"
-              alt="{{ related_article.title }}"
+              alt="{{ related_article.name }}"
               class="article-thumbnail"
             />
             <div class="article-content-wrap">
@@ -384,7 +513,7 @@ Local{% endblock %} {% block content %}
                   </div>
                 </div>
               </div>
-              <h3 class="dy-post-title">{{ related_article.title }}</h3>
+              <h3 class="dy-post-title">{{ related_article.name }}</h3>
               <p class="dy-post-summary">{{ related_article.excerpt }}</p>
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
@@ -422,104 +551,106 @@ Local{% endblock %} {% block content %}
     </div>
   </div>
 </div>
-{% endif %}
-{% endblock %} {% block scripts %}
+{% endif %} {% endblock %} {% block scripts %}
 
 <script>
   function bookmarkArticle(articleId) {
-  // Get all bookmark buttons for this article (there might be multiple on the page)
-  const bookmarkBtns = document.querySelectorAll(
-    `.icon-button.bookmark-btn[data-article-id="${articleId}"]`
-  );
-  
-  // Check if any button has the active class - since we're using NodeList, we need to check individual elements
-  const firstButton = bookmarkBtns.length > 0 ? bookmarkBtns[0] : null;
-  const isBookmarked = firstButton ? firstButton.classList.contains("active") : false;
+    // Get all bookmark buttons for this article (there might be multiple on the page)
+    const bookmarkBtns = document.querySelectorAll(
+      `.icon-button.bookmark-btn[data-article-id="${articleId}"]`
+    );
 
-  // Use different endpoints for adding vs removing bookmarks
-  const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
+    // Check if any button has the active class - since we're using NodeList, we need to check individual elements
+    const firstButton = bookmarkBtns.length > 0 ? bookmarkBtns[0] : null;
+    const isBookmarked = firstButton
+      ? firstButton.classList.contains("active")
+      : false;
 
-  // Show loading state on the buttons
-  bookmarkBtns.forEach((btn) => {
-    // Store original image for later
-    const originalImg = btn.querySelector("img").src;
-    btn.setAttribute("data-original-img", originalImg);
+    // Use different endpoints for adding vs removing bookmarks
+    const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
 
-    // Add loading state
-    btn.classList.add("loading");
+    // Show loading state on the buttons
+    bookmarkBtns.forEach((btn) => {
+      // Store original image for later
+      const originalImg = btn.querySelector("img").src;
+      btn.setAttribute("data-original-img", originalImg);
 
-    // Disable the button during the request
-    btn.disabled = true;
-  });
+      // Add loading state
+      btn.classList.add("loading");
 
-  fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ article_id: articleId }),
-  })
-    .then((response) => {
-      if (!response.ok) {
-        return response.json().then((data) => {
-          throw new Error(data.message || "Failed to bookmark article");
-        });
-      }
-      return response.json();
+      // Disable the button during the request
+      btn.disabled = true;
+    });
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
     })
-    .then((data) => {
-      if (data.success) {
-        // Update UI based on bookmark status
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to bookmark article");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on bookmark status
+          bookmarkBtns.forEach((btn) => {
+            const imgElement = btn.querySelector("img");
+
+            if (data.action === "added") {
+              // Update to saved/filled icon
+              btn.classList.add("active");
+              imgElement.src = "/static/icons/saved.svg";
+
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article saved to bookmarks");
+              }
+            } else {
+              // Update to unsaved/outline icon
+              btn.classList.remove("active");
+              imgElement.src = "/static/icons/save.svg";
+
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article removed from bookmarks");
+              }
+            }
+          });
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message to user if the function exists
+        if (typeof showToast === "function") {
+          showToast(`Error: ${error.message}`, "error");
+        }
+
+        // Restore original button state
         bookmarkBtns.forEach((btn) => {
-          const imgElement = btn.querySelector("img");
-
-          if (data.action === "added") {
-            // Update to saved/filled icon
-            btn.classList.add("active");
-            imgElement.src = "/static/icons/saved.svg";
-
-            // Show a brief feedback message if the function exists
-            if (typeof showToast === 'function') {
-              showToast("Article saved to bookmarks");
-            }
-          } else {
-            // Update to unsaved/outline icon
-            btn.classList.remove("active");
-            imgElement.src = "/static/icons/save.svg";
-
-            // Show a brief feedback message if the function exists
-            if (typeof showToast === 'function') {
-              showToast("Article removed from bookmarks");
-            }
+          if (btn.hasAttribute("data-original-img")) {
+            btn.querySelector("img").src =
+              btn.getAttribute("data-original-img");
           }
         });
-      } else {
-        throw new Error(data.message || "Unknown error occurred");
-      }
-    })
-    .catch((error) => {
-      console.error("Error:", error);
-
-      // Show error message to user if the function exists
-      if (typeof showToast === 'function') {
-        showToast(`Error: ${error.message}`, "error");
-      }
-
-      // Restore original button state
-      bookmarkBtns.forEach((btn) => {
-        if (btn.hasAttribute("data-original-img")) {
-          btn.querySelector("img").src = btn.getAttribute("data-original-img");
-        }
+      })
+      .finally(() => {
+        // Remove loading state and re-enable buttons
+        bookmarkBtns.forEach((btn) => {
+          btn.classList.remove("loading");
+          btn.disabled = false;
+        });
       });
-    })
-    .finally(() => {
-      // Remove loading state and re-enable buttons
-      bookmarkBtns.forEach((btn) => {
-        btn.classList.remove("loading");
-        btn.disabled = false;
-      });
-    });
-}
+  }
 
   // Helper function to show toast notifications
   function showToast(message, type = "success") {

@@ -6,50 +6,30 @@
       {% block title %}RunAI Local - Latest AI News, Articles &amp; Insights{%
       endblock %}
     </title>
-    <meta
+    <!-- <meta
       content="Stay updated with the latest AI news, research, and local AI models. Explore expert articles, case studies, and insights from the AI industry on RunAI Local."
       name="description"
-    />
-    <meta
+    /> -->
+    <!-- <meta
       name="keywords"
       content="AI news, AI articles, AI research, local AI models, machine learning, deep learning, NLP, computer vision, AI insights"
-    />
-    <meta name="robots" content="index, follow" />
-    <meta name="author" content="RunAI Local" />
-    <link rel="canonical" href="https://runailocal.com/" />
-    <meta
+    /> -->
+    <!-- <meta name="robots" content="index, follow" /> -->
+    <!-- <meta name="author" content="RunAI Local" /> -->
+    <!-- <link rel="canonical" href="https://runailocal.com/" /> -->
+    <!-- <meta
       content="RunAI Local - Latest AI News, Articles &amp; Insights"
       property="og:title"
     />
     <meta
       content="Stay updated with the latest AI news, research, and local AI models. Explore expert articles, case studies, and insights from the AI industry on RunAI Local."
       property="og:description"
-    />
+    /> -->
     <meta
       content="{{url_for('static', filename='images/open graph.png')}}"
       property="og:image"
     />
-    <meta property="og:url" content="https://runailocal.com/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="RunAI Local" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      content="RunAI Local - Latest AI News, Articles &amp; Insights"
-      property="twitter:title"
-    />
-    <meta
-      content="Get the latest AI news, research, and insights. Discover how local AI models impact industries worldwide."
-      property="twitter:description"
-    />
-    <meta
-      content="{{url_for('static', filename='images/open graph.png')}}"
-      property="twitter:image"
-    />
-    <meta name="twitter:site" content="@runailocal" />
-
-    <meta property="og:type" content="website" />
-    <meta content="summary_large_image" name="twitter:card" />
+   
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <link
       href="{{ url_for('static', filename='css/global_style.css') }}"
@@ -61,21 +41,18 @@
       rel="stylesheet"
       type="text/css"
     />
-    <link
+    <!-- <link
       href="{{ url_for('static', filename='css/admin_styles.css') }}"
       rel="stylesheet"
       type="text/css"
-    />
-    <link
+    /> -->
+    <!-- <link
       href="https://cdn.quilljs.com/1.3.6/quill.snow.css"
       rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link
-      href="https://fonts.gstatic.com"
-      rel="preconnect"
-      crossorigin="anonymous"
-    />
+    /> -->
+    <!-- Font Preloads -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <script
       src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"
       type="text/javascript"
@@ -96,21 +73,6 @@
       })(window, document);
     </script>
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "NewsMediaOrganization",
-        "name": "RunAI Local",
-        "url": "https://runailocal.com/",
-        "logo": "https://runailocal.com/logo.png",
-        "description": "RunAI Local provides AI news, research, and insights with a focus on local models and global impact.",
-        "sameAs": [
-          "https://www.linkedin.com/company/runailocal",
-          "https://twitter.com/runailocal"
-        ]
-      }
-    </script>
-
     <link
       href="{{url_for('static', filename='images/fav-eun local ai.png')}}"
       rel="shortcut icon"
@@ -120,31 +82,7 @@
       href="{{url_for('static', filename='images/webclip-eun local ai.png')}}"
       rel="apple-touch-icon"
     />
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-    <script>
-      const swiperMulti = new Swiper(".swiper-container", {
-        loop: true,
-        speed: 100,
-        spaceBetween: 24,
-        //autoplay: {
-        // delay: 3000,
-        //},
-        navigation: {
-          nextEl: ".swiper-button-next",
-          prevEl: ".swiper-button-prev",
-        },
-        breakpoints: {
-          480: {
-            slidesPerView: 2,
-            spaceBetween: 20,
-          },
-          768: {
-            slidesPerView: 3,
-            spaceBetween: 25,
-          },
-        },
-      });
     </script>
     {% block head %}{% endblock %}
   </head>
