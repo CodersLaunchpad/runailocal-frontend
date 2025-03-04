@@ -164,7 +164,7 @@
     {% endblock %} {% include 'components/footer.html' %} {% block scripts %}
     <!-- Page-specific scripts go here -->
     {% endblock %}
-
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script>
       // Handle flash message close buttons
       document.addEventListener("DOMContentLoaded", function () {
