@@ -1,0 +1,740 @@
+{% extends "layout/base.html" %} {% block title %}Account Settings - RunAI
+Local{% endblock %} {% block head %} {{ super() }}
+<link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
+    />
+<style>
+  /* Custom styles for image upload and cropper */
+  .image-upload-container {
+    margin-bottom: 20px;
+  }
+
+  .image-preview {
+    max-width: 100%;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .cropper-container {
+    margin: 15px 0;
+    max-width: 100%;
+  }
+
+  /* Make sure the cropper is visible */
+  .cropper-container,
+  .cropper-wrap-box,
+  .cropper-canvas,
+  .cropper-drag-box,
+  .cropper-crop-box,
+  .cropper-face {
+    max-height: 400px !important;
+  }
+
+  .crop-btn {
+    background-color: #4285f4;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .img-container {
+    max-width: 100%;
+    max-height: 400px;
+    margin-bottom: 10px;
+  }
+
+  /* Make sure the image in the container has a proper height */
+  .img-container img {
+    display: block;
+    max-width: 100%;
+    max-height: 400px;
+  }
+
+  .upload-label {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #f1f1f1;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 5px;
+  }
+
+  .upload-label:hover {
+    background-color: #e0e0e0;
+  }
+
+  .cropped-preview {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #4285f4;
+    display: none;
+    margin-top: 10px;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 95%;
+    max-width: 800px;
+  }
+
+  .close-modal {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .close-modal:hover {
+    color: black;
+  }
+
+  .modal-buttons {
+    margin-top: 15px;
+    text-align: right;
+  }
+
+  .save-crop-btn,
+  .cancel-crop-btn {
+    padding: 8px 16px;
+    margin-left: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .save-crop-btn {
+    background-color: #4285f4;
+    color: white;
+  }
+
+  .cancel-crop-btn {
+    background-color: #f1f1f1;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="profile-section">
+  <div class="container profile">
+    <div class="profile-header-wrap">
+      <h2>Account Settings</h2>
+    </div>
+
+    <div class="settings-form-container">
+      <form
+        id="settings-form"
+        method="post"
+        action="{{ url_for('user.update_settings') }}"
+        class="w-form"
+      >
+        <div class="form-section">
+          <h3>Profile Information</h3>
+          <div class="flex gap-12 wrap">
+            <div class="general-input-wrap">
+              <img
+                src="{{ url_for('static', filename='icons/user.svg') }}"
+                loading="lazy"
+                alt=""
+              />
+              <input
+                class="comment-input w-input"
+                maxlength="256"
+                name="First-Name"
+                data-name="First Name"
+                placeholder="First Name"
+                type="text"
+                id="First-Name"
+                value="{{ user.first_name }}"
+              />
+            </div>
+            <div class="general-input-wrap">
+              <img
+                src="{{ url_for('static', filename='icons/user.svg') }}"
+                loading="lazy"
+                alt=""
+              />
+              <input
+                class="comment-input w-input"
+                maxlength="256"
+                name="Last-Name"
+                data-name="Last Name"
+                placeholder="Last Name"
+                type="text"
+                id="Last-Name"
+                value="{{ user.last_name }}"
+              />
+            </div>
+          </div>
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/at.svg') }}"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt=""
+            />
+            <input
+              class="comment-input w-input"
+              maxlength="256"
+              name="Username"
+              data-name="Username"
+              placeholder="Username"
+              type="text"
+              id="Username"
+              value="{{user.username}}"
+            />
+            <!-- This span will show the username availability status -->
+            <span
+              id="username-status"
+              style="font-size: 0.9em; margin-left: 8px; white-space: nowrap;"
+            ></span>
+          </div>
+
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/envelope.svg') }}"
+              width="24"
+              height="24"
+              loading="lazy"
+              alt=""
+            />
+            <input
+              class="comment-input w-input"
+              maxlength="256"
+              name="Email"
+              data-name="Email"
+              placeholder="Email"
+              type="email"
+              id="Email"
+              value="{{ user.email }}"
+            />
+            <!-- This span will show the email availability status -->
+            <span
+              id="email-status"
+              style="font-size: 0.9em; margin-left: 8px; white-space: nowrap;"
+            ></span>
+          </div>
+
+          <!-- Profile picture and crop -->
+          <!-- Profile Picture Upload and Crop Section -->
+          <div class="image-upload-container">
+            <div class="general-input-wrap">
+              <img
+                src="{{ url_for('static', filename='icons/image.svg') }}"
+                loading="lazy"
+                alt="profile picture"
+              />
+              <label for="profile-picture" class="upload-label"
+                >Choose Profile Picture</label
+              >
+              <input
+                type="file"
+                id="profile-picture"
+                accept="image/*"
+                style="display: none"
+              />
+            </div>
+            <div class="cropped-image-container">
+              <img
+                id="cropped-preview"
+                class="cropped-preview"
+                alt="Cropped Preview"
+              />
+            </div>
+            <!-- Hidden input to store base64 image data -->
+            <input
+              type="hidden"
+              id="profile-picture-data"
+              name="profile-picture-data"
+            />
+          </div>
+        </div>
+        <!-- <div class="general-input-wrap">
+            <img
+              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e0fc63b5e8d2d5b00_Image.svg"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt=""
+            />
+            <input
+              class="text-field w-input"
+              maxlength="256"
+              name="profile_picture"
+              placeholder="Profile Picture URL"
+              type="text"
+              id="profile_picture"
+              value="{{ user.profile_picture }}"
+            />
+          </div>
+        </div> -->
+
+        <div class="form-section">
+          <h3>Password</h3>
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/lock.svg') }}"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt=""
+            />
+            <input
+              class="text-field w-input"
+              maxlength="256"
+              name="current_password"
+              placeholder="Current Password"
+              type="password"
+              id="current_password"
+            />
+          </div>
+
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/lock.svg') }}"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt=""
+            />
+            <input
+              class="text-field w-input"
+              maxlength="256"
+              name="new_password"
+              placeholder="New Password"
+              type="password"
+              id="new_password"
+            />
+          </div>
+
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/lock.svg') }}"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt=""
+            />
+            <input
+              class="text-field w-input"
+              maxlength="256"
+              name="confirm_password"
+              placeholder="Confirm New Password"
+              type="password"
+              id="confirm_password"
+            />
+          </div>
+        </div>
+
+        <div class="form-section">
+          <button type="submit" class="auth-primary-btn w-button">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Image Cropping Modal -->
+<div id="cropModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal">&times;</span>
+    <h3>Crop Profile Picture</h3>
+    <p>
+      Drag to position and use controls to zoom. The image will be cropped to a
+      square (1:1 ratio).
+    </p>
+    <div class="img-container">
+      <img id="image-to-crop" src="" alt="Image to crop" />
+    </div>
+    <div class="crop-controls" style="margin: 10px 0">
+      <button
+        type="button"
+        class="button"
+        id="zoom-in"
+        style="margin-right: 5px"
+      >
+        <img
+          src="{{ url_for('static', filename='icons/zoom-in.svg') }}"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Zoom In
+      </button>
+      <button
+        type="button"
+        class="button"
+        id="zoom-out"
+        style="margin-right: 5px"
+      >
+        <img
+          src="{{ url_for('static', filename='icons/zoom-out.svg') }}"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Zoom Out
+      </button>
+      <button
+        type="button"
+        class="button"
+        id="rotate-left"
+        style="margin-right: 5px"
+      >
+        <img
+          src="{{ url_for('static', filename='icons/rotate-left.svg') }}"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Rotate Left
+      </button>
+      <button type="button" class="button" id="rotate-right">
+        <img
+          src="{{ url_for('static', filename='icons/rotate-right.svg') }}"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Rotate Right
+      </button>
+    </div>
+    <div class="modal-buttons">
+      <button class="cancel-crop-btn button">Cancel</button>
+      <button class="save-crop-btn auth-primary-btn small w-button">
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script>
+  // document.addEventListener("DOMContentLoaded", function () {
+  //   const form = document.getElementById("settings-form");
+  //   form.addEventListener("submit", function (event) {
+  //     const newPassword = document.getElementById("new_password").value;
+  //     const confirmPassword = document.getElementById("confirm_password").value;
+
+  //     if (newPassword && newPassword !== confirmPassword) {
+  //       event.preventDefault();
+  //       alert("New passwords do not match!");
+  //     }
+  //   });
+  // });
+</script>
+<script>
+  function toggleButtonState(button, isLoading, loadingText) {
+        if (isLoading) {
+          button.disabled = true;
+          button.dataset.originalText = button.value;
+          button.value = loadingText || "Please wait...";
+        } else {
+          button.disabled = false;
+          button.value = button.dataset.originalText || "Register";
+        }
+      }
+
+      // Debounce function to limit the rate of API calls on keyup events
+      function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+      }
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("settings-form");
+    if (!form) return;
+
+    // --- Image Upload and Cropping Code ---
+    const fileInput = document.getElementById("profile-picture");
+    const croppedPreview = document.getElementById("cropped-preview");
+    const cropModal = document.getElementById("cropModal");
+    const imageToCrop = document.getElementById("image-to-crop");
+    const closeModalBtn = document.querySelector(".close-modal");
+    const saveCropBtn = document.querySelector(".save-crop-btn");
+    const cancelCropBtn = document.querySelector(".cancel-crop-btn");
+    const profilePictureData = document.getElementById("profile-picture-data");
+
+    let cropper;
+
+    // Open the modal when an image is selected
+    fileInput.addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Check if file is an image
+      if (!file.type.match("image.*")) {
+        alert("Please select an image file");
+        return;
+      }
+
+      // Create a FileReader to read the image
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        // Set the image source
+        imageToCrop.src = e.target.result;
+
+        // Open the modal
+        cropModal.style.display = "block";
+
+        // Give a small delay to ensure the modal is fully visible before initializing cropper
+        setTimeout(function () {
+          // Destroy existing cropper if it exists
+          if (cropper) {
+            cropper.destroy();
+          }
+
+          // Initialize cropper with 1:1 aspect ratio
+          cropper = new Cropper(imageToCrop, {
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: "move",
+            autoCropArea: 0.8,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: true,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: false,
+            ready: function () {
+              console.log("Cropper is ready");
+              // Force a small resize to ensure the crop box is visible
+              window.dispatchEvent(new Event("resize"));
+            },
+          });
+        }, 300);
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    // Close the modal and reset when clicking close button or cancel
+    function closeModal() {
+      cropModal.style.display = "none";
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelCropBtn.addEventListener("click", closeModal);
+
+    // Add event listeners for the crop controls
+    document.getElementById("zoom-in").addEventListener("click", function () {
+      cropper.zoom(0.1);
+    });
+
+    document.getElementById("zoom-out").addEventListener("click", function () {
+      cropper.zoom(-0.1);
+    });
+
+    document
+      .getElementById("rotate-left")
+      .addEventListener("click", function () {
+        cropper.rotate(-90);
+      });
+
+    document
+      .getElementById("rotate-right")
+      .addEventListener("click", function () {
+        cropper.rotate(90);
+      });
+
+    // Handle saving the cropped image
+    saveCropBtn.addEventListener("click", function () {
+      if (!cropper) return;
+
+      // Get the cropped canvas
+      const canvas = cropper.getCroppedCanvas({
+        width: 300,
+        height: 300,
+        minWidth: 256,
+        minHeight: 256,
+        maxWidth: 4096,
+        maxHeight: 4096,
+        fillColor: "#fff",
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: "high",
+      });
+
+      // Convert canvas to base64 string
+      const croppedImageData = canvas.toDataURL("image/jpeg", 0.8);
+
+      // Update hidden input with base64 data
+      profilePictureData.value = croppedImageData;
+
+      // Display the cropped image
+      croppedPreview.src = croppedImageData;
+      croppedPreview.style.display = "block";
+
+      // Close the modal
+      closeModal();
+    });
+
+    // --- End Image Upload and Cropping Code ---
+
+    // --- Availability Check Code ---
+    const usernameInput = document.getElementById("Username");
+    const emailInput = document.getElementById("Email");
+    const usernameStatus = document.getElementById("username-status");
+    const emailStatus = document.getElementById("email-status");
+
+    // Helper function to check availability
+    function checkAvailability(checkType, value, statusElem) {
+      // Clear status if value is empty
+      if (!value.trim()) {
+        statusElem.textContent = "";
+        return;
+      }
+      fetch(
+        `/auth/check-availability?check_type=${checkType}&value=${encodeURIComponent(
+          value
+        )}`
+      )
+        .then((response) => response.json())
+        .then((data) => {
+          if (checkType === "username" && value != "{{user.username}}") {
+          statusElem.textContent = data.message;
+          statusElem.style.color = data.available ? "green" : "red";
+          }
+          else if (checkType === "useremail" && value != "{{user.email}}") {
+          statusElem.textContent = data.message;
+          statusElem.style.color = data.available ? "green" : "red";
+          } else {
+            statusElem.textContent = '';
+          }
+        })
+        .catch((err) => {
+          statusElem.textContent = "Error checking availability";
+          statusElem.style.color = "red";
+        });
+    }
+
+    // Add event listeners with debouncing (500ms)
+    usernameInput.addEventListener(
+      "keyup",
+      debounce(function (e) {
+        checkAvailability("username", e.target.value, usernameStatus);
+      }, 500)
+    );
+
+    emailInput.addEventListener(
+      "keyup",
+      debounce(function (e) {
+        checkAvailability("useremail", e.target.value, emailStatus);
+      }, 500)
+    );
+
+    // --- End Availability Check Code ---
+
+    // Registration form submit handling
+    // const submitButton = form.querySelector('input[type="submit"]');
+
+    // form.addEventListener("submit", function (event) {
+    //   event.preventDefault();
+
+    //   // Disable the submit button and update text
+    //   toggleButtonState(submitButton, true, "saving ...");
+
+    //   // Gather form data
+    //   const formData = {
+    //     firstName: document.getElementById("First-Name").value,
+    //     lastName: document.getElementById("Last-Name").value,
+    //     username: usernameInput.value,
+    //     email: emailInput.value,
+    //     dob: document.getElementById('DOB').value,
+    //     region: document.getElementById("Region").value,
+    //     password: document.getElementById("Password").value,
+    //     confirmedPassword:
+    //       document.getElementById("Confirm-Password").value,
+    //     profilePicture: profilePictureData.value || null, // Include the base64 image data
+    //   };
+
+    //   // Check if passwords match
+    //   if (formData.password !== formData.confirmedPassword) {
+    //     const errorMessage = document.querySelector(".w-form-fail");
+    //     const errorText = errorMessage.querySelector("div");
+    //     if (errorMessage && errorText) {
+    //       errorText.textContent = "Passwords do not match.";
+    //       errorMessage.style.display = "block";
+    //     }
+    //     toggleButtonState(submitButton, false);
+    //     return;
+    //   }
+
+    //   // Send fetch request to your Flask backend for registration
+    //   fetch("/auth/register", {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    //     body: JSON.stringify(formData),
+    //     credentials: "same-origin",
+    //   })
+    //     .then((response) => {
+    //       if (!response.ok) {
+    //         return response.json().then((data) => {
+    //           throw new Error(data.error || "Registration failed");
+    //         });
+    //       }
+    //       return response.json();
+    //     })
+    //     .then((data) => {
+    //       if (data.success) {
+    //         const successMessage = document.querySelector(".w-form-done");
+    //         const formBlock = document.querySelector(".auth-form-section");
+    //         if (successMessage && formBlock) {
+    //           formBlock.style.display = "none";
+    //           successMessage.style.display = "block";
+    //         }
+    //         setTimeout(function () {
+    //           window.location.href = "/";
+    //         }, 1500);
+    //       } else {
+    //         throw new Error(data.error || "Registration failed");
+    //       }
+    //     })
+    //     .catch((error) => {
+    //       console.error("Registration error:", error);
+    //       const errorMessage = document.querySelector(".w-form-fail");
+    //       const errorText = errorMessage.querySelector("div");
+    //       if (errorMessage && errorText) {
+    //         errorText.textContent =
+    //           error.message || "Something went wrong while registering.";
+    //         errorMessage.style.display = "block";
+    //       }
+    //     })
+    //     .finally(() => {
+    //       toggleButtonState(submitButton, false);
+    //     });
+    // });
+  });
+</script>
+{% endblock %}

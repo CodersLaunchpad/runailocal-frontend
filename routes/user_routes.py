@@ -217,7 +217,7 @@ def author(author_id):
             flash('Error loading author profile. Please try again later.', 'error')
             return redirect(url_for('article.home'))
 
-@user_blueprint.route('/settings', methods=['GET', 'POST'])
+@user_blueprint.route('/edit-profile', methods=['GET', 'POST'])
 def settings_page():
     if not is_logged_in():
         return redirect(url_for('auth.login'))
@@ -234,7 +234,7 @@ def settings_page():
         flash('Profile updated successfully', 'success')
         return redirect(url_for('user.profile'))
     
-    return render_template('settings.html', user=current_user, current_user=current_user)
+    return render_template('edit_profile.html', user=current_user, current_user=current_user)
 
 @user_blueprint.route('/update_settings', methods=['POST'])
 def update_settings():
