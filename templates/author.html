@@ -231,7 +231,7 @@ block head %} {{ super() }}
             <div class="post-grid">
               {% for article in articles %}
               <a
-                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
+                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
                 class="article-grid-card"
               >
                 <img

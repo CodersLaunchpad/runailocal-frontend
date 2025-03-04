@@ -1,17 +1,16 @@
-{% extends "layout/base.html" %}
-{% from 'components/profile_image.html' import render_profile_image %}
-
-{% block title %}{{ user.username|default('User') }} - Profile | RunAI Local{% endblock %}
-
-{% block content %}
+{% extends "layout/base.html" %} {% from 'components/profile_image.html' import
+render_profile_image %} {% block title %}{{ user.username|default('User') }} -
+Profile | RunAI Local{% endblock %} {% block content %}
 <div class="profile-section">
   <div class="container profile">
     <div class="profile-header-wrap">
       <div class="flex y-center gap-12">
-        {% if user %}
-        {{ render_profile_image(user, class="dy-profile-pic", width=80, height=80) }}
+        {% if user %} {{ render_profile_image(user, class="dy-profile-pic",
+        width=80, height=80) }}
         <div>
-          <h2>{{ user.first_name|default('') }} {{ user.last_name|default('') }}</h2>
+          <h2>
+            {{ user.first_name|default('') }} {{ user.last_name|default('') }}
+          </h2>
           <div class="flex y-center">
             <div class="username">
               @<span>{{ user.username|default('user') }}</span>
@@ -20,8 +19,14 @@
           </div>
         </div>
         {% else %}
-        <img src="{{ url_for('static', filename='images/default-profile.jpg') }}" loading="lazy" width="80" height="80"
-          alt="User" class="dy-profile-pic" />
+        <img
+          src="{{ url_for('static', filename='images/default-profile.jpg') }}"
+          loading="lazy"
+          width="80"
+          height="80"
+          alt="User"
+          class="dy-profile-pic"
+        />
         <div>
           <h2>User</h2>
           <div class="flex y-center">
@@ -39,11 +44,15 @@
         <div class="small-text">Articles</div>
       </div>
       <div class="stat">
-        <div class="dy-follower-count">{{ (user.follower_count|default('0')) }}</div>
+        <div class="dy-follower-count">
+          {{ (user.follower_count|default('0')) }}
+        </div>
         <div class="small-text">Followers</div>
       </div>
       <div class="stat">
-        <div class="dy-following-count">{{ (user.following_count|default(0)) }}</div>
+        <div class="dy-following-count">
+          {{ (user.following_count|default(0)) }}
+        </div>
         <div class="small-text">Following</div>
       </div>
     </div>
@@ -52,17 +61,41 @@
     <div class="tab-container">
       <div class="w-tabs">
         <div class="profile-post-tab-menu w-tab-menu">
-          <a class="profile-posts-tab-button w-inline-block w-tab-link w--current" data-tab="articles">
-            <img src="{{ url_for('static', filename='icons/grid.svg') }}" width="16" height="16" alt="" />
+          <a
+            class="profile-posts-tab-button w-inline-block w-tab-link w--current"
+            data-tab="articles"
+          >
+            <img
+              src="{{ url_for('static', filename='icons/grid.svg') }}"
+              width="16"
+              height="16"
+              alt=""
+            />
             <div>Articles</div>
           </a>
           {% if is_own_profile %}
-          <a class="profile-posts-tab-button w-inline-block w-tab-link" data-tab="bookmarks">
-            <img src="{{ url_for('static', filename='icons/save.svg') }}" width="16" height="16" alt="" />
+          <a
+            class="profile-posts-tab-button w-inline-block w-tab-link"
+            data-tab="bookmarks"
+          >
+            <img
+              src="{{ url_for('static', filename='icons/save.svg') }}"
+              width="16"
+              height="16"
+              alt=""
+            />
             <div>Bookmarks</div>
           </a>
-          <a class="profile-posts-tab-button w-inline-block w-tab-link" data-tab="draft">
-            <img src="{{ url_for('static', filename='icons/draft.svg') }}" width="16" height="16" alt="" />
+          <a
+            class="profile-posts-tab-button w-inline-block w-tab-link"
+            data-tab="draft"
+          >
+            <img
+              src="{{ url_for('static', filename='icons/draft.svg') }}"
+              width="16"
+              height="16"
+              alt=""
+            />
             <div>Drafts</div>
           </a>
           {% endif %}
@@ -74,21 +107,35 @@
             {% if user_articles and user_articles|length > 0 %}
             <div class="post-grid">
               {% for article in user_articles %}
-              <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}" class="article-grid-card">
-                <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
-                  loading="lazy" alt="{{ article.name|default('Article') }}" class="profile-grid-post-bg" />
+              <a
+                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+                class="article-grid-card"
+              >
+                <img
+                  src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                  loading="lazy"
+                  alt="{{ article.name|default('Article') }}"
+                  class="profile-grid-post-bg"
+                />
                 <div class="dark-blue-hue _100">
                   <div class="top-left-flex">
-                    <div style="background-color: {{ article.category.color|default('#b8e986') }}"
-                      class="category-wrap">
-                      <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                    <div
+                      style="background-color: {{ article.category.color|default('#b8e986') }}"
+                      class="category-wrap"
+                    >
+                      <div class="dy-category">
+                        {{ article.category.name|default('Category') }}
+                      </div>
                     </div>
                   </div>
                   <div class="content-wrap">
-                    <h3 class="profile-post-grid-title">{{ article.name|default('Article Title') }}</h3>
+                    <h3 class="profile-post-grid-title">
+                      {{ article.name|default('Article Title') }}
+                    </h3>
                     <div class="flex y-center">
                       <div class="small-text white">
-                        {{ article.created_at | load_datetime | strftime("%B %d, %Y %I:%M %p") }}
+                        {{ article.created_at | load_datetime | strftime("%B %d,
+                        %Y %I:%M %p") }}
                       </div>
                       <div class="circle small"></div>
                       <div class="small-text white">
@@ -110,25 +157,43 @@
 
           <!-- Bookmarks Tab (Only visible to profile owner) -->
           {% if is_own_profile %}
-          <div class="w-tab-pane" data-tab-content="bookmarks" style="display: none;">
+          <div
+            class="w-tab-pane"
+            data-tab-content="bookmarks"
+            style="display: none"
+          >
             {% if bookmarked_articles and bookmarked_articles|length > 0 %}
             <div class="post-grid">
               {% for article in bookmarked_articles %}
-              <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}" class="article-grid-card">
-                <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
-                  loading="lazy" alt="{{ article.name|default('Article') }}" class="profile-grid-post-bg" />
+              <a
+                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+                class="article-grid-card"
+              >
+                <img
+                  src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                  loading="lazy"
+                  alt="{{ article.name|default('Article') }}"
+                  class="profile-grid-post-bg"
+                />
                 <div class="dark-blue-hue _100">
                   <div class="top-left-flex">
-                    <div style="background-color: {{ article.category.color|default('#b8e986') }}"
-                      class="category-wrap">
-                      <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                    <div
+                      style="background-color: {{ article.category.color|default('#b8e986') }}"
+                      class="category-wrap"
+                    >
+                      <div class="dy-category">
+                        {{ article.category.name|default('Category') }}
+                      </div>
                     </div>
                   </div>
                   <div class="content-wrap">
-                    <h3 class="profile-post-grid-title">{{ article.name|default('Article Title') }}</h3>
+                    <h3 class="profile-post-grid-title">
+                      {{ article.name|default('Article Title') }}
+                    </h3>
                     <div class="flex y-center">
                       <div class="small-text white">
-                        {{ article.date.strftime('%B %d, %Y')|default('Date unavailable') }}
+                        {{ article.date.strftime('%B %d, %Y')|default('Date
+                        unavailable') }}
                       </div>
                       <div class="circle small"></div>
                       <div class="small-text white">
@@ -155,21 +220,35 @@
             {% if drafts and drafts|length > 0 %}
             <div class="post-grid">
               {% for article in drafts %}
-              <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}" class="article-grid-card">
-                <img src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
-                  loading="lazy" alt="{{ article.name|default('Article') }}" class="profile-grid-post-bg" />
+              <a
+                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+                class="article-grid-card"
+              >
+                <img
+                  src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                  loading="lazy"
+                  alt="{{ article.name|default('Article') }}"
+                  class="profile-grid-post-bg"
+                />
                 <div class="dark-blue-hue _100">
                   <div class="top-left-flex">
-                    <div style="background-color: {{ article.category.color|default('#b8e986') }}"
-                      class="category-wrap">
-                      <div class="dy-category">{{ article.category.name|default('Category') }}</div>
+                    <div
+                      style="background-color: {{ article.category.color|default('#b8e986') }}"
+                      class="category-wrap"
+                    >
+                      <div class="dy-category">
+                        {{ article.category.name|default('Category') }}
+                      </div>
                     </div>
                   </div>
                   <div class="content-wrap">
-                    <h3 class="profile-post-grid-title">{{ article.name|default('Article Title') }}</h3>
+                    <h3 class="profile-post-grid-title">
+                      {{ article.name|default('Article Title') }}
+                    </h3>
                     <div class="flex y-center">
                       <div class="small-text white">
-                        {{ article.created_at | load_datetime | strftime("%B %d, %Y %I:%M %p") }}
+                        {{ article.created_at | load_datetime | strftime("%B %d,
+                        %Y %I:%M %p") }}
                       </div>
                       <div class="circle small"></div>
                       <div class="small-text white">
@@ -203,59 +282,81 @@
     </div>
     <div class="modal-body">
       <div id="user-list-container">
-        <div id="empty-state" class="empty-state" style="display: none;">
+        <div id="empty-state" class="empty-state" style="display: none">
           <p id="empty-state-text">No users found</p>
         </div>
-        <div id="followers-list" class="user-list" style="display: none;">
-          {% if user.followers is defined and user.followers|length > 0 %}
-            {% for follower in user.followers %}
-            <div class="user-item">
-              <a href="{{ url_for('user.author', author_id=follower.username) }}" class="user-item-link flex y-center gap-12">
-                <img src="{{ follower.profile_picture_base64 }}" alt="{{ follower.username }}" class="user-avatar" width="48" height="48">
-                <div class="user-info">
-                  <h4 class="user-name">{{ follower.first_name|default('') }} {{ follower.last_name|default('') }}</h4>
-                  <p class="user-username">@{{ follower.username }}</p>
-                </div>
-              </a>
-              {% if current_user and current_user.id != follower.id %}
-              <button 
-                class="follow-btn primary-btn small {% if follower.is_following %}followed{% endif %}" 
-                data-user-id="{{ follower.id }}"
-                onclick="toggleFollow('{{ follower.id }}', this)">
-                {{ 'Following' if follower.is_following else 'Follow' }}
-              </button>
-              {% endif %}
-            </div>
-            {% endfor %}
-          {% else %}
-            <!-- Empty state will be shown via JavaScript -->
+        <div id="followers-list" class="user-list" style="display: none">
+          {% if user.followers is defined and user.followers|length > 0 %} {%
+          for follower in user.followers %}
+          <div class="user-item">
+            <a
+              href="{{ url_for('user.author', author_id=follower.username) }}"
+              class="user-item-link flex y-center gap-12"
+            >
+              <img
+                src="{{ follower.profile_picture_base64 }}"
+                alt="{{ follower.username }}"
+                class="user-avatar"
+                width="48"
+                height="48"
+              />
+              <div class="user-info">
+                <h4 class="user-name">
+                  {{ follower.first_name|default('') }} {{
+                  follower.last_name|default('') }}
+                </h4>
+                <p class="user-username">@{{ follower.username }}</p>
+              </div>
+            </a>
+            {% if current_user and current_user.id != follower.id %}
+            <button
+              class="follow-btn primary-btn small {% if follower.is_following %}followed{% endif %}"
+              data-user-id="{{ follower.id }}"
+              onclick="toggleFollow('{{ follower.id }}', this)"
+            >
+              {{ 'Following' if follower.is_following else 'Follow' }}
+            </button>
+            {% endif %}
+          </div>
+          {% endfor %} {% else %}
+          <!-- Empty state will be shown via JavaScript -->
           {% endif %}
-        </div>      
-        <div id="following-list" class="user-list" style="display: none;">
-          {% if user.following is defined and user.following|length > 0 %}
-            {% for followed in user.following %}
-            <div class="user-item">
-              
-              <a href="{{ url_for('user.author', author_id=followed.username) }}" class="user-item-link flex y-center gap-12">
-                <img src="{{ followed.profile_picture_base64 }}" alt="{{ followed.username }}" class="user-avatar" width="48" height="48">
-                <div class="user-info">
-                  <h4 class="user-name">{{ followed.first_name|default('') }} {{ followed.last_name|default('') }}</h4>
-                  <p class="user-username">@{{ followed.username }}</p>
-                </div>
-              </a>
-              {% if current_user and current_user.id != followed.id %}
-              <button 
-                class="follow-btn primary-btn small {% if followed.is_following %}followed{% endif %}" 
-                data-user-id="{{ followed.id }}"
-                onclick="toggleFollow('{{ followed.id }}', this)">
-                Following
-                
-              </button>
-              {% endif %}
-            </div>
-            {% endfor %}
-          {% else %}
-            <!-- Empty state will be shown via JavaScript -->
+        </div>
+        <div id="following-list" class="user-list" style="display: none">
+          {% if user.following is defined and user.following|length > 0 %} {%
+          for followed in user.following %}
+          <div class="user-item">
+            <a
+              href="{{ url_for('user.author', author_id=followed.username) }}"
+              class="user-item-link flex y-center gap-12"
+            >
+              <img
+                src="{{ followed.profile_picture_base64 }}"
+                alt="{{ followed.username }}"
+                class="user-avatar"
+                width="48"
+                height="48"
+              />
+              <div class="user-info">
+                <h4 class="user-name">
+                  {{ followed.first_name|default('') }} {{
+                  followed.last_name|default('') }}
+                </h4>
+                <p class="user-username">@{{ followed.username }}</p>
+              </div>
+            </a>
+            {% if current_user and current_user.id != followed.id %}
+            <button
+              class="follow-btn primary-btn small {% if followed.is_following %}followed{% endif %}"
+              data-user-id="{{ followed.id }}"
+              onclick="toggleFollow('{{ followed.id }}', this)"
+            >
+              Following
+            </button>
+            {% endif %}
+          </div>
+          {% endfor %} {% else %}
+          <!-- Empty state will be shown via JavaScript -->
           {% endif %}
         </div>
       </div>
@@ -383,34 +484,32 @@
     color: var(--dark-blue);
   }
 </style>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener("DOMContentLoaded", function () {
     // Tab switching functionality
-    const tabButtons = document.querySelectorAll('.profile-posts-tab-button');
-    const tabContents = document.querySelectorAll('.w-tab-pane');
+    const tabButtons = document.querySelectorAll(".profile-posts-tab-button");
+    const tabContents = document.querySelectorAll(".w-tab-pane");
 
-    tabButtons.forEach(button => {
-      button.addEventListener('click', function () {
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", function () {
         // Get the tab to show
-        const tabToShow = this.getAttribute('data-tab');
+        const tabToShow = this.getAttribute("data-tab");
 
         // Update active tab button
-        tabButtons.forEach(btn => {
-          btn.classList.remove('w--current');
+        tabButtons.forEach((btn) => {
+          btn.classList.remove("w--current");
         });
-        this.classList.add('w--current');
+        this.classList.add("w--current");
 
         // Show the corresponding tab content
-        tabContents.forEach(content => {
-          if (content.getAttribute('data-tab-content') === tabToShow) {
-            content.style.display = 'block';
-            content.classList.add('w--tab-active');
+        tabContents.forEach((content) => {
+          if (content.getAttribute("data-tab-content") === tabToShow) {
+            content.style.display = "block";
+            content.classList.add("w--tab-active");
           } else {
-            content.style.display = 'none';
-            content.classList.remove('w--tab-active');
+            content.style.display = "none";
+            content.classList.remove("w--tab-active");
           }
         });
       });
@@ -418,127 +517,128 @@
   });
 </script>
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-  // Get modal elements
-  const modal = document.getElementById('follower-modal');
-  const modalTitle = document.getElementById('modal-title');
-  const closeModal = document.querySelector('.close-modal');
-  const emptyState = document.getElementById('empty-state');
-  const emptyStateText = document.getElementById('empty-state-text');
-  const followersList = document.getElementById('followers-list');
-  const followingList = document.getElementById('following-list');
+  document.addEventListener("DOMContentLoaded", function () {
+    // Get modal elements
+    const modal = document.getElementById("follower-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const closeModal = document.querySelector(".close-modal");
+    const emptyState = document.getElementById("empty-state");
+    const emptyStateText = document.getElementById("empty-state-text");
+    const followersList = document.getElementById("followers-list");
+    const followingList = document.getElementById("following-list");
 
-  // Get follower/following count elements and add click event listeners
-  const followerCountEl = document.querySelector('.dy-follower-count');
-  const followingCountEl = document.querySelector('.dy-following-count');
+    // Get follower/following count elements and add click event listeners
+    const followerCountEl = document.querySelector(".dy-follower-count");
+    const followingCountEl = document.querySelector(".dy-following-count");
 
-  if (followerCountEl) {
-    followerCountEl.parentElement.style.cursor = 'pointer';
-    followerCountEl.parentElement.addEventListener('click', function() {
-      openModal('followers');
-    });
-  }
-
-  if (followingCountEl) {
-    followingCountEl.parentElement.style.cursor = 'pointer';
-    followingCountEl.parentElement.addEventListener('click', function() {
-      openModal('following');
-    });
-  }
-
-  // Close modal when clicking the X button
-  closeModal.addEventListener('click', function() {
-    modal.style.display = 'none';
-  });
-
-  // Close modal when clicking outside the modal content
-  window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      modal.style.display = 'none';
+    if (followerCountEl) {
+      followerCountEl.parentElement.style.cursor = "pointer";
+      followerCountEl.parentElement.addEventListener("click", function () {
+        openModal("followers");
+      });
     }
-  });
 
-  // Function to open modal and show appropriate list
-  function openModal(type) {
-    // Update modal title
-    modalTitle.textContent = type === 'followers' ? 'Followers' : 'Following';
-    
-    // Show modal
-    modal.style.display = 'block';
-    
-    // Hide both lists initially
-    followersList.style.display = 'none';
-    followingList.style.display = 'none';
-    
-    // Show appropriate list based on type
-    if (type === 'followers') {
-      // Check if there are any followers
-      if (followersList.children.length > 0) {
-        followersList.style.display = 'flex';
-        emptyState.style.display = 'none';
-      } else {
-        followersList.style.display = 'none';
-        emptyState.style.display = 'block';
-        emptyStateText.textContent = 'No followers yet';
-      }
-    } else {
-      // Check if following anyone
-      if (followingList.children.length > 0) {
-        followingList.style.display = 'flex';
-        emptyState.style.display = 'none';
-      } else {
-        followingList.style.display = 'none';
-        emptyState.style.display = 'block';
-        emptyStateText.textContent = 'Not following anyone yet';
-      }
+    if (followingCountEl) {
+      followingCountEl.parentElement.style.cursor = "pointer";
+      followingCountEl.parentElement.addEventListener("click", function () {
+        openModal("following");
+      });
     }
-  }
-});
 
-// Function to toggle follow status
-function toggleFollow(userId, button) {
-  // Show loading state
-  const originalText = button.textContent;
-  button.textContent = '...';
-  button.disabled = true;
-  
-  fetch(`/follow/${userId}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        // Update button state
-        if (data.action === 'followed') {
-          button.textContent = 'Following';
-          button.classList.add('followed');
+    // Close modal when clicking the X button
+    closeModal.addEventListener("click", function () {
+      modal.style.display = "none";
+    });
+
+    // Close modal when clicking outside the modal content
+    window.addEventListener("click", function (event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+
+    // Function to open modal and show appropriate list
+    function openModal(type) {
+      // Update modal title
+      modalTitle.textContent = type === "followers" ? "Followers" : "Following";
+
+      // Show modal
+      modal.style.display = "block";
+
+      // Hide both lists initially
+      followersList.style.display = "none";
+      followingList.style.display = "none";
+
+      // Show appropriate list based on type
+      if (type === "followers") {
+        // Check if there are any followers
+        if (followersList.children.length > 0) {
+          followersList.style.display = "flex";
+          emptyState.style.display = "none";
         } else {
-          button.textContent = 'Follow';
-          button.classList.remove('followed');
+          followersList.style.display = "none";
+          emptyState.style.display = "block";
+          emptyStateText.textContent = "No followers yet";
         }
-        
-        // Update follower count on the page
-        const followerCounts = document.querySelectorAll('.dy-follower-count');
-        followerCounts.forEach(el => {
-          el.textContent = data.followers;
-        });
       } else {
-        // Restore original state if there was an error
-        button.textContent = originalText;
-        alert('Error: ' + data.message);
+        // Check if following anyone
+        if (followingList.children.length > 0) {
+          followingList.style.display = "flex";
+          emptyState.style.display = "none";
+        } else {
+          followingList.style.display = "none";
+          emptyState.style.display = "block";
+          emptyStateText.textContent = "Not following anyone yet";
+        }
       }
+    }
+  });
+
+  // Function to toggle follow status
+  function toggleFollow(userId, button) {
+    // Show loading state
+    const originalText = button.textContent;
+    button.textContent = "...";
+    button.disabled = true;
+
+    fetch(`/follow/${userId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
     })
-    .catch(error => {
-      console.error('Error:', error);
-      button.textContent = originalText;
-      alert('Failed to update follow status. Please try again.');
-    })
-    .finally(() => {
-      button.disabled = false;
-    });
-}
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update button state
+          if (data.action === "followed") {
+            button.textContent = "Following";
+            button.classList.add("followed");
+          } else {
+            button.textContent = "Follow";
+            button.classList.remove("followed");
+          }
+
+          // Update follower count on the page
+          const followerCounts =
+            document.querySelectorAll(".dy-follower-count");
+          followerCounts.forEach((el) => {
+            el.textContent = data.followers;
+          });
+        } else {
+          // Restore original state if there was an error
+          button.textContent = originalText;
+          alert("Error: " + data.message);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        button.textContent = originalText;
+        alert("Failed to update follow status. Please try again.");
+      })
+      .finally(() => {
+        button.disabled = false;
+      });
+  }
 </script>
 {% endblock %}

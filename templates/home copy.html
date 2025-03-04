@@ -1,7 +1,5 @@
 {% extends "layout/base.html" %} {% block title %}RunAI Local - Latest AI News,
-Articles &amp; Insights{% endblock %}
-{% block head %}
-{{ super() }}
+Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <!-- Primary Meta Tags -->
 <meta
   name="title"
@@ -94,8 +92,6 @@ Articles &amp; Insights{% endblock %}
     }
   }
 </script>
-
-
 
 <!-- Mobile Web App Capability -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -213,7 +209,7 @@ Articles &amp; Insights{% endblock %}
               <div role="list" class="w-dyn-items">
                 <div role="listitem" class="w-dyn-item">
                   <a
-                    href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
+                    href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
                     class="featured-post w-inline-block"
                   >
                     <img
@@ -356,7 +352,7 @@ Articles &amp; Insights{% endblock %}
             </button>
           </div>
           <a
-            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
+            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
             class="article-link"
           >
             <img
@@ -520,7 +516,7 @@ Articles &amp; Insights{% endblock %}
               </button>
             </div>
             <a
-              href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.name) }}"
+              href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
               class="article-link"
             >
               <img
