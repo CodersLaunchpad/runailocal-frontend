@@ -143,12 +143,13 @@ Local{% endblock %} {% block head %} {{ super() }}
   />
   <div class="container" style="position: relative">
     <div class="featured-post-text-wrap">
-      <div
+      <a
+        href="{{ url_for('article.category_page', category_slug=article.category.slug) }}"
         style="background-color: {{ article.category.color|default('#b8e986') }}"
         class="category-wrap"
       >
         <div class="dy-category">{{ article.category.name }}</div>
-      </div>
+      </a>
       <h2 class="featured-post-title">
         {{ article.name|default('') }} {{ article.name|default('') }}
       </h2>
