@@ -25,10 +25,10 @@ Local{% endblock %} {% block content %}
       </h2>
       <div class="flex sp-between">
       <div class="flex y-center gap-12">
-        <div class="large-text">{{ article.created_at }}</div>
+        <div class="large-text">{{ article.created_at | load_datetime | strftime("%B%d, %Y") }}</div>
         <div class="circle"></div>
         <div class="large-text">
-          <span class="dy-likes-count">{{ article.read_time }}</span> minutes to
+          <span class="dy-read-time-count">{{ article.read_time }}</span> minutes to
           read
         </div>
         
@@ -40,6 +40,7 @@ Local{% endblock %} {% block content %}
             <button
               title="like Article"
               class="icon-button like-btn"
+              style="width: max-content; gap: 4px;"
               onclick="likeArticle({{ article.id }})"
             >
               <img
@@ -47,10 +48,11 @@ Local{% endblock %} {% block content %}
                 loading="lazy"
                 alt="Like"
               />
+              <div class="small-text" style="white-space: nowrap;">
+                <span class="dy-like-count">{{ article.likes }}</span> Likes
+              </div>
             </button>
-            <div class="small-text">
-              <span class="dy-like-count">{{ article.likes }}</span> Likes
-            </div>
+            
           </div>
 
           <button
