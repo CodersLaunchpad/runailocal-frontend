@@ -166,7 +166,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         </div>
         <!-- Article actions -->
         <div class="article-actions">
-          <div class="flex sp-between">
+          <div class="flex sp-between actions">
             <div class="article-small-info-wrap">
               <button
                 title="like Article"
@@ -242,9 +242,9 @@ Local{% endblock %} {% block head %} {{ super() }}
             />
             <div class="text-block">
               <span class="dy-follower-count"
-                >{{ article.author.followers }}</span
+                >{{ article.author.follower_count }}</span
               >
-              Follower{{ 's' if article.author.followers != 1 else '' }}
+              Follower{{ 's' if article.author.follower_count != 1 else '' }}
             </div>
           </div>
         </div>
@@ -820,5 +820,273 @@ Local{% endblock %} {% block head %} {{ super() }}
       }
     }
   }
+
+  // Share functionality for articles
+  function initializeShareButton() {
+    // Get all share buttons on the page
+    const shareButtons = document.querySelectorAll("[data-article-slug]");
+
+    // Add click event listener to each share button
+    shareButtons.forEach((button) => {
+      button.addEventListener("click", function () {
+        const articleSlug = this.getAttribute("data-article-slug");
+        const articleTitle = document
+          .querySelector(".featured-post-title")
+          .textContent.trim();
+        const articleExcerpt =
+          document.querySelector('meta[name="description"]')?.content ||
+          "Check out this article on RunAI Local";
+
+        // Construct the full URL for sharing
+        const articleCategory =
+          document
+            .querySelector(".dy-category")
+            ?.textContent.trim()
+            .toLowerCase()
+            .replace(/\s+/g, "-") || "article";
+        const currentUrl = window.location.href;
+        let shareUrl;
+
+        // Check if we're already on the article page
+        if (currentUrl.includes("/article/")) {
+          shareUrl = currentUrl;
+        } else {
+          // Construct URL from slug
+          shareUrl = `${window.location.origin}/article/${articleCategory}/${articleSlug}`;
+        }
+
+        // Use Web Share API if available (mostly on mobile devices)
+        if (navigator.share) {
+          navigator
+            .share({
+              title: articleTitle,
+              text: articleExcerpt,
+              url: shareUrl,
+            })
+            .then(() => {
+              showShareFeedback("Article shared successfully!");
+            })
+            .catch((error) => {
+              if (error.name !== "AbortError") {
+                console.error("Error sharing:", error);
+                showShareFeedback(
+                  "Couldn't share article. Try the other options below.",
+                  "error"
+                );
+                showShareFallback(shareUrl, articleTitle);
+              }
+            });
+        } else {
+          // Fallback for devices/browsers that don't support Web Share API
+          showShareFallback(shareUrl, articleTitle);
+        }
+      });
+    });
+  }
+
+  // Show feedback toast after share attempt
+  function showShareFeedback(message, type = "success") {
+    // Reuse the existing toast function if it exists
+    if (typeof showToast === "function") {
+      showToast(message, type);
+    } else {
+      // Simple alert fallback if toast function doesn't exist
+      alert(message);
+    }
+  }
+
+  // Show fallback share options
+  function showShareFallback(url, title) {
+    // Create a modal for share options
+    const modal = document.createElement("div");
+    modal.className = "share-modal";
+    modal.innerHTML = `
+    <div class="share-modal-content">
+      <span class="share-close-btn">&times;</span>
+      <h3>Share this article</h3>
+      <div class="share-options">
+        <button class="share-option" data-platform="twitter">
+          <img src="/static/icons/twitter-alt.svg" alt="Twitter" width="24" height="24">
+          <span>Twitter</span>
+        </button>
+        <button class="share-option" data-platform="facebook">
+          <img src="/static/icons/facebook.svg" alt="Facebook" width="24" height="24">
+          <span>Facebook</span>
+        </button>
+        <button class="share-option" data-platform="linkedin">
+          <img src="/static/icons/linkedin.svg" alt="LinkedIn" width="24" height="24">
+          <span>LinkedIn</span>
+        </button>
+        <button class="share-option" data-platform="whatsapp">
+          <img src="/static/icons/whatsapp.svg" alt="WhatsApp" width="24" height="24">
+          <span>WhatsApp</span>
+        </button>
+        <button class="share-option" data-platform="email">
+          <img src="/static/icons/envelope.svg" alt="Email" width="24" height="24">
+          <span>Email</span>
+        </button>
+        <button class="share-option copy-link">
+          <img src="/static/icons/link.svg" alt="Copy Link" width="24" height="24">
+          <span>Copy Link</span>
+        </button>
+      </div>
+      <input type="text" class="share-url-input" value="${url}" readonly>
+    </div>
+  `;
+
+    // Add styles for the modal
+    const style = document.createElement("style");
+    style.textContent = `
+    .share-modal {
+      display: block;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+    .share-modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .share-close-btn {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .share-close-btn:hover {
+      color: black;
+    }
+    .share-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .share-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      width: 80px;
+      height: 80px;
+    }
+    .share-option:hover {
+      background-color: #e0e0e0;
+    }
+    .share-option span {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .share-url-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) {
+      .share-option {
+        width: 70px;
+        height: 70px;
+        padding: 8px;
+      }
+      .share-modal-content {
+        margin: 25% auto;
+      }
+    }
+  `;
+
+    // Append the modal and styles to the document
+    document.head.appendChild(style);
+    document.body.appendChild(modal);
+
+    // Close button functionality
+    const closeBtn = modal.querySelector(".share-close-btn");
+    closeBtn.onclick = function () {
+      document.body.removeChild(modal);
+    };
+
+    // Close when clicking outside of the modal content
+    window.onclick = function (event) {
+      if (event.target === modal) {
+        document.body.removeChild(modal);
+      }
+    };
+
+    // Share options functionality
+    const shareOptions = modal.querySelectorAll(".share-option");
+    shareOptions.forEach((option) => {
+      option.addEventListener("click", function () {
+        const platform = this.getAttribute("data-platform");
+        let shareUrl;
+
+        const encodedUrl = encodeURIComponent(url);
+        const encodedTitle = encodeURIComponent(title);
+
+        switch (platform) {
+          case "twitter":
+            shareUrl = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
+            break;
+          case "facebook":
+            shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+            break;
+          case "linkedin":
+            shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+            break;
+          case "whatsapp":
+            shareUrl = `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`;
+            break;
+          case "email":
+            shareUrl = `mailto:?subject=${encodedTitle}&body=Check%20out%20this%20article:%20${encodedUrl}`;
+            break;
+        }
+
+        if (shareUrl) {
+          window.open(shareUrl, "_blank");
+        }
+      });
+    });
+
+    // Copy link functionality
+    const copyLinkBtn = modal.querySelector(".copy-link");
+    const urlInput = modal.querySelector(".share-url-input");
+
+    copyLinkBtn.addEventListener("click", function () {
+      urlInput.select();
+      document.execCommand("copy");
+
+      // Visual feedback
+      const originalText = copyLinkBtn.querySelector("span").textContent;
+      copyLinkBtn.querySelector("span").textContent = "Copied!";
+      copyLinkBtn.style.backgroundColor = "#4CAF50";
+      copyLinkBtn.style.color = "white";
+
+      setTimeout(() => {
+        copyLinkBtn.querySelector("span").textContent = originalText;
+        copyLinkBtn.style.backgroundColor = "";
+        copyLinkBtn.style.color = "";
+      }, 2000);
+    });
+  }
+
+  // Initialize sharing functionality when the DOM is loaded
+  document.addEventListener("DOMContentLoaded", initializeShareButton);
 </script>
 {% endblock %}
