@@ -944,45 +944,9 @@ Local{% endblock %} {% block head %}
             // Clear the draft from local storage
             localStorage.removeItem("article_draft");
 
-            // Show success message
-            const successMessage = document.createElement("div");
-            successMessage.className = "alert alert-success";
-            successMessage.style.padding = "15px";
-            successMessage.style.marginBottom = "20px";
-            successMessage.style.backgroundColor = "#d4edda";
-            successMessage.style.color = "#155724";
-            successMessage.style.borderRadius = "4px";
-            successMessage.style.border = "1px solid #c3e6cb";
-            successMessage.textContent =
-              data.message || "Article saved successfully!";
-
-            // Insert the message before the form
-            articleForm.parentNode.insertBefore(successMessage, articleForm);
-
-            // Scroll to the success message
-            successMessage.scrollIntoView({ behavior: "smooth" });
-
-            // Hide message after 5 seconds
-            setTimeout(() => {
-              successMessage.style.opacity = "0";
-              successMessage.style.transition = "opacity 1s";
-
-              // Remove after fade out
-              setTimeout(() => {
-                successMessage.remove();
-              }, 1000);
-            }, 5000);
-
-            // Reset form or redirect if needed
-            // if (data.redirect) {
-            //   window.location.href = data.redirect;
-            // }
-
-            // Reset button state
-            // submitBtn.classList.remove('btn-loading');
-            // spinner.style.display = 'none';
-            // btnText.textContent = 'Save Article';
-            // submitBtn.disabled = false;
+            if (data.article && data.article.slug) {
+              window.location.href = `/draft/${data.article.category_id}/${data.article.slug}`;
+            }
           })
           .catch((error) => {
             // Handle error

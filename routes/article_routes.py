@@ -394,8 +394,10 @@ def submit_article():
             
             if response.status_code == 201:
                 flash("Article successfully saved!", "success")
+                print("Article successfully saved!", "success")
                 # Use article.article endpoint instead of article.view
-                return redirect(url_for('article.home'))  # Redirect to home instead
+                return response.json(), 200
+                # return redirect(url_for('article.home'))
             else:
                 error_data = response.json()
                 error_message = error_data.get('detail', 'Unknown error')
