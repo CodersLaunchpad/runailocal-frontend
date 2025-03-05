@@ -128,6 +128,14 @@ Local{% endblock %} {% block head %} {{ super() }}
   property="og:article:modified_time"
   content="{{ article.updated_at|default(article.created_at) }}"
 />
+<style>
+  .like-btn.active {
+    background-color: var(--blue);
+  }
+  .like-btn.active > .small-text {
+    color: var(--white) !important;
+  }
+</style>
 {% endblock %} {% block content %}
 <div class="post-header-section">
   <div
@@ -172,7 +180,7 @@ Local{% endblock %} {% block head %} {{ super() }}
                 title="like Article"
                 class="icon-button like-btn"
                 style="width: max-content; gap: 4px"
-                onclick="likeArticle({{ article.id }})"
+                onclick="likeArticle('{{ article.id }}')"
               >
                 <img
                   src="{{url_for('static', filename='icons/Like.svg')}}"
@@ -721,33 +729,68 @@ Local{% endblock %} {% block head %} {{ super() }}
   }
 
   function likeArticle(articleId) {
-    fetch("/like", {
+    // Get the like button
+    const likeBtn =
+      document.querySelector(`.like-btn[data-article-id="${articleId}"]`) ||
+      document.querySelector(".like-btn");
+
+    if (!likeBtn) {
+      console.error("Like button not found");
+      return;
+    }
+
+    // Check current state - if it has 'active' class, we need to unlike
+    const isLiked = likeBtn.classList.contains("active");
+    const endpoint = isLiked ? `/unlike/${articleId}` : `/like/${articleId}`;
+
+    // Show loading state on the button
+    likeBtn.classList.add("loading");
+    likeBtn.disabled = true;
+
+    fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ article_id: articleId }),
     })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to update like status");
+          });
+        }
+        return response.json();
+      })
       .then((data) => {
         if (data.success) {
-          // Update like count
+          // Update like count in all elements with this class
           const likeCountElements = document.querySelectorAll(".dy-like-count");
           likeCountElements.forEach((el) => {
             el.textContent = data.likes;
           });
 
-          // Toggle like button state
-          const likeBtn = document.querySelector(".like-btn");
-          if (data.action === "added") {
-            likeBtn.classList.add("active");
-          } else {
-            likeBtn.classList.remove("active");
+          // Toggle button state visually
+          likeBtn.classList.toggle("active");
+
+          // Show a toast message if a toast function exists
+          if (typeof showToast === "function") {
+            const message = isLiked ? "Article unliked" : "Article liked";
+            showToast(data.message || message);
           }
         }
       })
       .catch((error) => {
         console.error("Error:", error);
+
+        // Show error message to user if toast function exists
+        if (typeof showToast === "function") {
+          showToast(`Error: ${error.message}`, "error");
+        }
+      })
+      .finally(() => {
+        // Remove loading state and re-enable button
+        likeBtn.classList.remove("loading");
+        likeBtn.disabled = false;
       });
   }
 

@@ -479,28 +479,134 @@ def post_reply(comment_id):
     
     return redirect(url_for('article.article', article_id=comment['article_id']))
 
-@article_blueprint.route('/like', methods=['POST'])
-def like_article():
+@article_blueprint.route('/like/<article_id>', methods=['POST'])
+def like_article(article_id):
+    """API endpoint to like/unlike an article"""
     if not is_logged_in():
         return jsonify({'success': False, 'message': 'You must be logged in to like articles'}), 401
-    
-    data = request.json
-    article_id = data.get('article_id')
     
     if not article_id:
         return jsonify({'success': False, 'message': 'Article ID is required'}), 400
     
-    # Check if article exists
-    article = data_store.get_article_by_id(article_id)
-    if not article:
-        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    try:
+        # Get the access token from session
+        access_token = session.get('access_token')
+        
+        if not access_token:
+            return jsonify({'success': False, 'message': 'Invalid session'}), 401
+        
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to backend API
+        response = requests.post(
+            f"{settings.API_URL}/articles/{article_id}/like", 
+            headers=headers
+        )
+        
+        # Check response from backend
+        if response.status_code == 200:
+            # Successfully toggled like status
+            result = response.json()
+            
+            # Determine action type from response 
+            action = result.get('action', 'liked')
+            likes_count = result.get('likes_count', 0)
+            
+            return jsonify({
+                'success': True,
+                'action': action,
+                'likes': likes_count,
+                'message': result.get('message', 'Like status updated')
+            })
+        else:
+            # Handle API error response
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', 'Failed to update like status')
+            }), response.status_code
     
-    # In a real application, you would have a likes table
-    # Here we'll just increment the likes count for simplicity
-    # In a real app, you'd check if the user has already liked and toggle
-    article["likes"] += 1
+    except requests.RequestException as e:
+        # Handle network or request errors
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
     
-    return jsonify({'success': True, 'action': 'added', 'likes': article["likes"]})
+    except Exception as e:
+        # Handle any other unexpected errors
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
+        }), 500
+    
+@article_blueprint.route('/unlike/<article_id>', methods=['POST'])
+def unlike_article(article_id):
+    """API endpoint to unlike an article"""
+    if not is_logged_in():
+        return jsonify({'success': False, 'message': 'You must be logged in to unlike articles'}), 401
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    try:
+        # Get the access token from session
+        access_token = session.get('access_token')
+        
+        if not access_token:
+            return jsonify({'success': False, 'message': 'Invalid session'}), 401
+        
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to backend API
+        response = requests.post(
+            f"{settings.API_URL}/articles/{article_id}/unlike", 
+            headers=headers
+        )
+        
+        # Check response from backend
+        if response.status_code == 200:
+            # Successfully unliked
+            result = response.json()
+            
+            # Get the updated likes count
+            likes_count = result.get('likes_count', 0)
+            
+            return jsonify({
+                'success': True,
+                'action': 'unliked',
+                'likes': likes_count,
+                'message': result.get('message', 'Article unliked successfully')
+            })
+        else:
+            # Handle API error response
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', 'Failed to unlike article')
+            }), response.status_code
+    
+    except requests.RequestException as e:
+        # Handle network or request errors
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
+    
+    except Exception as e:
+        # Handle any other unexpected errors
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
+        }), 500
 
 @article_blueprint.route('/bookmark', methods=['POST'])
 def bookmark_article():
