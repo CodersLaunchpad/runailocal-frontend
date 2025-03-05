@@ -36,6 +36,10 @@ Profile | RunAI Local{% endblock %} {% block content %}
         </div>
         {% endif %}
       </div>
+      <a href="{{ url_for('user.settings_page') }}" class="button display-in-flex">
+        <img src="{{ url_for('static', filename='icons/edit.svg') }}" alt="" />
+        Edit Profile
+      </a>
     </div>
 
     <div class="stat-wrap">
