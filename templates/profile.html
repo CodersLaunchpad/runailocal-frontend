@@ -220,7 +220,7 @@ Profile | RunAI Local{% endblock %} {% block content %}
             <div class="post-grid">
               {% for article in drafts %}
               <a
-                href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+                href="{{ url_for('article.draft_article', article_id=article.slug, article_category=article.category.slug) }}"
                 class="article-grid-card"
               >
                 <img

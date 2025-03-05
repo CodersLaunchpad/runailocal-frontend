@@ -253,6 +253,59 @@ def article(article_id, article_category):
         # Handle any request errors
         print(f"API request failed: {str(e)}")
         return render_template('404.html', current_user=current_user), 404
+    
+@article_blueprint.route('/draft/<article_category>/<article_id>')
+def draft_article(article_id, article_category):
+    """Render the article page with data fetched from the API."""
+    current_user = get_current_user()
+
+    try:
+        # Set up headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+        
+        # Add authorization if user is logged in
+        if current_user and 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # API URL for fetching article data
+        api_url = f"{settings.API_URL}/articles/{article_id}?published_only=false&article_status=draft"
+        # print(f"Making API request to: {api_url}")
+        
+        # Fetch article data from API
+        response = requests.get(api_url, headers=headers)
+        
+        # Log response for debugging
+        # print(f"API Response Status: {response.status_code}")
+        
+        if response.status_code != 200:
+            # If API request fails, log the error and render 404 page
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            error_message = error_data.get('detail', 'Unknown error')
+            print(f"Error fetching article from API: {error_message}")
+            return render_template('404.html', current_user=current_user), 404
+        
+        
+        # Parse article data from API response
+        article_data = response.json()
+
+        if session.get('user_id') != article_data['author']['id']:
+            return render_template('404.html', current_user=current_user), 404
+        
+
+        return render_template(
+            'article_draft.html', 
+            article=article_data, 
+            current_user=current_user
+        )
+
+        
+    except requests.exceptions.RequestException as e:
+        # Handle any request errors
+        print(f"API request failed: {str(e)}")
+        return render_template('404.html', current_user=current_user), 404
 
 @article_blueprint.route('/write')
 def write_article():

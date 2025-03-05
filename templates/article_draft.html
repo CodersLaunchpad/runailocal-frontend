@@ -1,0 +1,144 @@
+{% extends "layout/base.html" %} {% block title %}{{ article.name }} - RunAI
+Local{% endblock %} {% block head %} {{ super() }}
+<!-- Primary Meta Tags -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="title" content="Draft - {{ article.name }} - RunAI Local" />
+
+{% endblock %} {% block content %}
+<div class="post-header-section">
+  <div
+    class="dark-blue-hue"
+    style="border-bottom-right-radius: 24px; border-bottom-left-radius: 24px"
+  ></div>
+  <img
+    src="{{ article.image }}"
+    loading="lazy"
+    alt="{{ article.name }}"
+    sizes="100vw"
+    class="post-header-img"
+  />
+  <div class="container" style="position: relative">
+    <div class="featured-post-text-wrap">
+      <a
+        href="{{ url_for('article.category_page', category_slug=article.category.slug) }}"
+        style="background-color: {{ article.category.color|default('#b8e986') }}"
+        class="category-wrap"
+      >
+        <div class="dy-category">{{ article.category.name }}</div>
+      </a>
+      <h2 class="featured-post-title">
+        {{ article.name|default('') }} {{ article.name|default('') }}
+      </h2>
+      <div class="flex sp-between">
+        <div class="flex y-center gap-12">
+          <div class="large-text">
+            {{ article.created_at | load_datetime | strftime("%B%d, %Y") }}
+          </div>
+          <div class="circle"></div>
+          <div class="large-text">
+            <span class="dy-read-time-count">{{ article.read_time }}</span>
+            minutes to read
+          </div>
+        </div>
+        <!-- Article actions -->
+        <div class="article-actions">
+          <div class="flex sp-between actions">
+            <div class="article-small-info-wrap">
+              <button
+                title="like Article"
+                class="icon-button like-btn"
+                style="width: max-content; gap: 4px"
+                disabled
+              >
+                <img
+                  src="{{url_for('static', filename='icons/Like.svg')}}"
+                  loading="lazy"
+                  alt="Like"
+                />
+                <div class="small-text" style="white-space: nowrap">
+                  <span class="dy-like-count">{{ article.likes }}</span> Likes
+                </div>
+              </button>
+            </div>
+
+            <button
+              class="icon-button bookmark-btn {{ 'active' if is_bookmarked else '' }}"
+              data-article-id="{{ article.id }}"
+              title="Save to bookmark"
+              disabled
+            >
+              <img
+                src="{{url_for('static', filename='icons/saved.svg') if is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
+            <button
+              class="icon-button"
+              data-article-slug="{{ article.slug }}"
+              title="Share the Article"
+              disabled
+            >
+              <img
+                src="{{url_for('static', filename='icons/share.svg')}}"
+                loading="lazy"
+                alt="Share the article"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="author-section">
+  <div class="container">
+    <div class="post-author-wrap">
+      <a
+        href="{{ url_for('user.author', author_id=article.author.username) }}"
+        class="flex author-link"
+      >
+        <img
+          src="{{ article.author.profile_picture_base64 }}"
+          loading="lazy"
+          width="48"
+          height="48"
+          alt="{{ article.author.username }}"
+          class="dy-author-img"
+        />
+        <div>
+          <h3 class="dy-author-name">{{ article.author.username }}</h3>
+          <div class="flex">
+            <img
+              src="{{url_for('static', filename='icons/users.svg')}}"
+              loading="lazy"
+              width="16"
+              height="16"
+              alt=""
+            />
+            <div class="text-block">
+              <span class="dy-follower-count"
+                >{{ article.author.follower_count }}</span
+              >
+              Follower{{ 's' if article.author.follower_count != 1 else '' }}
+            </div>
+          </div>
+        </div>
+      </a>
+      <button
+        class="primary-btn follow-btn"
+        disabled
+      >
+        Follow
+      </button>
+    </div>
+  </div>
+</div>
+
+<section class="article-body-section">
+  <div class="container body-text-wrap">
+    <div class="article-body w-richtext">{{ article.content|safe }}</div>
+  </div>
+</section>
+{% endblock %}
