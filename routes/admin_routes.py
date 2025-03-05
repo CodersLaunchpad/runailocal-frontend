@@ -28,11 +28,8 @@ def admin_required(f):
 def is_admin(user):
     if not user:
         return False
-    # Check by username
-    if user.get('username') in ['admin', 'asil_test']:
-        return True
     # Check by role
-    if user.get('role') == 'admin':
+    if session.get('role') == 'admin':
         return True
     return False
 
@@ -40,78 +37,130 @@ def is_admin(user):
 @admin_required
 def admin_dashboard():
     """Admin Dashboard - Home page for admins"""
+    current_user = get_current_user()
     
-    # Get pending articles (articles waiting for review)
-    pending_articles = [a for a in data_store.articles if getattr(a, 'status', None) != 'approved' and getattr(a, 'status', None) != 'rejected']
-    # Enrich pending articles with author and category info
-    enriched_pending_articles = data_store.enrich_articles(pending_articles)
+    # Set up headers for API requests
+    headers = {'Content-Type': 'application/json'}
+    if 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
     
-    # Get all users and add post counts
+    # Initialize data containers
+    pending_articles = []
     users = []
-    for user in data_store.users:
-        # Count posts by this user
-        post_count = len([a for a in data_store.articles if a.get('author_id') == user.get('id')])
-        
-        # Count pending articles by this user
-        pending_count = len([a for a in pending_articles if a.get('author_id') == user.get('id')])
-        
-        # Add counts to user data
-        user_data = dict(user)  # Create a copy to avoid modifying the original
-        user_data['post_count'] = post_count
-        user_data['pending_count'] = pending_count
-        
-        # Set default role if not specified
-        if 'role' not in user_data:
-            user_data['role'] = 'admin' if user_data.get('username') in ['admin', 'saif_r'] else 'writer'
-        
-        users.append(user_data)
-    
-    # Get all articles and add status if not present
     all_articles = []
-    for article in data_store.articles:
-        article_data = dict(article)
-        
-        # Set status if not present
-        if 'status' not in article_data:
-            article_data['status'] = 'approved'  # Assume approved for existing articles
-        
-        all_articles.append(article_data)
+    categories = []
     
-    # Enrich all articles with author and category info
-    enriched_all_articles = data_store.enrich_articles(all_articles)
+    # Fetch pending articles from API
+    try:
+        pending_response = requests.get(f"{settings.API_URL}/articles/?article_status=pending", headers=headers)
+        if pending_response.status_code == 200:
+            pending_articles = pending_response.json()
+        else:
+            print(f"Error fetching pending articles: {pending_response.status_code}")
+    except Exception as e:
+        print(f"Error fetching pending articles: {str(e)}")
+    
+    # Fetch all users from API
+    try:
+        users_response = requests.get(f"{settings.API_URL}/users/", headers=headers)
+        if users_response.status_code == 200:
+            users = users_response.json()
+            
+            # Fetch article counts for each user
+            for user in users:
+                # Initialize counts
+                user['post_count'] = 0
+                user['pending_count'] = 0
+                
+                # Get user's published article count
+                try:
+                    published_count_response = requests.get(
+                        f"{settings.API_URL}/articles/?author={user.get('username')}&article_status=published", 
+                        headers=headers
+                    )
+                    if published_count_response.status_code == 200:
+                        published_articles = published_count_response.json()
+                        user['post_count'] = len(published_articles)
+                except Exception as e:
+                    print(f"Error fetching published count for user {user.get('username')}: {str(e)}")
+                
+                # Get user's pending article count
+                try:
+                    pending_count_response = requests.get(
+                        f"{settings.API_URL}/articles/?author={user.get('username')}&article_status=pending", 
+                        headers=headers
+                    )
+                    if pending_count_response.status_code == 200:
+                        pending_user_articles = pending_count_response.json()
+                        user['pending_count'] = len(pending_user_articles)
+                except Exception as e:
+                    print(f"Error fetching pending count for user {user.get('username')}: {str(e)}")
+                
+                # Set default role if not specified
+                if 'role' not in user:
+                    user['role'] = 'admin' if user.get('username') in ['admin', 'asil_test'] else 'writer'
+        else:
+            print(f"Error fetching users: {users_response.status_code}")
+    except Exception as e:
+        print(f"Error fetching users: {str(e)}")
+    
+    # Fetch all articles (published + rejected)
+    try:
+        # Get published articles
+        published_response = requests.get(f"{settings.API_URL}/articles/?article_status=published", headers=headers)
+        published_articles = []
+        if published_response.status_code == 200:
+            published_articles = published_response.json()
+            for article in published_articles:
+                article['status'] = 'approved'  # Set status for template
+        
+        # Get rejected articles
+        rejected_response = requests.get(f"{settings.API_URL}/articles/?article_status=rejected", headers=headers)
+        rejected_articles = []
+        if rejected_response.status_code == 200:
+            rejected_articles = rejected_response.json()
+            for article in rejected_articles:
+                article['status'] = 'rejected'  # Set status for template
+        
+        # Combine all articles
+        all_articles = published_articles + rejected_articles + pending_articles
+    except Exception as e:
+        print(f"Error fetching articles: {str(e)}")
     
     # Fetch categories from the API
     try:
-        # Add authorization header if token exists
-        headers = {'Content-Type': 'application/json'}
-        if 'access_token' in session:
-            headers['Authorization'] = f"Bearer {session['access_token']}"
-        
-        # Make the API request to get categories
-        response = requests.get(f"{settings.API_URL}/categories", headers=headers)
-        
-        if response.status_code == 200:
-            categories = response.json()
+        categories_response = requests.get(f"{settings.API_URL}/categories", headers=headers)
+        if categories_response.status_code == 200:
+            categories = categories_response.json()
             
             # Get article counts for each category
             for category in categories:
-                category_id = category.get('id')
-                # Count articles in this category
-                category['article_count'] = len([a for a in data_store.articles if a.get('category_id') == category_id])
+                try:
+                    category_id = category.get('id')
+                    category_articles_response = requests.get(
+                        f"{settings.API_URL}/articles/?category={category_id}", 
+                        headers=headers
+                    )
+                    if category_articles_response.status_code == 200:
+                        category_articles = category_articles_response.json()
+                        category['article_count'] = len(category_articles)
+                    else:
+                        category['article_count'] = 0
+                except Exception as e:
+                    print(f"Error fetching article count for category {category.get('id')}: {str(e)}")
+                    category['article_count'] = 0
         else:
-            categories = []
-            print(f"Error fetching categories: {response.status_code}")
+            print(f"Error fetching categories: {categories_response.status_code}")
     except Exception as e:
-        categories = []
         print(f"Error fetching categories: {str(e)}")
     
     return render_template(
         'admin.html',
-        pending_articles=enriched_pending_articles,
+        pending_articles=pending_articles,
         users=users,
-        all_articles=enriched_all_articles,
+        all_articles=all_articles,
         categories=categories,
-        current_user=get_current_user()
+        current_user=current_user
     )
 
 @admin_blueprint.route('/admin/approve-article', methods=['POST'])
@@ -248,7 +297,7 @@ def edit_user(user_id):
         current_user=get_current_user()
     )
 
-@admin_blueprint.route('/admin/edit-article/<int:article_id>', methods=['GET', 'POST'])
+@admin_blueprint.route('/admin/edit-article/<article_id>', methods=['GET', 'POST'])
 @admin_required
 def edit_article(article_id):
     """Page to edit article details"""
