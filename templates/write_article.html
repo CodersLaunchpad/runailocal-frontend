@@ -1,6 +1,5 @@
 {% extends "layout/base.html" %} {% block title %}Write New Article - RunAI
-Local{% endblock %} {% block head %}
-{{ super() }}
+Local{% endblock %} {% block head %} {{ super() }}
 <!-- Include Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
 <style>
@@ -249,7 +248,7 @@ Local{% endblock %} {% block head %}
               placeholder="Enter article title"
               required
             />
-            <div class="character-count small-text" style="white-space: nowrap;">
+            <div class="character-count small-text" style="white-space: nowrap">
               <span id="title-count">0</span>/150 characters
             </div>
           </div>
@@ -570,49 +569,122 @@ Local{% endblock %} {% block head %}
 
     // Custom image upload handler
     // Replace the existing imageHandler function with this one
+    // const imageHandler = () => {
+    //   const input = document.createElement("input");
+    //   input.setAttribute("type", "file");
+    //   input.setAttribute("accept", "image/*");
+    //   input.click();
+
+    //   input.onchange = () => {
+    //     const file = input.files[0];
+    //     if (file) {
+    //       // Show loading indicator
+    //       const range = quill.getSelection();
+    //       if (range) {
+    //         // Insert a placeholder
+    //         quill.insertText(range.index, "Processing image...");
+    //       }
+
+    //       const reader = new FileReader();
+    //       reader.onload = (e) => {
+    //         // This is the base64 string
+    //         const base64String = e.target.result;
+
+    //         // Remove the placeholder text if it was added
+    //         if (range) {
+    //           quill.deleteText(range.index, "Processing image...".length);
+    //         }
+
+    //         // Insert the image with base64 source directly into the editor
+    //         quill.insertEmbed(range ? range.index : 0, "image", base64String);
+
+    //         // Move cursor after image
+    //         quill.setSelection((range ? range.index : 0) + 1);
+    //       };
+
+    //       reader.onerror = () => {
+    //         // Remove the placeholder text if it was added
+    //         if (range) {
+    //           quill.deleteText(range.index, "Processing image...".length);
+    //         }
+    //         alert("Error processing the image. Please try again.");
+    //       };
+
+    //       // Read the image file as a data URL (base64)
+    //       reader.readAsDataURL(file);
+    //     }
+    //   };
+    // };
+
+    // Update the imageHandler function in your write_article.html file
+
+    // Custom image upload handler
     const imageHandler = () => {
       const input = document.createElement("input");
       input.setAttribute("type", "file");
       input.setAttribute("accept", "image/*");
       input.click();
 
-      input.onchange = () => {
+      input.onchange = async () => {
         const file = input.files[0];
         if (file) {
           // Show loading indicator
           const range = quill.getSelection();
           if (range) {
             // Insert a placeholder
-            quill.insertText(range.index, "Processing image...");
+            quill.insertText(range.index, "Uploading image...");
           }
 
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            // This is the base64 string
-            const base64String = e.target.result;
+          try {
+            // Create FormData and append the file
+            const formData = new FormData();
+            formData.append("file", file);
+
+            // Upload to our Flask route which forwards to the backend
+            const response = await fetch(
+              "/file/upload?folder=article_content",
+              {
+                method: "POST",
+                body: formData,
+              }
+            );
+
+            // Check if the upload was successful
+            if (!response.ok) {
+              throw new Error("Upload failed");
+            }
+
+            const result = await response.json();
+
+            // Remove the placeholder text
+            if (range) {
+              quill.deleteText(range.index, "Uploading image...".length);
+            }
+
+            if (result.success && result.location) {
+              // Insert the image into the editor at the current cursor position using our file route
+              quill.insertEmbed(
+                range ? range.index : 0,
+                "image",
+                result.location
+              );
+
+              // Move cursor after image
+              quill.setSelection((range ? range.index : 0) + 1);
+            } else {
+              throw new Error(result.message || "Failed to upload image");
+            }
+          } catch (error) {
+            console.error("Error uploading image:", error);
 
             // Remove the placeholder text if it was added
             if (range) {
-              quill.deleteText(range.index, "Processing image...".length);
+              quill.deleteText(range.index, "Uploading image...".length);
             }
 
-            // Insert the image with base64 source directly into the editor
-            quill.insertEmbed(range ? range.index : 0, "image", base64String);
-
-            // Move cursor after image
-            quill.setSelection((range ? range.index : 0) + 1);
-          };
-
-          reader.onerror = () => {
-            // Remove the placeholder text if it was added
-            if (range) {
-              quill.deleteText(range.index, "Processing image...".length);
-            }
-            alert("Error processing the image. Please try again.");
-          };
-
-          // Read the image file as a data URL (base64)
-          reader.readAsDataURL(file);
+            // Show error message
+            alert("Error uploading image. Please try again.");
+          }
         }
       };
     };

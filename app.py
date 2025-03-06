@@ -5,6 +5,7 @@ from datetime import datetime
 import os
 from utils.helpers import get_current_user
 
+
 # from routes import dummy_blueprint, auth_blueprint
 from routes import (
     article_blueprint, 
@@ -14,7 +15,8 @@ from routes import (
     auth_blueprint, 
     dummy_blueprint,
     static_blueprint,
-    admin_blueprint
+    admin_blueprint,
+    file_blueprint
 )
 
 def page_not_found(e):
@@ -29,6 +31,10 @@ def create_app():
     app.config['SESSION_FILE_DIR'] = '/tmp/flask_session'  # Directory to store session files
     app.config['SESSION_PERMANENT'] = True  # Make sessions permanent
     app.config['SESSION_USE_SIGNER'] = True  # Adds a cryptographic signer
+
+    # Configure upload settings
+    app.config['UPLOAD_FOLDER'] = '/tmp/flask_uploads'
+    app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
     Session(app)  # Initialize the extension
     
     # Register all blueprints
@@ -40,6 +46,7 @@ def create_app():
     app.register_blueprint(dummy_blueprint, url_prefix='')
     app.register_blueprint(static_blueprint, url_prefix='')
     app.register_blueprint(admin_blueprint, url_prefix='')
+    app.register_blueprint(file_blueprint, url_prefix='')
     
     # Register error handlers
     app.register_error_handler(404, page_not_found)
