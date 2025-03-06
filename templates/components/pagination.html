@@ -1,0 +1,39 @@
+{% macro render_pagination(current_page, total_pages, container_id, total_items) %}
+<div class="pagination-container" data-container-id="{{ container_id }}">
+  <div class="pagination">
+    <a href="#" class="pagination-arrow prev" onclick="changePage('{{ container_id }}', {{ current_page - 1 }}); return false;" {% if current_page <= 1 %}style="opacity: 0.5; pointer-events: none;"{% endif %}>&lt;</a>
+    
+    {# First page #}
+    <a href="#" class="pagination-number {% if current_page == 1 %}active{% endif %}" onclick="changePage('{{ container_id }}', 1); return false;">1</a>
+    
+    {# Show ellipsis if needed #}
+    {% if current_page > 4 %}
+    <span class="pagination-ellipsis">...</span>
+    {% endif %}
+    
+    {# Pages around current page #}
+    {% for page in range(current_page - 2, current_page + 3) %}
+      {% if page > 1 and page < total_pages %}
+        <a href="#" class="pagination-number {% if current_page == page %}active{% endif %}" onclick="changePage('{{ container_id }}', {{ page }}); return false;">{{ page }}</a>
+      {% endif %}
+    {% endfor %}
+    
+    {# Show ellipsis if needed #}
+    {% if current_page < total_pages - 3 %}
+    <span class="pagination-ellipsis">...</span>
+    {% endif %}
+    
+    {# Last page (if more than one page) #}
+    {% if total_pages > 1 %}
+    <a href="#" class="pagination-number {% if current_page == total_pages %}active{% endif %}" onclick="changePage('{{ container_id }}', {{ total_pages }}); return false;">{{ total_pages }}</a>
+    {% endif %}
+    
+    <a href="#" class="pagination-arrow next" onclick="changePage('{{ container_id }}', {{ current_page + 1 }}); return false;" {% if current_page >= total_pages %}style="opacity: 0.5; pointer-events: none;"{% endif %}>&gt;</a>
+  </div>
+  <div class="pagination-info">
+    Showing <span class="current-range-start">{{ ((current_page - 1) * 10) + 1 }}</span> to 
+    <span class="current-range-end">{{ [current_page * 10, total_items]|min }}</span> of 
+    <span class="total-items">{{ total_items }}</span> entries
+  </div>
+</div>
+{% endmacro %}

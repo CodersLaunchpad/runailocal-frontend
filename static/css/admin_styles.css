@@ -46,6 +46,7 @@
     background: rgba(214.61, 214.61, 214.61, 0.20); 
     border-bottom: 1px rgba(0, 0, 0, 0.10) solid; 
     backdrop-filter: blur(44px);
+    min-height: 72px;
 }
 
 .admin-table td {
@@ -126,14 +127,16 @@
 
 /* Action Button and Dropdown */
 .action-button {
-    position: relative;
+    position: absolute;
     display: inline-block;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .action-dropdown {
-    position: absolute;
-    right: 0;
-    top: 100%;
+    position: fixed;
+    right: 68px;
+    top: -33%;
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);

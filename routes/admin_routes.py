@@ -123,7 +123,7 @@ def admin_dashboard():
                 article['status'] = 'rejected'  # Set status for template
         
         # Combine all articles
-        all_articles = published_articles + rejected_articles + pending_articles
+        all_articles = published_articles + rejected_articles
     except Exception as e:
         print(f"Error fetching articles: {str(e)}")
     
@@ -423,44 +423,67 @@ def add_category():
         print(f"Error adding category: {str(e)}")
         return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
 
-@admin_blueprint.route('/admin/update-category', methods=['POST'])
+@admin_blueprint.route('/admin/category/<category_id>', methods=['GET', 'POST'])
 @admin_required
-def update_category():
-    """API endpoint to update an existing category"""
+def edit_category_page(category_id):
+    """Page to get and update category details"""
+    current_user = get_current_user()
+    
+    # Get headers for API requests
+    headers = {'Content-Type': 'application/json'}
+    if 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
+    
+    # Fetch the category data
     try:
-        data = request.json
+        response = requests.get(f"{settings.API_URL}/categories/{category_id}", headers=headers)
         
-        # Validate required fields
-        if not data.get('id') or not data.get('name'):
-            return jsonify({'success': False, 'message': 'Category ID and name are required'}), 400
-        
-        category_id = data.get('id')
-        
-        # Prepare the data to send to the API
-        category_data = {
-            'name': data.get('name'),
-            'description': data.get('description', ''),
-            'color': data.get('color', '#b8e986'),
-            'icon_url': data.get('icon_url', None)
-        }
-        
-        # Add authorization header if token exists
-        headers = {'Content-Type': 'application/json'}
-        if 'access_token' in session:
-            headers['Authorization'] = f"Bearer {session['access_token']}"
-        
-        # Make the API request to update the category
-        response = requests.put(f"{settings.API_URL}/categories/{category_id}", json=category_data, headers=headers)
-        
-        if response.status_code == 200:
-            return jsonify({'success': True, 'message': 'Category updated successfully'})
-        else:
-            error_data = response.json()
-            return jsonify({'success': False, 'message': error_data.get('detail', 'Failed to update category')}), response.status_code
+        if response.status_code != 200:
+            flash('Category not found', 'error')
+            return redirect(url_for('admin.admin_dashboard'))
             
+        category = response.json()
+        
+        # Handle form submission
+        if request.method == 'POST':
+            # Gather form data
+            category_data = {
+                'name': request.form.get('name'),
+                'slug': request.form.get('slug'),
+                'description': request.form.get('description', ''),
+                'color': request.form.get('color', '#b8e986'),
+                'icon_url': request.form.get('icon_url', '')
+            }
+            
+            # Send update request to API
+            update_response = requests.put(
+                f"{settings.API_URL}/categories/{category_id}", 
+                json=category_data, 
+                headers=headers
+            )
+            
+            if update_response.status_code == 200:
+                flash('Category updated successfully', 'success')
+                return redirect(url_for('admin.admin_dashboard'))
+            else:
+                try:
+                    error_data = update_response.json()
+                    error_msg = error_data.get('detail', 'Failed to update category')
+                except:
+                    error_msg = f"Failed to update category (Status code: {update_response.status_code})"
+                    
+                flash(f'Error: {error_msg}', 'error')
+                
+        # Render the edit form
+        return render_template(
+            'edit_category.html',
+            category=category,
+            current_user=current_user
+        )
+        
     except Exception as e:
-        print(f"Error updating category: {str(e)}")
-        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+        flash(f'Error: {str(e)}', 'error')
+        return redirect(url_for('admin.admin_dashboard'))
 
 @admin_blueprint.route('/admin/delete-category', methods=['POST'])
 @admin_required
