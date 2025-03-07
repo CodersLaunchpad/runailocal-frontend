@@ -1,0 +1,1252 @@
+{% extends "layout/base.html" %} {% block title %}RunAI Local - Latest AI News,
+Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
+<!-- Primary Meta Tags -->
+<meta
+  name="title"
+  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+/>
+<meta
+  name="description"
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry on RunAI Local."
+/>
+<meta
+  name="keywords"
+  content="AI news, local AI models, AI research, machine learning, deep learning, NLP, computer vision, AI inference, edge AI, AI insights, AI tutorials, AI technology, artificial intelligence"
+/>
+<meta name="author" content="RunAI Local" />
+<meta name="robots" content="index, follow" />
+<meta name="language" content="English" />
+<meta name="revisit-after" content="7 days" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!-- Canonical URL -->
+<link rel="canonical" href="https://runailocal.com/" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://runailocal.com/" />
+<meta
+  property="og:title"
+  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+/>
+<meta
+  property="og:description"
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry."
+/>
+<meta
+  property="og:image"
+  content="{{url_for('static', filename='images/open-graph.png')}}"
+/>
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="RunAI Local" />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://runailocal.com/" />
+<meta
+  name="twitter:title"
+  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+/>
+<meta
+  name="twitter:description"
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry."
+/>
+<meta
+  name="twitter:image"
+  content="{{url_for('static', filename='images/open-graph.png')}}"
+/>
+<meta name="twitter:site" content="@runailocal" />
+<meta name="twitter:creator" content="@runailocal" />
+
+<!-- Structured Data - Organization -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "RunAI Local",
+    "url": "https://runailocal.com",
+    "logo": "https://runailocal.com/static/images/logo-runailocal-black.svg",
+    "sameAs": [
+      "https://twitter.com/runailocal",
+      "https://instagram.com/runailocal",
+      "https://youtube.com/runailocal",
+      "https://tiktok.com/runailocal",
+      "https://linkedin.com/in/runailocal"
+    ],
+    "description": "RunAI Local provides AI news, research, and insights with a focus on local models and global impact."
+  }
+</script>
+<!-- Structured Data - WebSite -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "RunAI Local",
+    "url": "https://runailocal.com",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://runailocal.com/search?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+</script>
+
+<!-- Mobile Web App Capability -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta
+  name="apple-mobile-web-app-status-bar-style"
+  content="black-translucent"
+/>
+<meta name="apple-mobile-web-app-title" content="RunAI Local" />
+<meta name="application-name" content="RunAI Local" />
+<meta name="theme-color" content="#000B36" />
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  const swiperMulti = new Swiper(".swiper-container", {
+    loop: true,
+    speed: 100,
+    spaceBetween: 24,
+    //autoplay: {
+    // delay: 3000,
+    //},
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev",
+    },
+    breakpoints: {
+      480: {
+        slidesPerView: 2,
+        spaceBetween: 20,
+      },
+      768: {
+        slidesPerView: 3,
+        spaceBetween: 25,
+      },
+    },
+  });
+</script>
+
+{% endblock %} {% block content %}
+<h1 class="visually-hidden">Run AI Local</h1>
+<div class="search-bar-section">
+  <div class="container flex">
+    <h2>Search your daily News</h2>
+    <div class="form-block w-form">
+      <div class="search-bar-container">
+        <div class="search-bar">
+          <img
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="search"
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="q"
+            placeholder="Search the article name you're looking for"
+            type="text"
+            id="search-input"
+            autocomplete="off"
+          />
+          <button
+            id="clear-search"
+            class="search-clear-btn"
+            style="display: none"
+          >
+            <img
+              src="{{url_for('static', filename='icons/x.svg')}}"
+              loading="lazy"
+              width="16"
+              height="16"
+              alt="clear"
+            />
+          </button>
+        </div>
+
+        <!-- Search Results Dropdown -->
+        <div id="search-results" class="search-results-dropdown">
+          <!-- Results will be added here by JavaScript -->
+          <div class="search-results-loading" style="display: none">
+            <div class="search-spinner"></div>
+            <p>Searching...</p>
+          </div>
+          <div class="search-results-list"></div>
+          <div class="search-no-results" style="display: none">
+            <p>No results found</p>
+          </div>
+          <div class="search-all-results" style="display: none">
+            <a href="" class="view-all-results">
+              View all results <span class="results-count"></span>
+              <img
+                src="{{url_for('static', filename='icons/arrow-right.svg')}}"
+                loading="lazy"
+                width="16"
+                height="16"
+                alt="arrow"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="hero-section">
+  <!-- Featured Articles Slider -->
+  <div class="swrper_component">
+    <div class="slider_slider-wrapper">
+      <div class="swiper-container">
+        <div class="swiper-wrapper" style="display: flex">
+          {% for article in all_articles.spotlighted %}
+          <article class="featured-post-wrap swiper-slide">
+            <div class="w-dyn-list">
+              <div role="list" class="w-dyn-items">
+                <div role="listitem" class="w-dyn-item">
+                  <a
+                    href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+                    class="featured-post w-inline-block"
+                  >
+                    <img
+                      src="{{ article.image }}"
+                      loading="lazy"
+                      alt="{{ article.name }}"
+                      class="featured-post-bg"
+                    />
+                    <div class="dark-blue-hue">
+                      <div class="top-right-flex">
+                        <button
+                          class="icon-button bookmark-btn"
+                          data-article-id="{{ article.id }}"
+                          onclick="bookmarkArticle('{{ article.id }}')"
+                        >
+                          <img
+                            src="{{url_for('static', filename='icons/Save.svg')}}"
+                            loading="lazy"
+                            alt="add to bookmark"
+                          />
+                        </button>
+                      </div>
+                    </div>
+                    <div class="featured-post-content slider-zero-opacity">
+                      <div class="featured-post-text-wrap">
+                        <div
+                          style="background-color: {{ article.category.color }}"
+                          class="category-wrap"
+                        >
+                          <div class="dy-category">
+                            {{ article.category.name }}
+                          </div>
+                        </div>
+                        <h2 class="featured-post-title">{{ article.name }}</h2>
+                        <div class="flex y-center gap-12">
+                          <div class="large-text">
+                            {{ article.created_at | load_datetime | strftime("%B
+                            %d, %Y") }}
+                          </div>
+                          <div class="circle"></div>
+                          <div class="large-text">
+                            <span class="dy-likes-count"
+                              >{{ article.read_time }}</span
+                            >
+                            minutes to read
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex sp-between bottom">
+                        <div class="featured-post-author-card">
+                          <img
+                            src="{{ article.author.profile_picture_base64 }}"
+                            loading="lazy"
+                            width="48"
+                            height="48"
+                            alt="{{ article.author.username }}"
+                            class="dy-author-img"
+                          />
+                          <div>
+                            <h3 class="dy-author-name">
+                              {{ article.author.username }}
+                            </h3>
+                            <div class="flex">
+                              <img
+                                src="{{url_for('static', filename='icons/users.svg')}}"
+                                loading="lazy"
+                                width="16"
+                                height="16"
+                                alt=""
+                              />
+                              <div class="text-block">
+                                <span class="dy-follower-count"
+                                  >{{ article.author.follower_count }}</span
+                                >
+                                Follower{{ 's' if article.author.follower_count
+                                != 1 }}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="large-text">
+                          <span class="normal-text">read more</span>
+                        </div>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="swiper-button-next">
+      <img
+        src="{{url_for('static', filename='icons/chevron right.svg')}}"
+        width="16"
+        height="16"
+        alt=""
+      />
+    </div>
+    <div class="swiper-button-prev">
+      <img
+        src="{{url_for('static', filename='icons/chevron left.svg')}}"
+        width="16"
+        height="16"
+        alt=""
+      />
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+<div class="popular-article-section">
+  <div class="container">
+    <h2 class="section-heading">Popular Articles</h2>
+    <div class="popular-articles w-dyn-list">
+      <div role="list" class="articles-grid w-dyn-items">
+        <!-- Popular Articles Loop -->
+        {% for article in all_articles.popular %}
+        <article role="listitem" class="article-card w-dyn-item">
+          <a></a>
+          <div class="post-header">
+            <div
+              style="background-color: {{ article.category.color }}"
+              class="category-wrap"
+            >
+              <div class="dy-category">{{ article.category.name }}</div>
+            </div>
+            <button
+              class="icon-button bookmark-btn"
+              data-article-id="{{ article.id }}"
+              onclick="bookmarkArticle('{{ article.id }}')"
+            >
+              <img
+                src="{{url_for('static', filename='icons/Save.svg')}}"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
+          </div>
+          <a
+            href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+            class="article-link"
+          >
+            <img
+              src="{{ article.image }}"
+              loading="lazy"
+              alt="{{ article.name }}"
+              class="article-thumbnail"
+            />
+            <div class="article-content-wrap">
+              <div class="article-author-wrap">
+                <div class="article-author-details">
+                  <img
+                    src="{{ article.author.profile_picture_base64 }}"
+                    loading="lazy"
+                    width="36"
+                    height="36"
+                    alt="{{ article.author.username }}"
+                    class="dy-author-img"
+                  />
+                  <div class="article-author-name">
+                    {{ article.author.username }}
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="{{url_for('static', filename='icons/watch.svg')}}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-likes-count">{{ article.read_time }}</span>
+                    minutes to read
+                  </div>
+                </div>
+              </div>
+              <h3 class="dy-post-title">{{ article.name }}</h3>
+              <p class="dy-post-summary">{{ article.excerpt }}</p>
+              <div class="social-count-wrap">
+                <div class="article-small-info-wrap">
+                  <img
+                    src="{{url_for('static', filename='icons/Like.svg')}}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-like-count">{{ article.likes }}</span> Likes
+                  </div>
+                </div>
+                <div class="article-small-info-wrap">
+                  <img
+                    src="{{url_for('static', filename='icons/chat.svg')}}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="small-text">
+                    <span class="dy-comment-count"
+                      >{{ (article.comments|default('0'))|length }}</span
+                    >
+                    Comments
+                  </div>
+                </div>
+              </div>
+            </div>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <img
+    src="{{url_for('static', filename='images/bg-circle.svg')}}"
+    loading="lazy"
+    alt=""
+    class="body-bg"
+  />
+</div>
+<div class="category-feed-section">
+  <div class="container">
+    <div class="flex sp-between">
+      <h2 class="section-heading">See by category</h2>
+      <div class="form-block medium w-form">
+        <form
+          id="category-search-form"
+          name="category-search-form"
+          action="{{ url_for('category.search_categories') }}"
+          method="get"
+          class="search-bar mini"
+        >
+          <img
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="search"
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="category"
+            placeholder="search categories"
+            type="text"
+            id="search-category"
+          />
+        </form>
+      </div>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="tab-menu">
+      <a
+        href="javascript:void(0);"
+        data-category="all"
+        class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
+      >
+        <div>All</div>
+      </a>
+      {% for category in all_articles.by_category %}
+      <a
+        href="javascript:void(0);"
+        data-category="{{ category|lower|replace(' ', '-') }}"
+        class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
+      >
+        <div>{{ category }}</div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div id="category-articles-container">
+      <!-- This is where the filtered articles will be displayed -->
+      <div class="popular-articles w-dyn-list">
+        <div
+          role="list"
+          class="articles-grid w-dyn-items"
+          id="category-articles-grid"
+        >
+          <!-- Articles will be inserted here by JavaScript -->
+          {% for category, articles in all_articles.by_category.items() %} {%
+          for article in articles %}
+          <article
+            role="listitem"
+            class="article-card w-dyn-item"
+            data-category="{{ category|lower|replace(' ', '-') }}"
+          >
+            <div class="post-header">
+              <div
+                style="background-color: {{ article.category.color }}"
+                class="category-wrap"
+              >
+                <div class="dy-category">{{ category }}</div>
+              </div>
+              <button
+                class="icon-button bookmark-btn"
+                data-article-id="{{ article.id }}"
+                onclick="bookmarkArticle('{{ article.id }}')"
+              >
+                <img
+                  src="{{url_for('static', filename='icons/Save.svg')}}"
+                  loading="lazy"
+                  alt="add to bookmark"
+                />
+              </button>
+            </div>
+            <a
+              href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+              class="article-link"
+            >
+              <img
+                src="{{ article.image }}"
+                loading="lazy"
+                alt="{{ article.name }}"
+                class="article-thumbnail"
+              />
+              <div class="article-content-wrap">
+                <div class="article-author-wrap">
+                  <div class="article-author-details">
+                    <img
+                      src="{{ article.author.profile_picture_base64 }}"
+                      loading="lazy"
+                      width="36"
+                      height="36"
+                      alt="{{ article.author.username if article.author else 'Unknown' }}"
+                      class="dy-author-img"
+                    />
+                    <div class="article-author-name">
+                      {{ article.author.username if article.author else
+                      'Unknown' }}
+                    </div>
+                  </div>
+                  <div class="article-small-info-wrap">
+                    <img
+                      src="{{url_for('static', filename='icons/watch.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div class="small-text">
+                      <span class="dy-likes-count"
+                        >{{ article.read_time }}</span
+                      >
+                      minutes to read
+                    </div>
+                  </div>
+                </div>
+                <h3 class="dy-post-title">{{ article.name }}</h3>
+                <p class="dy-post-summary">{{ article.excerpt }}</p>
+                <div class="social-count-wrap">
+                  <div class="article-small-info-wrap">
+                    <img
+                      src="{{url_for('static', filename='icons/Like.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div class="small-text">
+                      <span class="dy-like-count">{{ article.likes }}</span>
+                      Likes
+                    </div>
+                  </div>
+                  <div class="article-small-info-wrap">
+                    <img
+                      src="{{url_for('static', filename='icons/chat.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div class="small-text">
+                      <span class="dy-comment-count"
+                        >{{ (article.comments|default('0'))|length }}</span
+                      >
+                      Comments
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </article>
+          {% endfor %} {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Client-side pagination controls -->
+    <div id="category-pagination" class="w-pagination-wrapper pagination">
+      <!-- Previous button will be inserted here by JavaScript -->
+      <div id="page-info" class="w-page-count page-count">
+        1 / <span id="total-pages">1</span>
+      </div>
+      <a
+        href="javascript:void(0);"
+        id="load-more-btn"
+        class="w-pagination-next icon-button animated"
+        style="display: none"
+      >
+        <div class="hidden w-inline-block">Next</div>
+        <img
+          src="{{url_for('static', filename='icons/chevron down.svg')}}"
+          loading="lazy"
+          alt=""
+          class="arrow-right"
+        />
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function bookmarkArticle(articleId) {
+    // Get all bookmark buttons for this article (there might be multiple on the page)
+    const bookmarkBtns = document.querySelectorAll(
+      `.bookmark-btn[data-article-id="${articleId}"]`
+    );
+
+    // Show loading state on the buttons
+    bookmarkBtns.forEach((btn) => {
+      // Store original image for later
+      const originalImg = btn.querySelector("img").src;
+      btn.setAttribute("data-original-img", originalImg);
+
+      // Add loading state
+      btn.classList.add("loading");
+
+      // Disable the button during the request
+      btn.disabled = true;
+    });
+
+    fetch("/bookmark", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to bookmark article");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on bookmark status
+          bookmarkBtns.forEach((btn) => {
+            const imgElement = btn.querySelector("img");
+
+            if (data.action === "added") {
+              // Update to saved/filled icon
+              btn.classList.add("active");
+              imgElement.src = "/static/icons/saved.svg";
+
+              // Show a brief feedback message
+              showToast("Article saved to bookmarks");
+            } else {
+              // Update to unsaved/outline icon
+              btn.classList.remove("active");
+              imgElement.src = "/static/icons/save.svg";
+
+              // Show a brief feedback message
+              showToast("Article removed from bookmarks");
+            }
+          });
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message to user
+        showToast(`Error: ${error.message}`, "error");
+
+        // Restore original button state
+        bookmarkBtns.forEach((btn) => {
+          if (btn.hasAttribute("data-original-img")) {
+            btn.querySelector("img").src =
+              btn.getAttribute("data-original-img");
+          }
+        });
+      })
+      .finally(() => {
+        // Remove loading state and re-enable buttons
+        bookmarkBtns.forEach((btn) => {
+          btn.classList.remove("loading");
+          btn.disabled = false;
+        });
+      });
+  }
+
+  // Helper function to show toast notifications
+  function showToast(message, type = "success") {
+    // Check if toast container exists, if not create it
+    let toastContainer = document.querySelector(".toast-container");
+
+    if (!toastContainer) {
+      toastContainer = document.createElement("div");
+      toastContainer.className = "toast-container";
+      document.body.appendChild(toastContainer);
+
+      // Add styles if not already in stylesheet
+      if (!document.getElementById("toast-styles")) {
+        const style = document.createElement("style");
+        style.id = "toast-styles";
+        style.textContent = `
+        .toast-container {
+          position: fixed;
+          bottom: 20px;
+          right: 20px;
+          z-index: 9999;
+        }
+        .toast {
+          min-width: 250px;
+          margin-top: 10px;
+          padding: 12px 16px;
+          border-radius: 8px;
+          font-size: 14px;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          animation: toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards;
+          color: white;
+        }
+        .toast.success {
+          background-color: #4CAF50;
+        }
+        .toast.error {
+          background-color: #f44336;
+        }
+        @keyframes toast-in {
+          from { transform: translateY(100%); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes toast-out {
+          from { transform: translateY(0); opacity: 1; }
+          to { transform: translateY(20px); opacity: 0; }
+        }
+      `;
+        document.head.appendChild(style);
+      }
+    }
+
+    // Create toast element
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+
+    // Add to container
+    toastContainer.appendChild(toast);
+
+    // Remove after animation completes
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  }
+
+  // Initialize Swiper for Featured Articles
+  document.addEventListener("DOMContentLoaded", function () {
+    new Swiper(".swiper-container", {
+      slidesPerView: 1,
+      spaceBetween: 30,
+      loop: true,
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+      },
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+      autoplay: {
+        delay: 5000,
+      },
+    });
+  });
+</script>
+<script>
+  // Category filtering and pagination
+  document.addEventListener("DOMContentLoaded", function () {
+    const ARTICLES_PER_PAGE = 6; // Match the server-side pagination
+    let currentCategory = "all"; // Default category
+    let currentPage = 1;
+
+    // Get all articles and store them for client-side filtering
+    const allArticles = Array.from(
+      document.querySelectorAll("#category-articles-grid article.article-card")
+    );
+
+    // Set up click handlers for category tabs
+    const categoryTabs = document.querySelectorAll(".category-tab");
+    categoryTabs.forEach((tab) => {
+      tab.addEventListener("click", function (e) {
+        e.preventDefault();
+
+        // Update active tab styling
+        categoryTabs.forEach((t) => t.classList.remove("active"));
+        this.classList.add("active");
+
+        // Get category from data attribute
+        const category = this.getAttribute("data-category");
+        currentCategory = category;
+        currentPage = 1; // Reset to first page when changing category
+
+        // Apply filtering
+        filterArticles();
+
+        // Update URL to reflect the selected category (optional)
+        history.replaceState(null, "", `?category=${category}`);
+      });
+    });
+
+    // Set up pagination controls
+    const loadMoreBtn = document.getElementById("load-more-btn");
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        currentPage++;
+        filterArticles();
+      });
+    }
+
+    // Add previous page button
+    const paginationWrapper = document.querySelector(".w-pagination-wrapper");
+    if (paginationWrapper) {
+      const prevButton = document.createElement("a");
+      prevButton.href = "javascript:void(0);";
+      prevButton.id = "prev-page-btn";
+      prevButton.className = "w-pagination-previous icon-button animated";
+      prevButton.style.display = "none"; // Hide initially
+      prevButton.innerHTML = `
+      <div class="hidden w-inline-block">Previous</div>
+      <img src="/static/icons/chevron down.svg" loading="lazy" alt="" class="arrow-left">
+    `;
+
+      // Insert the previous button at the beginning of the pagination wrapper
+      paginationWrapper.insertBefore(prevButton, paginationWrapper.firstChild);
+
+      // Add click event to the previous button
+      prevButton.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (currentPage > 1) {
+          currentPage--;
+          filterArticles();
+        }
+      });
+    }
+
+    // Initial filtering
+    filterArticles();
+
+    // Function to filter articles by category and handle pagination
+    function filterArticles() {
+      // Filter articles by selected category
+      let filteredArticles;
+      if (currentCategory === "all") {
+        filteredArticles = allArticles;
+      } else {
+        filteredArticles = allArticles.filter((article) => {
+          return article.getAttribute("data-category") === currentCategory;
+        });
+      }
+
+      // Calculate pagination
+      const totalPages = Math.ceil(filteredArticles.length / ARTICLES_PER_PAGE);
+
+      // Update pagination UI
+      updatePaginationUI(totalPages);
+
+      // Hide all articles first
+      allArticles.forEach((article) => {
+        article.style.display = "none";
+      });
+
+      // Calculate which articles to show for the current page
+      const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
+      const endIndex = Math.min(
+        startIndex + ARTICLES_PER_PAGE,
+        filteredArticles.length
+      );
+
+      // Show only articles for current page
+      for (let i = startIndex; i < endIndex; i++) {
+        filteredArticles[i].style.display = "block";
+      }
+
+      // Handle empty state
+      handleEmptyState(filteredArticles.length === 0);
+
+      // Scroll to top of articles container (optional, for better UX)
+      // document.getElementById('category-articles-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Function to update pagination UI elements
+    function updatePaginationUI(totalPages) {
+      const totalPagesElement = document.getElementById("total-pages");
+      const pageInfoElement = document.getElementById("page-info");
+      const prevButton = document.getElementById("prev-page-btn");
+
+      if (totalPagesElement) {
+        totalPagesElement.textContent = totalPages;
+      }
+
+      if (pageInfoElement) {
+        pageInfoElement.textContent = `${currentPage} / ${totalPages}`;
+      }
+
+      // Show/hide next button
+      if (loadMoreBtn) {
+        loadMoreBtn.style.display = currentPage < totalPages ? "flex" : "none";
+      }
+
+      // Show/hide previous button
+      if (prevButton) {
+        prevButton.style.display = currentPage > 1 ? "flex" : "none";
+      }
+    }
+
+    // Function to handle empty state display
+    function handleEmptyState(isEmpty) {
+      const articlesGrid = document.getElementById("category-articles-grid");
+      let emptyState = document.getElementById("empty-category-state");
+
+      if (isEmpty) {
+        // Create empty state if it doesn't exist
+        if (!emptyState) {
+          emptyState = document.createElement("div");
+          emptyState.id = "empty-category-state";
+          emptyState.className = "empty-state";
+          emptyState.innerHTML = `
+          <h3>No articles found</h3>
+          <p>There are no articles in this category yet.</p>
+        `;
+          articlesGrid.appendChild(emptyState);
+        } else {
+          emptyState.style.display = "block";
+        }
+      } else if (emptyState) {
+        emptyState.style.display = "none";
+      }
+    }
+
+    // Function to extract URL parameters (for preserving category selection on page reload)
+    function getUrlParameter(name) {
+      name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+      const regex = new RegExp("[\\?&]" + name + "=([^&#]*)");
+      const results = regex.exec(location.search);
+      return results === null
+        ? ""
+        : decodeURIComponent(results[1].replace(/\+/g, " "));
+    }
+
+    // Set initial category from URL if present
+    const urlCategory = getUrlParameter("category");
+    if (urlCategory) {
+      const matchingTab = document.querySelector(
+        `.category-tab[data-category="${urlCategory}"]`
+      );
+      if (matchingTab) {
+        matchingTab.click();
+      }
+    }
+  });
+</script>
+<script>
+  // Enhanced Search Bar Functionality
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
+    const searchResultsList = searchResults.querySelector(
+      ".search-results-list"
+    );
+    const searchLoading = searchResults.querySelector(
+      ".search-results-loading"
+    );
+    const searchNoResults = searchResults.querySelector(".search-no-results");
+    const searchAllResults = searchResults.querySelector(".search-all-results");
+    const viewAllResultsLink = searchResults.querySelector(".view-all-results");
+    const resultsCount = searchResults.querySelector(".results-count");
+    const clearSearchBtn = document.getElementById("clear-search");
+    const searchBar = document.querySelector(".search-bar");
+
+    let debounceTimer;
+    let lastSearchQuery = "";
+    const DEBOUNCE_DELAY = 300; // ms
+    const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
+
+    // Set up listeners
+    searchInput.addEventListener("input", handleSearchInput);
+    searchInput.addEventListener("focus", showDropdown);
+    clearSearchBtn.addEventListener("click", clearSearch);
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.remove("active");
+        searchBar.classList.remove("focused");
+      }
+    });
+
+    // Handle input in search box
+    function handleSearchInput() {
+      const query = searchInput.value.trim();
+
+      // Show/hide clear button
+      clearSearchBtn.style.display = query ? "flex" : "none";
+
+      // Don't search if query is too short or unchanged
+      if (query === lastSearchQuery || query.length < 2) {
+        if (query.length === 0) {
+          searchResults.classList.remove("active");
+          searchBar.classList.remove("focused");
+        }
+        return;
+      }
+
+      lastSearchQuery = query;
+
+      // Show dropdown and loading state
+      searchResults.classList.add("active");
+      searchBar.classList.add("focused");
+      searchResultsList.innerHTML = "";
+      searchLoading.style.display = "flex";
+      searchNoResults.style.display = "none";
+      searchAllResults.style.display = "none";
+
+      // Debounce the search request
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        performSearch(query);
+      }, DEBOUNCE_DELAY);
+    }
+
+    // Show dropdown on focus
+    function showDropdown() {
+      // Only show dropdown if there's a search query
+      if (searchInput.value.trim().length >= 2) {
+        searchResults.classList.add("active");
+        searchBar.classList.add("focused");
+      }
+    }
+
+    // Clear search input
+    function clearSearch(e) {
+      e.preventDefault();
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      searchResults.classList.remove("active");
+      searchBar.classList.remove("focused");
+      lastSearchQuery = "";
+    }
+
+    // Perform search request
+    function performSearch(query) {
+      // Make API request to your search endpoint
+      fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        .then((response) => response.json())
+        .then((data) => {
+          searchLoading.style.display = "none";
+
+          if (data.articles && data.articles.length > 0) {
+            renderSearchResults(data.articles, query);
+          } else {
+            searchNoResults.style.display = "block";
+          }
+        })
+        .catch((error) => {
+          console.error("Search error:", error);
+          searchLoading.style.display = "none";
+          searchNoResults.style.display = "block";
+        });
+    }
+
+    // Render search results in dropdown
+    function renderSearchResults(articles, query) {
+      // Clear previous results
+      searchResultsList.innerHTML = "";
+
+      // Determine how many results to show in dropdown
+      const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
+      const totalResults = articles.length;
+
+      // Update "View all results" link and count
+      if (totalResults > displayCount) {
+        searchAllResults.style.display = "block";
+        viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
+        resultsCount.textContent = `(${totalResults})`;
+      } else {
+        searchAllResults.style.display = "none";
+      }
+
+      // Create and append result items
+      for (let i = 0; i < displayCount; i++) {
+        const article = articles[i];
+        const resultItem = createSearchResultItem(article);
+        searchResultsList.appendChild(resultItem);
+      }
+    }
+
+    // Create a search result item element
+    function createSearchResultItem(article) {
+      const item = document.createElement("a");
+      item.href = `/article/${article.slug}`;
+      item.className = "search-result-item";
+
+      // Format date for display
+      const publishDate = new Date(article.date);
+      const formattedDate = publishDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+
+      item.innerHTML = `
+      <img src="${article.image}" alt="${article.name}" class="search-result-thumbnail">
+      <div class="search-result-content">
+        <div class="search-result-title">${article.title}</div>
+        <div class="search-result-category" style="background-color: ${article.category.color}; color: white;">
+          ${article.category.name}
+        </div>
+        <div class="search-result-meta">
+          <span class="search-result-date">${formattedDate}</span>
+          <span class="search-result-author">${article.author.username}</span>
+        </div>
+      </div>
+    `;
+
+      return item;
+    }
+
+    // Simulate search API if not yet implemented
+    // This function can be removed once your actual API is set up
+    function simulateSearchAPI() {
+      // Intercept fetch calls to /api/search
+      const originalFetch = window.fetch;
+      window.fetch = function (url, options) {
+        if (url.startsWith("/api/search")) {
+          return new Promise((resolve) => {
+            // Extract query from URL
+            const query = new URL(url, window.location.origin).searchParams
+              .get("q")
+              .toLowerCase();
+
+            // Simulate server delay
+            setTimeout(() => {
+              // Get all articles from the page
+              const allArticles = Array.from(
+                document.querySelectorAll(".article-card, .featured-post-wrap")
+              )
+                .map((articleElem) => {
+                  // Extract article data from DOM
+                  const titleElem = articleElem.querySelector(
+                    ".dy-post-title, .featured-post-title"
+                  );
+                  const imageElem = articleElem.querySelector(
+                    ".article-thumbnail, .featured-post-bg"
+                  );
+                  const categoryElem =
+                    articleElem.querySelector(".dy-category");
+                  const authorElem = articleElem.querySelector(
+                    ".article-author-name, .dy-author-name"
+                  );
+                  const dateElem = articleElem.querySelector(
+                    ".large-text:not(:has(span))"
+                  );
+
+                  // Skip if required elements are missing
+                  if (!titleElem || !imageElem) return null;
+
+                  // Extract link to get article ID
+                  const linkElem = articleElem.querySelector(
+                    'a[href^="/article/"]'
+                  );
+                  const id = linkElem
+                    ? linkElem.getAttribute("href").split("/").pop()
+                    : Math.floor(Math.random() * 1000);
+
+                  // Get category color
+                  const categoryWrap =
+                    articleElem.querySelector(".category-wrap");
+                  const categoryColor = categoryWrap
+                    ? categoryWrap.style.backgroundColor
+                    : "#4285f4";
+
+                  return {
+                    id: id,
+                    title: titleElem.textContent.trim(),
+                    image: imageElem.getAttribute("src"),
+                    excerpt:
+                      articleElem
+                        .querySelector(".dy-post-summary")
+                        ?.textContent.trim() || "",
+                    date: new Date().toISOString(),
+                    category: {
+                      name: categoryElem
+                        ? categoryElem.textContent.trim()
+                        : "General",
+                      color: categoryColor,
+                    },
+                    author: {
+                      username: authorElem
+                        ? authorElem.textContent.trim()
+                        : "Unknown Author",
+                    },
+                  };
+                })
+                .filter((article) => article !== null);
+
+              // Filter articles by search query
+              const filteredArticles = allArticles.filter(
+                (article) =>
+                  article.name.toLowerCase().includes(query) ||
+                  article.excerpt.toLowerCase().includes(query)
+              );
+
+              // Simulate response
+              const mockResponse = new Response(
+                JSON.stringify({
+                  articles: filteredArticles,
+                }),
+                {
+                  status: 200,
+                  headers: { "Content-Type": "application/json" },
+                }
+              );
+
+              resolve(mockResponse);
+            }, 500); // 500ms simulated delay
+          });
+        }
+
+        // Pass through all other fetch calls
+        return originalFetch.apply(this, arguments);
+      };
+    }
+
+    // Uncomment this line if you want to test the search UI before implementing the API
+    // simulateSearchAPI();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html
+  data-wf-domain="run-ai-local.webflow.io"
+  data-wf-page="67bed86c54c7d3655053654d"
+  data-wf-site="67bd7283dce6251c6eca2a2c"
+  data-wf-status="1"
+  lang="en"
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>register</title>
+    <meta content="register" property="og:title" />
+    <meta content="register" property="twitter:title" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <link
+      href="{{url_for('static', filename='css/global_style.css')}}"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link
+      href="https://fonts.gstatic.com"
+      rel="preconnect"
+      crossorigin="anonymous"
+    />
+    <!-- Add Cropperjs CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
+    />
+    <script
+      src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"
+      type="text/javascript"
+    ></script>
+    <script type="text/javascript">
+      WebFont.load({
+        google: { families: ["Blinker:100,200,300,regular,600,700,800,900"] },
+      });
+    </script>
+    <link
+      href="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be0cb64aba6aeb683d67e7_fav-eun%20local%20ai.png"
+      rel="shortcut icon"
+      type="image/x-icon"
+    />
+    <link
+      href="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be0cbc49a3f20462f83a75_webclip-eun%20local%20ai.png"
+      rel="apple-touch-icon"
+    />
+    <style>
+      /* Custom styles for image upload and cropper */
+      .image-upload-container {
+        margin-bottom: 20px;
+      }
+
+      .image-preview {
+        max-width: 100%;
+        margin-top: 10px;
+        display: none;
+      }
+
+      .cropper-container {
+        margin: 15px 0;
+        max-width: 100%;
+      }
+
+      /* Make sure the cropper is visible */
+      .cropper-container,
+      .cropper-wrap-box,
+      .cropper-canvas,
+      .cropper-drag-box,
+      .cropper-crop-box,
+      .cropper-face {
+        max-height: 400px !important;
+      }
+
+      .crop-btn {
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .img-container {
+        max-width: 100%;
+        max-height: 400px;
+        margin-bottom: 10px;
+      }
+
+      /* Make sure the image in the container has a proper height */
+      .img-container img {
+        display: block;
+        max-width: 100%;
+        max-height: 400px;
+      }
+
+      .upload-label {
+        display: inline-block;
+        padding: 8px 16px;
+        background-color: #f1f1f1;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 5px;
+      }
+
+      .upload-label:hover {
+        background-color: #e0e0e0;
+      }
+
+      .cropped-preview {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #4285f4;
+        display: none;
+        margin-top: 10px;
+      }
+
+      /* Modal styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+      }
+
+      .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 95%;
+        max-width: 800px;
+      }
+
+      .close-modal {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .close-modal:hover {
+        color: black;
+      }
+
+      .modal-buttons {
+        margin-top: 15px;
+        text-align: right;
+      }
+
+      .save-crop-btn,
+      .cancel-crop-btn {
+        padding: 8px 16px;
+        margin-left: 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        border: none;
+      }
+
+      .save-crop-btn {
+        background-color: #05f;
+        color: white;
+      }
+
+      .cancel-crop-btn {
+        background-color: #f1f1f1;
+      }
+    </style>
+  </head>
+  <body class="screen">
+    <h1 class="visually-hidden">Register to run ai local</h1>
+    <img
+      src="{{ url_for('static', filename='images/logo-white.svg') }}"
+      loading="lazy"
+      width="295.27"
+      height="55.59"
+      alt="run ai local logo"
+      class="logo"
+    />
+    <div class="auth-block">
+      <div class="left-section desktop-only"></div>
+      <img
+        src="{{url_for('static', filename='images/the-big-circle.svg')}}"
+        loading="lazy"
+        alt=""
+        class="the-big-circle"
+      />
+      <div class="auth-form-section">
+        <div class="auth-container">
+          <div>
+            <div class="bold-text text-32">Welcome</div>
+            <h2 class="auth-heading">Create an Account</h2>
+          </div>
+          <div class="w-form">
+            <form
+              id="email-form"
+              name="email-form"
+              data-name="Email Form"
+              method="get"
+              data-wf-page-id="67bed86c54c7d3655053654d"
+              data-wf-element-id="9a0b490a-6dfb-2e0e-c2a4-277611291066"
+              data-turnstile-sitekey="0x4AAAAAAAQTptj2So4dx43e"
+            >
+              <div class="flex gap-12 wrap">
+                <div class="general-input-wrap">
+                  <img
+                    src="{{ url_for('static', filename='icons/user.svg') }}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <input
+                    class="comment-input w-input"
+                    maxlength="256"
+                    name="First-Name"
+                    data-name="First Name"
+                    placeholder="First Name"
+                    type="text"
+                    id="First-Name"
+                    required=""
+                  />
+                </div>
+                <div class="general-input-wrap">
+                  <img
+                    src="{{ url_for('static', filename='icons/user.svg') }}"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <input
+                    class="comment-input w-input"
+                    maxlength="256"
+                    name="Last-Name"
+                    data-name="Last Name"
+                    placeholder="Last Name"
+                    type="text"
+                    id="Last-Name"
+                    required=""
+                  />
+                </div>
+              </div>
+
+              <!-- Profile Picture Upload and Crop Section -->
+              <div class="image-upload-container">
+                <div class="general-input-wrap">
+                  <img
+                    src="{{ url_for('static', filename='icons/image.svg') }}"
+                    loading="lazy"
+                    alt="profile picture"
+                  />
+                  <label for="profile-picture" class="upload-label"
+                    >Choose Profile Picture</label
+                  >
+                  <input
+                    type="file"
+                    id="profile-picture"
+                    accept="image/*"
+                    style="display: none"
+                  />
+                </div>
+                <div class="cropped-image-container">
+                  <img
+                    id="cropped-preview"
+                    class="cropped-preview"
+                    alt="Cropped Preview"
+                  />
+                </div>
+                <!-- Hidden input to store base64 image data -->
+                <input
+                  type="hidden"
+                  id="profile-picture-data"
+                  name="profile-picture-data"
+                />
+              </div>
+
+              <div class="general-input-wrap">
+                <img
+                  src="{{ url_for('static', filename='icons/at.svg') }}"
+                  loading="lazy"
+                  width="24"
+                  height="24"
+                  alt=""
+                />
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="Username"
+                  data-name="Username"
+                  placeholder="Username"
+                  type="text"
+                  id="Username"
+                  required=""
+                />
+                <!-- This span will show the username availability status -->
+                <span
+                  id="username-status"
+                  style="font-size: 0.9em; margin-left: 8px"
+                ></span>
+              </div>
+              <div class="general-input-wrap">
+                <img
+                  src="{{ url_for('static', filename='icons/envelope.svg') }}"
+                  width="24"
+                  height="24"
+                  loading="lazy"
+                  alt=""
+                />
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="Email"
+                  data-name="Email"
+                  placeholder="Email"
+                  type="email"
+                  id="Email"
+                  required=""
+                />
+                <!-- This span will show the email availability status -->
+                <span
+                  id="email-status"
+                  style="font-size: 0.9em; margin-left: 8px"
+                ></span>
+              </div>
+              <div class="general-input-wrap">
+                <img
+                  src="{{ url_for('static', filename='icons/calendar.svg') }}"
+                  loading="lazy"
+                  alt=""
+                />
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="date of birth"
+                  data-name="date of birth"
+                  placeholder="date of birth"
+                  type="date"
+                  autocomplete="off"
+                  spellcheck="false"
+                  id="DOB"
+                  required=""
+                />
+              </div>
+              <div class="general-input-wrap">
+                <main style="width: 100%">
+                  <div class="select" style="display: flex">
+                    <img
+                      src="{{ url_for('static', filename='icons/location.svg') }}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <span class="select__flag" aria-hidden="true"></span>
+                    <select
+                      class="comment-input w-input"
+                      name="country-selector"
+                      id="Region"
+                    >
+                      <option value="0">Country of Residence</option>
+                      <option value="Afghanistan">Afghanistan</option>
+                      <option value="Åland Islands">Åland Islands</option>
+                      <option value="Albania">Albania</option>
+                      <option value="Algeria">Algeria</option>
+                      <option value="American Samoa">American Samoa</option>
+                      <option value="Andorra">Andorra</option>
+                      <option value="Angola">Angola</option>
+                      <option value="Anguilla">Anguilla</option>
+                      <option value="Antarctica">Antarctica</option>
+                      <option value="Antigua and Barbuda">
+                        Antigua and Barbuda
+                      </option>
+                      <option value="Argentina">Argentina</option>
+                      <option value="Armenia">Armenia</option>
+                      <option value="Aruba">Aruba</option>
+                      <option value="Australia">Australia</option>
+                      <option value="Austria">Austria</option>
+                      <option value="Azerbaijan">Azerbaijan</option>
+                      <option value="Bahamas">Bahamas</option>
+                      <option value="Bahrain">Bahrain</option>
+                      <option value="Bangladesh">Bangladesh</option>
+                      <option value="Barbados">Barbados</option>
+                      <option value="Belarus">Belarus</option>
+                      <option value="Belgium">Belgium</option>
+                      <option value="Belize">Belize</option>
+                      <option value="Benin">Benin</option>
+                      <option value="Bermuda">Bermuda</option>
+                      <option value="Bhutan">Bhutan</option>
+                      <option value="Bolivia (Plurinational State of)">
+                        Bolivia (Plurinational State of)
+                      </option>
+                      <option value="Bosnia and Herzegovina">
+                        Bosnia and Herzegovina
+                      </option>
+                      <option value="Botswana">Botswana</option>
+                      <option value="Bouvet Island">Bouvet Island</option>
+                      <option value="Brazil">Brazil</option>
+                      <option value="British Indian Ocean Territory">
+                        British Indian Ocean Territory
+                      </option>
+                      <option value="Brunei Darussalam">
+                        Brunei Darussalam
+                      </option>
+                      <option value="Bulgaria">Bulgaria</option>
+                      <option value="Burkina Faso">Burkina Faso</option>
+                      <option value="Burundi">Burundi</option>
+                      <option value="Cabo Verde">Cabo Verde</option>
+                      <option value="Cambodia">Cambodia</option>
+                      <option value="Cameroon">Cameroon</option>
+                      <option value="Canada">Canada</option>
+                      <option value="Caribbean Netherlands">
+                        Caribbean Netherlands
+                      </option>
+                      <option value="Cayman Islands">Cayman Islands</option>
+                      <option value="Central African Republic">
+                        Central African Republic
+                      </option>
+                      <option value="Chad">Chad</option>
+                      <option value="Chile">Chile</option>
+                      <option value="China">China</option>
+                      <option value="Christmas Island">Christmas Island</option>
+                      <option value="Cocos (Keeling) Islands">
+                        Cocos (Keeling) Islands
+                      </option>
+                      <option value="Colombia">Colombia</option>
+                      <option value="Comoros">Comoros</option>
+                      <option value="Congo">Congo</option>
+                      <option value="Congo, Democratic Republic of the">
+                        Congo, Democratic Republic of the
+                      </option>
+                      <option value="Cook Islands">Cook Islands</option>
+                      <option value="Costa Rica">Costa Rica</option>
+                      <option value="Croatia">Croatia</option>
+                      <option value="Cuba">Cuba</option>
+                      <option value="Curaçao">Curaçao</option>
+                      <option value="Cyprus">Cyprus</option>
+                      <option value="Czech Republic">Czech Republic</option>
+                      <option value="Côte d'Ivoire">Côte d'Ivoire</option>
+                      <option value="Denmark">Denmark</option>
+                      <option value="Djibouti">Djibouti</option>
+                      <option value="Dominica">Dominica</option>
+                      <option value="Dominican Republic">
+                        Dominican Republic
+                      </option>
+                      <option value="Ecuador">Ecuador</option>
+                      <option value="Egypt">Egypt</option>
+                      <option value="El Salvador">El Salvador</option>
+                      <option value="Equatorial Guinea">
+                        Equatorial Guinea
+                      </option>
+                      <option value="Eritrea">Eritrea</option>
+                      <option value="Estonia">Estonia</option>
+                      <option value="Eswatini (Swaziland)">
+                        Eswatini (Swaziland)
+                      </option>
+                      <option value="Ethiopia">Ethiopia</option>
+                      <option value="Falkland Islands (Malvinas)">
+                        Falkland Islands (Malvinas)
+                      </option>
+                      <option value="Faroe Islands">Faroe Islands</option>
+                      <option value="Fiji">Fiji</option>
+                      <option value="Finland">Finland</option>
+                      <option value="France">France</option>
+                      <option value="French Guiana">French Guiana</option>
+                      <option value="French Polynesia">French Polynesia</option>
+                      <option value="French Southern Territories">
+                        French Southern Territories
+                      </option>
+                      <option value="Gabon">Gabon</option>
+                      <option value="Gambia">Gambia</option>
+                      <option value="Georgia">Georgia</option>
+                      <option value="Germany">Germany</option>
+                      <option value="Ghana">Ghana</option>
+                      <option value="Gibraltar">Gibraltar</option>
+                      <option value="Greece">Greece</option>
+                      <option value="Greenland">Greenland</option>
+                      <option value="Grenada">Grenada</option>
+                      <option value="Guadeloupe">Guadeloupe</option>
+                      <option value="Guam">Guam</option>
+                      <option value="Guatemala">Guatemala</option>
+                      <option value="Guernsey">Guernsey</option>
+                      <option value="Guinea">Guinea</option>
+                      <option value="Guinea-Bissau">Guinea-Bissau</option>
+                      <option value="Guyana">Guyana</option>
+                      <option value="Haiti">Haiti</option>
+                      <option value="Heard Island and Mcdonald Islands">
+                        Heard Island and Mcdonald Islands
+                      </option>
+                      <option value="Honduras">Honduras</option>
+                      <option value="Hong Kong">Hong Kong</option>
+                      <option value="Hungary">Hungary</option>
+                      <option value="Iceland">Iceland</option>
+                      <option value="India">India</option>
+                      <option value="Indonesia">Indonesia</option>
+                      <option value="Iran">Iran</option>
+                      <option value="Iraq">Iraq</option>
+                      <option value="Ireland">Ireland</option>
+                      <option value="Isle of Man">Isle of Man</option>
+                      <option value="Israel">Israel</option>
+                      <option value="Italy">Italy</option>
+                      <option value="Jamaica">Jamaica</option>
+                      <option value="Japan">Japan</option>
+                      <option value="Jersey">Jersey</option>
+                      <option value="Jordan">Jordan</option>
+                      <option value="Kazakhstan">Kazakhstan</option>
+                      <option value="Kenya">Kenya</option>
+                      <option value="Kiribati">Kiribati</option>
+                      <option value="Korea, North">Korea, North</option>
+                      <option value="Korea, South">Korea, South</option>
+                      <option value="Kosovo">Kosovo</option>
+                      <option value="Kuwait">Kuwait</option>
+                      <option value="Kyrgyzstan">Kyrgyzstan</option>
+                      <option value="Lao People's Democratic Republic">
+                        Lao People's Democratic Republic
+                      </option>
+                      <option value="Latvia">Latvia</option>
+                      <option value="Lebanon">Lebanon</option>
+                      <option value="Lesotho">Lesotho</option>
+                      <option value="Liberia">Liberia</option>
+                      <option value="Libya">Libya</option>
+                      <option value="Liechtenstein">Liechtenstein</option>
+                      <option value="Lithuania">Lithuania</option>
+                      <option value="Luxembourg">Luxembourg</option>
+                      <option value="Macao">Macao</option>
+                      <option value="Macedonia North">Macedonia North</option>
+                      <option value="Madagascar">Madagascar</option>
+                      <option value="Malawi">Malawi</option>
+                      <option value="Malaysia">Malaysia</option>
+                      <option value="Maldives">Maldives</option>
+                      <option value="Mali">Mali</option>
+                      <option value="Malta">Malta</option>
+                      <option value="Marshall Islands">Marshall Islands</option>
+                      <option value="Martinique">Martinique</option>
+                      <option value="Mauritania">Mauritania</option>
+                      <option value="Mauritius">Mauritius</option>
+                      <option value="Mayotte">Mayotte</option>
+                      <option value="Mexico">Mexico</option>
+                      <option value="Micronesia">Micronesia</option>
+                      <option value="Moldova">Moldova</option>
+                      <option value="Monaco">Monaco</option>
+                      <option value="Mongolia">Mongolia</option>
+                      <option value="Montenegro">Montenegro</option>
+                      <option value="Montserrat">Montserrat</option>
+                      <option value="Morocco">Morocco</option>
+                      <option value="Mozambique">Mozambique</option>
+                      <option value="Myanmar (Burma)">Myanmar (Burma)</option>
+                      <option value="Namibia">Namibia</option>
+                      <option value="Nauru">Nauru</option>
+                      <option value="Nepal">Nepal</option>
+                      <option value="Netherlands">Netherlands</option>
+                      <option value="Netherlands Antilles">
+                        Netherlands Antilles
+                      </option>
+                      <option value="New Caledonia">New Caledonia</option>
+                      <option value="New Zealand">New Zealand</option>
+                      <option value="Nicaragua">Nicaragua</option>
+                      <option value="Niger">Niger</option>
+                      <option value="Nigeria">Nigeria</option>
+                      <option value="Niue">Niue</option>
+                      <option value="Norfolk Island">Norfolk Island</option>
+                      <option value="Northern Mariana Islands">
+                        Northern Mariana Islands
+                      </option>
+                      <option value="Norway">Norway</option>
+                      <option value="Oman">Oman</option>
+                      <option value="Pakistan">Pakistan</option>
+                      <option value="Palau">Palau</option>
+                      <option value="Palestine">Palestine</option>
+                      <option value="Panama">Panama</option>
+                      <option value="Papua New Guinea">Papua New Guinea</option>
+                      <option value="Paraguay">Paraguay</option>
+                      <option value="Peru">Peru</option>
+                      <option value="Philippines">Philippines</option>
+                      <option value="Pitcairn Islands">Pitcairn Islands</option>
+                      <option value="Poland">Poland</option>
+                      <option value="Portugal">Portugal</option>
+                      <option value="Puerto Rico">Puerto Rico</option>
+                      <option value="Qatar">Qatar</option>
+                      <option value="Reunion">Reunion</option>
+                      <option value="Romania">Romania</option>
+                      <option value="Russian Federation">
+                        Russian Federation
+                      </option>
+                      <option value="Rwanda">Rwanda</option>
+                      <option value="Saint Barthelemy">Saint Barthelemy</option>
+                      <option value="Saint Helena">Saint Helena</option>
+                      <option value="Saint Kitts and Nevis">
+                        Saint Kitts and Nevis
+                      </option>
+                      <option value="Saint Lucia">Saint Lucia</option>
+                      <option value="Saint Martin">Saint Martin</option>
+                      <option value="Saint Pierre and Miquelon">
+                        Saint Pierre and Miquelon
+                      </option>
+                      <option value="Saint Vincent and the Grenadines">
+                        Saint Vincent and the Grenadines
+                      </option>
+                      <option value="Samoa">Samoa</option>
+                      <option value="San Marino">San Marino</option>
+                      <option value="Sao Tome and Principe">
+                        Sao Tome and Principe
+                      </option>
+                      <option value="Saudi Arabia">Saudi Arabia</option>
+                      <option value="Senegal">Senegal</option>
+                      <option value="Serbia">Serbia</option>
+                      <option value="Serbia and Montenegro">
+                        Serbia and Montenegro
+                      </option>
+                      <option value="Seychelles">Seychelles</option>
+                      <option value="Sierra Leone">Sierra Leone</option>
+                      <option value="Singapore">Singapore</option>
+                      <option value="Sint Maarten">Sint Maarten</option>
+                      <option value="Slovakia">Slovakia</option>
+                      <option value="Slovenia">Slovenia</option>
+                      <option value="Solomon Islands">Solomon Islands</option>
+                      <option value="Somalia">Somalia</option>
+                      <option value="South Africa">South Africa</option>
+                      <option
+                        value="South Georgia and the South Sandwich Islands"
+                      >
+                        South Georgia and the South Sandwich Islands
+                      </option>
+                      <option value="South Sudan">South Sudan</option>
+                      <option value="Spain">Spain</option>
+                      <option value="Sri Lanka">Sri Lanka</option>
+                      <option value="Sudan">Sudan</option>
+                      <option value="Suriname">Suriname</option>
+                      <option value="Svalbard and Jan Mayen">
+                        Svalbard and Jan Mayen
+                      </option>
+                      <option value="Sweden">Sweden</option>
+                      <option value="Switzerland">Switzerland</option>
+                      <option value="Syria">Syria</option>
+                      <option value="Taiwan">Taiwan</option>
+                      <option value="Tajikistan">Tajikistan</option>
+                      <option value="Tanzania">Tanzania</option>
+                      <option value="Thailand">Thailand</option>
+                      <option value="Timor-Leste">Timor-Leste</option>
+                      <option value="Togo">Togo</option>
+                      <option value="Tokelau">Tokelau</option>
+                      <option value="Tonga">Tonga</option>
+                      <option value="Trinidad and Tobago">
+                        Trinidad and Tobago
+                      </option>
+                      <option value="Tunisia">Tunisia</option>
+                      <option value="Turkey (Türkiye)">Turkey (Türkiye)</option>
+                      <option value="Turkmenistan">Turkmenistan</option>
+                      <option value="Turks and Caicos Islands">
+                        Turks and Caicos Islands
+                      </option>
+                      <option value="Tuvalu">Tuvalu</option>
+                      <option value="U.S. Outlying Islands">
+                        U.S. Outlying Islands
+                      </option>
+                      <option value="Uganda">Uganda</option>
+                      <option value="Ukraine">Ukraine</option>
+                      <option value="United Arab Emirates">
+                        United Arab Emirates
+                      </option>
+                      <option value="United Kingdom">United Kingdom</option>
+                      <option value="United States">United States</option>
+                      <option value="Uruguay">Uruguay</option>
+                      <option value="Uzbekistan">Uzbekistan</option>
+                      <option value="Vanuatu">Vanuatu</option>
+                      <option value="Vatican City Holy See">
+                        Vatican City Holy See
+                      </option>
+                      <option value="Venezuela">Venezuela</option>
+                      <option value="Vietnam">Vietnam</option>
+                      <option value="Virgin Islands, British">
+                        Virgin Islands, British
+                      </option>
+                      <option value="Virgin Islands, U.S">
+                        Virgin Islands, U.S
+                      </option>
+                      <option value="Wallis and Futuna">
+                        Wallis and Futuna
+                      </option>
+                      <option value="Western Sahara">Western Sahara</option>
+                      <option value="Yemen">Yemen</option>
+                      <option value="Zambia">Zambia</option>
+                      <option value="Zimbabwe">Zimbabwe</option>
+                    </select>
+
+                    <!-- <svg class="select__arrow" aria-hidden="true" viewBox="0 0 16 16"><polyline points="3.5,6.5 8,11 12.5,6.5" stroke-width="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline></svg> -->
+                  </div>
+                </main>
+              </div>
+              <!-- <div class="general-input-wrap">
+                <img
+                  src="{{ url_for('static', filename='icons/location.svg') }}"
+                  loading="lazy"
+                  alt=""
+                />
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="Region"
+                  data-name="Region"
+                  placeholder="Region"
+                  type="text"
+                  id="Region"
+                  required=""
+                />
+              </div> -->
+              <div class="general-input-wrap">
+                <img
+                  src="{{ url_for('static', filename='icons/lock.svg') }}"
+                  loading="lazy"
+                  alt=""
+                />
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="Password"
+                  data-name="Password"
+                  placeholder="Password"
+                  type="password"
+                  id="Password"
+                  required=""
+                />
+              </div>
+              <div class="general-input-wrap">
+                <img
+                  src="{{ url_for('static', filename='icons/lock.svg') }}"
+                  loading="lazy"
+                  alt=""
+                />
+                <input
+                  class="comment-input w-input"
+                  maxlength="256"
+                  name="Confirm-Password"
+                  data-name="Confirm Password"
+                  placeholder="Confirm Password"
+                  type="password"
+                  id="Confirm-Password"
+                  required=""
+                />
+              </div>
+              <label class="w-checkbox checkbox-field">
+                <input
+                  type="checkbox"
+                  name="terms-and-conditions"
+                  id="terms-and-conditions"
+                  data-name="terms and conditions"
+                  required=""
+                  class="w-checkbox-input checkbox"
+                /><span
+                  class="checkbox-label w-form-label"
+                  for="terms-and-conditions"
+                  >I confirm that I have read and agree to the
+                  <a href="/disclaimer" target="_blank" class="auth-link"
+                    >terms and conditions.</a
+                  ></span
+                >
+              </label>
+              <label class="w-checkbox checkbox-field">
+                <input
+                  type="checkbox"
+                  name="copyright-guidelines"
+                  id="copyright-guidelines"
+                  data-name="copyright guidelines"
+                  required=""
+                  class="w-checkbox-input checkbox"
+                /><span
+                  class="checkbox-label w-form-label"
+                  for="copyright-guidelines"
+                  >I confirm that I will not post any content that infringes on
+                  copyright and that I will adhere to the copyright
+                  guidelines.</span
+                >
+              </label>
+              <input
+                type="submit"
+                data-wait="Please wait..."
+                class="auth-primary-btn w-button"
+                value="Register"
+              />
+            </form>
+            <div class="w-form-done">
+              <div>Thank you! Your submission has been received!</div>
+            </div>
+            <div class="w-form-fail">
+              <div>Oops! Something went wrong while submitting the form.</div>
+            </div>
+          </div>
+          <div class="black-70-text">
+            Already have an account?
+            <a href="/login" class="auth-link">Login here</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Cropping Modal -->
+    <div id="cropModal" class="modal">
+      <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3>Crop Profile Picture</h3>
+        <p>
+          Drag to position and use controls to zoom. The image will be cropped
+          to a square (1:1 ratio).
+        </p>
+        <div class="img-container">
+          <img id="image-to-crop" src="" alt="Image to crop" />
+        </div>
+        <div class="crop-controls" style="margin: 10px 0">
+          <button
+            type="button"
+            class="button"
+            id="zoom-in"
+            style="margin-right: 5px"
+          >
+            <img
+              src="{{ url_for('static', filename='icons/zoom-in.svg') }}"
+              alt=""
+              width="16"
+              height="16"
+            />
+            Zoom In
+          </button>
+          <button
+            type="button"
+            class="button"
+            id="zoom-out"
+            style="margin-right: 5px"
+          >
+            <img
+              src="{{ url_for('static', filename='icons/zoom-out.svg') }}"
+              alt=""
+              width="16"
+              height="16"
+            />
+            Zoom Out
+          </button>
+          <button
+            type="button"
+            class="button"
+            id="rotate-left"
+            style="margin-right: 5px"
+          >
+            <img
+              src="{{ url_for('static', filename='icons/rotate-left.svg') }}"
+              alt=""
+              width="16"
+              height="16"
+            />
+            Rotate Left
+          </button>
+          <button type="button" class="button" id="rotate-right">
+            <img
+              src="{{ url_for('static', filename='icons/rotate-right.svg') }}"
+              alt=""
+              width="16"
+              height="16"
+            />
+            Rotate Right
+          </button>
+        </div>
+        <div class="modal-buttons">
+          <button class="cancel-crop-btn button">Cancel</button>
+          <button class="save-crop-btn auth-primary-btn small w-button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://d3e54v103j8qbb.cloudfront.net/js/jquery-3.5.1.min.dc5e7f18c8.js?site=67bd7283dce6251c6eca2a2c"
+      type="text/javascript"
+      integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0="
+      crossorigin="anonymous"
+    ></script>
+    <!-- Add Cropperjs JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <!-- <script
+      src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/js/webflow.7c6259c4.f1d3e05765761444.js"
+      type="text/javascript"
+    ></script> -->
+    <!-- Include the global JavaScript file -->
+    <script
+      src="{{ url_for('static', filename='js/script.js') }}"
+      type="text/javascript"
+    ></script>
+
+    <!-- Add our custom registration and availability checking script -->
+    <script type="text/javascript">
+      // Helper function to toggle button state
+      function toggleButtonState(button, isLoading, loadingText) {
+        if (isLoading) {
+          button.disabled = true;
+          button.dataset.originalText = button.value;
+          button.value = loadingText || "Please wait...";
+        } else {
+          button.disabled = false;
+          button.value = button.dataset.originalText || "Register";
+        }
+      }
+
+      // Debounce function to limit the rate of API calls on keyup events
+      function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("email-form");
+        if (!form) return;
+
+        // --- Image Upload and Cropping Code ---
+        const fileInput = document.getElementById("profile-picture");
+        const croppedPreview = document.getElementById("cropped-preview");
+        const cropModal = document.getElementById("cropModal");
+        const imageToCrop = document.getElementById("image-to-crop");
+        const closeModalBtn = document.querySelector(".close-modal");
+        const saveCropBtn = document.querySelector(".save-crop-btn");
+        const cancelCropBtn = document.querySelector(".cancel-crop-btn");
+        const profilePictureData = document.getElementById(
+          "profile-picture-data"
+        );
+
+        let cropper;
+
+        // Open the modal when an image is selected
+        fileInput.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          // Check if file is an image
+          if (!file.type.match("image.*")) {
+            alert("Please select an image file");
+            return;
+          }
+
+          // Create a FileReader to read the image
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            // Set the image source
+            imageToCrop.src = e.target.result;
+
+            // Open the modal
+            cropModal.style.display = "block";
+
+            // Give a small delay to ensure the modal is fully visible before initializing cropper
+            setTimeout(function () {
+              // Destroy existing cropper if it exists
+              if (cropper) {
+                cropper.destroy();
+              }
+
+              // Initialize cropper with 1:1 aspect ratio
+              cropper = new Cropper(imageToCrop, {
+                aspectRatio: 1,
+                viewMode: 1,
+                dragMode: "move",
+                autoCropArea: 0.8,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: true,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false,
+                ready: function () {
+                  console.log("Cropper is ready");
+                  // Force a small resize to ensure the crop box is visible
+                  window.dispatchEvent(new Event("resize"));
+                },
+              });
+            }, 300);
+          };
+
+          reader.readAsDataURL(file);
+        });
+
+        // Close the modal and reset when clicking close button or cancel
+        function closeModal() {
+          cropModal.style.display = "none";
+          if (cropper) {
+            cropper.destroy();
+            cropper = null;
+          }
+        }
+
+        closeModalBtn.addEventListener("click", closeModal);
+        cancelCropBtn.addEventListener("click", closeModal);
+
+        // Add event listeners for the crop controls
+        document
+          .getElementById("zoom-in")
+          .addEventListener("click", function () {
+            cropper.zoom(0.1);
+          });
+
+        document
+          .getElementById("zoom-out")
+          .addEventListener("click", function () {
+            cropper.zoom(-0.1);
+          });
+
+        document
+          .getElementById("rotate-left")
+          .addEventListener("click", function () {
+            cropper.rotate(-90);
+          });
+
+        document
+          .getElementById("rotate-right")
+          .addEventListener("click", function () {
+            cropper.rotate(90);
+          });
+
+        // Handle saving the cropped image
+        saveCropBtn.addEventListener("click", function () {
+          if (!cropper) return;
+
+          // Get the cropped canvas
+          const canvas = cropper.getCroppedCanvas({
+            width: 300,
+            height: 300,
+            minWidth: 256,
+            minHeight: 256,
+            maxWidth: 4096,
+            maxHeight: 4096,
+            fillColor: "#fff",
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "high",
+          });
+
+          // Convert canvas to base64 string
+          const croppedImageData = canvas.toDataURL("image/jpeg", 0.8);
+
+          // Update hidden input with base64 data
+          profilePictureData.value = croppedImageData;
+
+          // Display the cropped image
+          croppedPreview.src = croppedImageData;
+          croppedPreview.style.display = "block";
+
+          // Close the modal
+          closeModal();
+        });
+
+        // --- End Image Upload and Cropping Code ---
+
+        // --- Availability Check Code ---
+        const usernameInput = document.getElementById("Username");
+        const emailInput = document.getElementById("Email");
+        const usernameStatus = document.getElementById("username-status");
+        const emailStatus = document.getElementById("email-status");
+
+        // Helper function to check availability
+        function checkAvailability(checkType, value, statusElem) {
+          // Clear status if value is empty
+          if (!value.trim()) {
+            statusElem.textContent = "";
+            return;
+          }
+          fetch(
+            `/auth/check-availability?check_type=${checkType}&value=${encodeURIComponent(
+              value
+            )}`
+          )
+            .then((response) => response.json())
+            .then((data) => {
+              statusElem.textContent = data.message;
+              statusElem.style.color = data.available ? "green" : "red";
+            })
+            .catch((err) => {
+              statusElem.textContent = "Error checking availability";
+              statusElem.style.color = "red";
+            });
+        }
+
+        // Add event listeners with debouncing (500ms)
+        usernameInput.addEventListener(
+          "keyup",
+          debounce(function (e) {
+            checkAvailability("username", e.target.value, usernameStatus);
+          }, 500)
+        );
+
+        emailInput.addEventListener(
+          "keyup",
+          debounce(function (e) {
+            checkAvailability("useremail", e.target.value, emailStatus);
+          }, 500)
+        );
+
+        // --- End Availability Check Code ---
+
+        // Registration form submit handling
+        const submitButton = form.querySelector('input[type="submit"]');
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          // Disable the submit button and update text
+          toggleButtonState(submitButton, true, "Signing up...");
+
+          // Gather form data
+          const formData = {
+            firstName: document.getElementById("First-Name").value,
+            lastName: document.getElementById("Last-Name").value,
+            username: usernameInput.value,
+            email: emailInput.value,
+            dob: document.getElementById('DOB').value,
+            region: document.getElementById("Region").value,
+            password: document.getElementById("Password").value,
+            confirmedPassword:
+              document.getElementById("Confirm-Password").value,
+            profilePicture: profilePictureData.value || null, // Include the base64 image data
+          };
+
+          // Check if passwords match
+          if (formData.password !== formData.confirmedPassword) {
+            const errorMessage = document.querySelector(".w-form-fail");
+            const errorText = errorMessage.querySelector("div");
+            if (errorMessage && errorText) {
+              errorText.textContent = "Passwords do not match.";
+              errorMessage.style.display = "block";
+            }
+            toggleButtonState(submitButton, false);
+            return;
+          }
+
+          // Send fetch request to your Flask backend for registration
+          fetch("/auth/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+            credentials: "same-origin",
+          })
+            .then((response) => {
+              if (!response.ok) {
+                return response.json().then((data) => {
+                  throw new Error(data.error || "Registration failed");
+                });
+              }
+              return response.json();
+            })
+            .then((data) => {
+              if (data.success) {
+                const successMessage = document.querySelector(".w-form-done");
+                const formBlock = document.querySelector(".auth-form-section");
+                if (successMessage && formBlock) {
+                  formBlock.style.display = "none";
+                  successMessage.style.display = "block";
+                }
+                setTimeout(function () {
+                  window.location.href = "/";
+                }, 1500);
+              } else {
+                throw new Error(data.error || "Registration failed");
+              }
+            })
+            .catch((error) => {
+              console.error("Registration error:", error);
+              const errorMessage = document.querySelector(".w-form-fail");
+              const errorText = errorMessage.querySelector("div");
+              if (errorMessage && errorText) {
+                errorText.textContent =
+                  error.message || "Something went wrong while registering.";
+                errorMessage.style.display = "block";
+              }
+            })
+            .finally(() => {
+              toggleButtonState(submitButton, false);
+            });
+        });
+      });
+    </script>
+  </body>
+</html>

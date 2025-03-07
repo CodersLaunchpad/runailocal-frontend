@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Run AI Local - Latest News</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Header styles */
+        header {
+            background-color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .logo img {
+            height: 24px;
+            margin-right: 10px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-profile img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        /* Main content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Hero section */
+        .hero {
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 400px;
+        }
+        
+        .hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .hero-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+        }
+        
+        .category-badge {
+            background-color: #1a73e8;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .hero-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .article-meta {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #ddd;
+        }
+        
+        .article-meta i {
+            margin-right: 5px;
+        }
+        
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .share-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        /* Author section */
+        .author-section {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .author-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        
+        .author-info {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .follow-btn {
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        /* Article content */
+        .article-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .article-content h2 {
+            font-size: 24px;
+            margin: 25px 0 15px;
+            color: #333;
+        }
+        
+        .article-content p {
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .article-content ul {
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+        
+        .article-content li {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        .article-image {
+            width: 100%;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        /* Comments section */
+        .comments-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .comments-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        
+        .comment {
+            display: flex;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        
+        .comment-content {
+            flex: 1;
+        }
+        
+        .comment-author {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .comment-time {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .comment-text {
+            margin-bottom: 10px;
+        }
+        
+        .comment-reply {
+            color: #1a73e8;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        
+        .comment-reply i {
+            margin-right: 5px;
+        }
+        
+        .comment-input {
+            display: flex;
+            margin-top: 30px;
+        }
+        
+        .comment-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+        
+        .comment-input button {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            padding: 0 15px;
+            cursor: pointer;
+        }
+        
+        /* Similar news section */
+        .similar-news {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .news-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .news-image {
+            height: 180px;
+            position: relative;
+        }
+        
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .news-image .category-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+        
+        .news-content {
+            padding: 15px;
+        }
+        
+        .news-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #0052cc;
+            color: white;
+            padding: 40px 20px;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .footer-logo img {
+            height: 24px;
+            margin-right: 10px;
+        }
+        
+        .footer-tagline {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .footer-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .social-link {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .hero {
+                height: 300px;
+            }
+            
+            .hero-title {
+                font-size: 22px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero {
+                height: 250px;
+            }
+            
+            .article-meta {
+                flex-wrap: wrap;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.svg') }} alt="AI Run Logo">
+            <!-- Run AI Local -->
+        </div>
+        <div class="user-profile">
+            <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="User Avatar">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </header>
+    
+    <!-- Main content -->
+    <div class="main-content">
+        <!-- Hero section -->
+        <div class="hero">
+            <img src="{{ url_for('static', filename='images/card-payment.png') }} alt="Card payment technology">
+            <div class="hero-content">
+                <div class="category-badge">Fintech</div>
+                <h1 class="hero-title">In A Groundbreaking Development For Consumers And Businesses Alike, The Latest Advancements In Card Payment Technology Are Set To Revolutionize The Way We Transact.</h1>
+                <div class="article-meta">
+                    <span><i class="far fa-calendar"></i> June 27, 2025</span>
+                    <span><i class="far fa-clock"></i> 10 Minutes To Read</span>
+                    <span><i class="far fa-comment"></i> 100 Comments</span>
+                </div>
+                <div class="share-buttons">
+                    <div class="share-btn"><i class="fab fa-twitter"></i></div>
+                    <div class="share-btn"><i class="fab fa-facebook-f"></i></div>
+                    <div class="share-btn"><i class="fab fa-linkedin-in"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Author section -->
+        <div class="author-section">
+            <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="Author Avatar" class="author-avatar">
+            <div class="author-info">
+                <div class="author-name">Avi Naser</div>
+                <div class="author-bio">Fintech Specialist</div>
+            </div>
+            <button class="follow-btn">Follow Writer</button>
+        </div>
+        
+        <!-- Article content -->
+        <div class="article-content">
+            <p>In this exciting new frontier for both Consumers And Businesses, The Latest Innovations In Card Payment Technology Are Poised To Transform Our Transaction Experience. With Cutting-Edge Features Like Contactless Payments, Mobile Wallets, And Robust Security Enhancements, The Financial Transaction Landscape Is Looking At A Bright Future.</p>
+            
+            <h2>Contactless Payments: A New Era Of Convenience</h2>
+            <ul>
+                <li>Eliminate Long Store Lines And Complete Your Purchases With A Simple Tap Of Your Card Or Smartphone</li>
+                <li>Quickly Send Transactions Without The Hassle Of Physical Contact</li>
+                <li>Experience The Ease Of Paying On The Go</li>
+            </ul>
+            <p>This Is The Magic Of Contactless Payment Technology, Which Streamlines The Checkout Process And Enhances Customer Satisfaction.</p>
+            
+            <img src="{{ url_for('static', filename='images/phone-payment.png') }}" alt="Contactless Payment Terminal" class="article-image">
+            
+            <h2>Mobile Wallets: Your Bank in Your Pocket</h2>
+            <ul>
+                <li>Securely Your Card Information On Your Smartphone</li>
+                <li>Pay Anywhere With Just A Tap Of Your Device</li>
+                <li>Enhanced Security With Encryption And Biometric Authentication</li>
+            </ul>
+            <p>Mobile Wallets Are Becoming Increasingly Popular, Allowing Users To Manage Their Finances Effectively.</p>
+            
+            <img src="{{ url_for('static', filename='images/phone-payment.png') }} alt="Mobile Wallet Payment" class="article-image">
+            
+            <h2>Enhanced Security Features: Keeping Your Transactions Safe</h2>
+            <p>As Technology Progresses, So Do Security Measures. The Latest Card Payment Technologies Come Equipped With:</p>
+            <ul>
+                <li>Stronger Tokenization - Replace Sensitive Card Information With Unique Identifiers</li>
+                <li>Multi-Layer Authentication - Adding An Extra Layer Of Security To Your Transactions</li>
+                <li>These Advanced Security Measures Ensure That Your Financial Information Remains Secure And Protected.</li>
+            </ul>
+            
+            <h2>Conclusion</h2>
+            <p>The Future Of Card Payment Technology Is Here And Consumers And Businesses Are Embracing It For A More Secure And Convenient Way To Handle Transactions. The Future Of Payments Is Upon Us, And It Promises To Revolutionize Our Financial Interactions For Years To Come.</p>
+        </div>
+        
+        <!-- Comments section -->
+        <div class="comments-section">
+            <div class="comments-header">Comments</div>
+            
+            <div class="comment">
+                <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="Commenter Avatar" class="comment-avatar">
+                <div class="comment-content">
+                    <div class="comment-author">Saif Rania</div>
+                    <div class="comment-time">July 1st, 2025</div>
+                    <div class="comment-text">When You Are Ready To Indulge Your Sense Of Excellence, Check Out The Range Of Water-Sports Opportunities At The Resort's On-Site Water-Sports Center, Where To Learn The Art Of Water Fun In Perfect Harmony With Professionals, At The Level You Prefer. More On.</div>
+                    <div class="comment-reply"><i class="fas fa-reply"></i> Reply</div>
+                </div>
+            </div>
+            
+            <div class="comment">
+                <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="Commenter Avatar" class="comment-avatar">
+                <div class="comment-content">
+                    <div class="comment-author">Anna K.</div>
+                    <div class="comment-time">July 5th, 2025</div>
+                    <div class="comment-text">When You Are Ready To Indulge Your Sense Of Excellence, Check Out The Range Of Water-Sports Opportunities At The Resort's On-Site Water-Sports Center, Where To Learn The Art Of Water Fun In Perfect Harmony With Professionals, At The Level You Prefer. More On.</div>
+                    <div class="comment-reply"><i class="fas fa-reply"></i> Reply</div>
+                </div>
+            </div>
+            
+            <div class="comment">
+                <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="Commenter Avatar" class="comment-avatar">
+                <div class="comment-content">
+                    <div class="comment-author">Sophia T.</div>
+                    <div class="comment-time">July 10th, 2025</div>
+                    <div class="comment-text">When You Are Ready To Indulge Your Sense Of Excellence, Check Out The Range Of Water-Sports Opportunities At The Resort's On-Site Water-Sports Center, Where To Learn The Art Of Water Fun In Perfect Harmony With Professionals, At The Level You Prefer. More On.</div>
+                    <div class="comment-reply"><i class="fas fa-reply"></i> Reply</div>
+                </div>
+            </div>
+            
+            <div class="comment-input">
+                <input type="text" placeholder="Write a Comment...">
+                <button><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        
+        <!-- Similar news section -->
+        <div class="similar-news">
+            <div class="section-title">Similar News</div>
+            
+            <div class="news-grid">
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="{{ url_for('static', filename='images/ai-globe.jpg') }}" alt="News Image">
+                        <div class="category-badge">Fintech</div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-title">Innovations in AI: Shaping the Future of Banking</div>
+                        <div class="news-meta">
+                            <span>20 minutes to Read</span>
+                            <span>Saif Rania</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="{{ url_for('static', filename='images/ai-globe.jpg') }}" alt="News Image">
+                        <div class="category-badge">Fintech</div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-title">Innovations in AI: Shaping the Future of Payments</div>
+                        <div class="news-meta">
+                            <span>20 minutes to Read</span>
+                            <span>Saif Rania</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="{{ url_for('static', filename='images/ai-globe.jpg') }}" alt="News Image">
+                        <div class="category-badge">Fintech</div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-title">Innovations in AI: Shaping the Future of Transactions</div>
+                        <div class="news-meta">
+                            <span>20 minutes to Read</span>
+                            <span>Saif Rania</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='images/logo-white.svg') }}" alt="AI Run Logo">
+                    <!-- Run AI Local -->
+                </div>
+                <div class="footer-tagline">Your AI built for Local Models to Start with right</div>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <div class="footer-title">Menu</div>
+                <ul class="footer-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Articles</a></li>
+                    <li><a href="#">Sports</a></li>
+                    <li><a href="#">Science</a></li>
+                    <li><a href="#">Business</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <div class="footer-title">Categories</div>
+                <ul class="footer-links">
+                    <li><a href="#">Technology</a></li>
+                    <li><a href="#">Entertainment</a></li>
+                    <li><a href="#">Sports</a></li>
+                    <li><a href="#">Science</a></li>
+                    <li><a href="#">Business</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <div class="footer-title">Follow us</div>
+                <ul class="footer-links">
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">LinkedIn</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            © 2025 Run AI Local • All rights reserved
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% from 'components/pagination.html' import render_pagination %}
+{% macro table_section(title, id, placeholder, headers, data_length) %}
+
+<div class="flex sp-between">
+  <h2 class="section-heading">{{ title }}</h2>
+  <div class="search-container">
+    <div class="search-bar admin-search">
+      <img src="{{url_for('static', filename='icons/search.svg')}}" loading="lazy" width="24" height="24" alt="search" />
+      <input class="text-field w-input" type="text" id="{{ id }}-search" placeholder="{{ placeholder }}" />
+    </div>
+  </div>
+</div>
+
+<div id="{{ id }}-container" class="table-responsive">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        {% for header in headers %}
+          <th>{{ header }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Table body will be populated by JavaScript -->
+    </tbody>
+  </table>
+  {{ render_pagination(1, ((data_length + 9) // 10), id + '-container', data_length) }}
+</div>
+{% endmacro %}

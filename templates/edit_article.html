@@ -1,0 +1,528 @@
+{% extends "layout/base.html" %}
+{% block title %}Edit Article - Admin Dashboard{% endblock %}
+
+{% block extra_head %}
+<!-- Include Quill.js CSS -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+<style>
+    .form-section {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+
+.form-section h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: var(--dark-blue);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* User header in edit form */
+.user-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.edit-user-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.user-meta h2 {
+    margin: 0 0 5px 0;
+    color: var(--dark-blue);
+    font-size: 24px;
+}
+
+.user-meta p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+/* Form row for side-by-side inputs */
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-row .general-input-wrap {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+/* Featured toggle switch */
+.featured-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f5f5f5;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.featured-toggle label {
+    margin-bottom: 0;
+    font-weight: 500;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #0055FF;
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+/* Form actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.cancel-btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    background-color: #f0f0f0;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.cancel-btn:hover {
+    background-color: #e0e0e0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    .user-header {
+        flex-direction: column;
+        text-align: center;
+        padding-bottom: 15px;
+    }
+    
+    .featured-toggle {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .form-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+    
+    .form-actions .cancel-btn,
+    .form-actions .auth-primary-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+
+  /* Editor styles - similar to write_article.html */
+  .editor-wrapper {
+    background-color: white;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 24px 8px rgba(84, 84, 84, 0.15);
+    position: relative;
+  }
+
+  #quill-toolbar {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border: none !important;
+    background-color: #f5f5f5 !important;
+  }
+
+  #quill-editor {
+    height: 400px !important;
+    font-size: 16px !important;
+    border-bottom-right-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+    border: none !important;
+  }
+
+  .ql-container.ql-snow {
+    border: none !important;
+    font-family: Blinker, sans-serif !important;
+  }
+
+  .ql-editor {
+    min-height: 350px !important;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+    padding: 16px !important;
+    color: #333 !important;
+  }
+  
+  /* Status selection styles */
+  .status-selector {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 15px;
+  }
+  
+  .status-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  
+  .status-option input {
+    margin: 0;
+  }
+  
+  .status-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+  
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  
+  .status-dot.pending {
+    background-color: #e5b200;
+  }
+  
+  .status-dot.approved {
+    background-color: #4CAF50;
+  }
+  
+  .status-dot.rejected {
+    background-color: #F44336;
+  }
+  
+  /* Form row for side-by-side inputs */
+  .form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .form-row .general-input-wrap {
+    flex: 1;
+  }
+  
+  /* Article preview image */
+  .article-image-preview {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+  
+  /* Cancel and save buttons */
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+  }
+  
+  .cancel-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    background-color: #f0f0f0;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  
+  .cancel-btn:hover {
+    background-color: #e0e0e0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container profile" style="margin-top: 20px; margin-bottom: 40px;">
+    <h1 class="section-heading">Edit Article</h1>
+    
+    <div class="edit-article-form">
+        <form method="post" action="{{ url_for('admin.edit_article', article_id=article.id) }}" enctype="multipart/form-data">
+            <input type="hidden" id="content-input" name="content" value="">
+            
+            <div class="form-section">
+                <h3>Article Information</h3>
+                
+                <!-- Title -->
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/list.svg')}}" loading="lazy" alt="">
+                    <input class="text-field w-input" maxlength="150" name="title" id="title" placeholder="Article Title" value="{{ article.title }}" required>
+                </div>
+                
+                <!-- Row for Category and Read Time -->
+                <div class="form-row">
+                    <!-- Category Selection -->
+                    <div class="general-input-wrap">
+                        <img src="{{url_for('static', filename='icons/Tag.svg')}}" loading="lazy" alt="">
+                        <select class="text-field w-input" name="category_id" id="category" required>
+                            <option value="">Select a category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if article.category.id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Read Time -->
+                    <div class="general-input-wrap">
+                        <img src="{{url_for('static', filename='icons/Time.svg')}}" loading="lazy" alt="">
+                        <input type="number" class="text-field w-input" name="read_time" id="read_time" min="1" max="60" placeholder="Reading time in minutes" value="{{ article.read_time }}" required>
+                    </div>
+                </div>
+                
+                <!-- Status Selection -->
+                <div class="form-section">
+                    <h3>Article Status</h3>
+                    <div class="status-selector">
+                        <label class="status-option">
+                            <input type="radio" name="status" value="pending" {% if article.status == 'pending' %}checked{% endif %}>
+                            <span class="status-label">
+                                <span class="status-dot pending"></span>
+                                Pending
+                            </span>
+                        </label>
+                        
+                        <label class="status-option">
+                            <input type="radio" name="status" value="approved" {% if article.status == 'approved' %}checked{% endif %}>
+                            <span class="status-label">
+                                <span class="status-dot approved"></span>
+                                Approved
+                            </span>
+                        </label>
+                        
+                        <label class="status-option">
+                            <input type="radio" name="status" value="rejected" {% if article.status == 'rejected' %}checked{% endif %}>
+                            <span class="status-label">
+                                <span class="status-dot rejected"></span>
+                                Rejected
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Summary/Excerpt -->
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/document.svg')}}" loading="lazy" alt="">
+                    <textarea class="text-field w-input" name="excerpt" id="excerpt" placeholder="Article summary or excerpt" rows="3" maxlength="300" required>{{ article.excerpt }}</textarea>
+                </div>
+                
+                <!-- Featured Switch -->
+                <div class="featured-toggle">
+                    <label for="featured">Feature this article on homepage</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="featured" name="featured" value="1" {% if article.featured %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <!-- Image URL -->
+                <div class="general-input-wrap">
+                    <img src="{{url_for('static', filename='icons/Image.svg')}}" loading="lazy" alt="">
+                    <input type="text" class="text-field w-input" name="image" id="image" placeholder="Image URL" value="{{ article.image }}" required>
+                </div>
+                
+                <img id="article-image-preview" src="{{ article.image }}" alt="{{ article.title }}" class="article-image-preview">
+                
+                <!-- Article Content Editor -->
+                <h3>Article Content</h3>
+                <div class="editor-wrapper">
+                    <!-- Quill toolbar with a specific ID -->
+                    <div id="quill-toolbar">
+                        <span class="ql-formats">
+                            <select class="ql-header">
+                                <option value="1">Heading 1</option>
+                                <option value="2">Heading 2</option>
+                                <option value="3">Heading 3</option>
+                                <option value="4">Heading 4</option>
+                                <option value="5">Heading 5</option>
+                                <option value="6">Heading 6</option>
+                                <option selected>Normal</option>
+                            </select>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-bold"></button>
+                            <button class="ql-italic"></button>
+                            <button class="ql-underline"></button>
+                            <button class="ql-strike"></button>
+                        </span>
+                        <span class="ql-formats">
+                            <select class="ql-color"></select>
+                            <select class="ql-background"></select>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-list" value="ordered"></button>
+                            <button class="ql-list" value="bullet"></button>
+                            <button class="ql-indent" value="-1"></button>
+                            <button class="ql-indent" value="+1"></button>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-link"></button>
+                            <button class="ql-image"></button>
+                            <button class="ql-video"></button>
+                            <button class="ql-blockquote"></button>
+                            <button class="ql-code-block"></button>
+                        </span>
+                        <span class="ql-formats">
+                            <button class="ql-clean"></button>
+                        </span>
+                    </div>
+                    
+                    <!-- Editor container with specific ID -->
+                    <div id="quill-editor"></div>
+                </div>
+            </div>
+            
+            <div class="form-actions flex" style="margin-top: 8px;">
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="cancel-btn button">Cancel</a>
+                <button type="submit" class="auth-primary-btn" style="padding: 8px;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Quill editor
+        var quill = new Quill('#quill-editor', {
+            modules: {
+                toolbar: '#quill-toolbar'
+            },
+            placeholder: 'Edit article content...',
+            theme: 'snow'
+        });
+        
+        // Load existing content into the editor
+        quill.root.innerHTML = `{{ article.content|safe }}`;
+        
+        // Update hidden input when form is submitted
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // Get editor content
+            const editorContent = quill.root.innerHTML;
+            document.getElementById('content-input').value = editorContent;
+        });
+        
+        // Image URL preview
+        document.getElementById('image').addEventListener('input', function() {
+            const previewImg = document.getElementById('article-image-preview');
+            if (this.value) {
+                previewImg.src = this.value;
+                previewImg.style.display = 'block';
+            } else {
+                previewImg.style.display = 'none';
+            }
+        });
+        
+        // Custom image upload handler
+        const imageHandler = () => {
+            const input = document.createElement('input');
+            input.setAttribute('type', 'file');
+            input.setAttribute('accept', 'image/*');
+            input.click();
+            
+            input.onchange = async () => {
+                const file = input.files[0];
+                if (file) {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    try {
+                        const response = await fetch('/upload', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        const result = await response.json();
+                        if (result.location) {
+                            // Insert the image into the editor at the current cursor position
+                            const range = quill.getSelection();
+                            quill.insertEmbed(range.index, 'image', result.location);
+                        } else {
+                            alert('Failed to upload image.');
+                        }
+                    } catch (error) {
+                        console.error('Error uploading image:', error);
+                        alert('Error uploading image. Please try again.');
+                    }
+                }
+            };
+        };
+        
+        // Bind custom image handler to toolbar button
+        const toolbar = quill.getModule('toolbar');
+        toolbar.addHandler('image', imageHandler);
+    });
+</script>
+{% endblock %}

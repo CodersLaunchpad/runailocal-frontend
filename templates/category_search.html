@@ -1,0 +1,35 @@
+{% extends "layout/base.html" %} {% block title %}Category Search: {{ query }} -
+RunAI Local{% endblock %} {% block content %}
+<div class="category-feed-section">
+  <div class="container">
+    <h2 class="section-heading">Category search results for: "{{ query }}"</h2>
+
+    {% if categories %}
+    <div class="categories-grid">
+      {% for category in categories %}
+      <a
+        href="{{ url_for('article.home', category=category.name|lower|replace(' ', '-')) }}"
+        class="category-card"
+      >
+        <div
+          class="category-card-inner"
+          style="background-color: {{ category.color }}"
+        >
+          <h3>{{ category.name }}</h3>
+          <p>{{ category.article_count }} articles</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No matching categories found</h3>
+      <p>Try a different search term or browse all categories.</p>
+      <a href="{{ url_for('category.categories') }}" class="primary-btn"
+        >Browse All Categories</a
+      >
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

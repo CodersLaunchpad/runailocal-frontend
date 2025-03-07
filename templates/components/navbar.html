@@ -1,0 +1,136 @@
+{% from 'components/profile_image.html' import render_profile_image %}
+
+<navbar
+  data-animation="default"
+  data-collapse="all"
+  data-duration="400"
+  data-easing="ease"
+  data-easing2="ease"
+  data-doc-height="1"
+  role="banner"
+  class="navbar w-nav"
+>
+  <div class="nav-container">
+    <div class="left-nav-wrap">
+        <div class="nav-menu-button w-nav-button" aria-label="menu"
+        role="button">
+          <img
+            src="{{url_for('static', filename='icons/hamburger menu.svg')}}"
+            alt="menu"
+          />
+        </div>
+  
+      <a href="{{ url_for('article.home') }}" class="brand w-nav-brand">
+        <img
+          src="{{url_for('static', filename='images/logo-runailocal-black.svg')}}"
+          loading="lazy"
+          alt="Run AI Local - Latest updates AI"
+          class="brand-img"
+        />
+      </a>
+    </div>
+    <div class="w-nav-overlay" data-wf-ignore id="w-nav-overlay-0">
+      <nav role="navigation" class="w-nav-menu" id="w-nav-overlay-0">
+        <a href="{{ url_for('article.home') }}" class="w-nav-link">Home</a>
+        <a href="{{ url_for('static.about') }}" class="w-nav-link">About</a>
+        <a href="{{ url_for('static.contact') }}" class="w-nav-link">Contact</a>
+      </nav>
+    </div>
+    <div class="profile-wrap">
+      {% if current_user %}
+      <div data-hover="false" data-delay="0" class="profile-dd w-dropdown">
+        <div
+          class="profile-toggle w-dropdown-toggle"
+          id="dropdown-toggle"
+          aria-controls="dropdown-list"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          role="button"
+          tabindex="0"
+        >
+          {{ render_profile_image(current_user, class="dy-profile-picture",
+          width=36, height=36) }}
+          <div class="dy-user-name mobile-hidden">
+            {{ current_user.username }}
+          </div>
+          <img
+            src="{{url_for('static', filename='icons/chevron down.svg')}}"
+            loading="lazy"
+            alt=""
+          />
+        </div>
+        <nav
+          class="profile-dropdown w-dropdown-list"
+          id="dropdown-list"
+          aria-labelledby="dropdown-toggle"
+        >
+          <a href="{{ url_for('user.profile') }}" class="w-dropdown-link"
+            >Profile</a
+          >
+          <a href="{{ url_for('user.settings_page') }}" class="w-dropdown-link"
+            >Settings</a
+          >
+          <a
+            href="{{ url_for('article.write_article') }}"
+            class="w-dropdown-link"
+            >Write Article</a
+          >
+          <a
+            href="{{ url_for('auth.logout') }}"
+            class="red-text w-dropdown-link"
+            >Log out</a
+          >
+        </nav>
+      </div>
+      {% else %}
+      <div class="auth-links flex y-center">
+        <a href="{{ url_for('static.login') }}" class="w-nav-link">Login</a>
+        <a
+          href="{{ url_for('static.register') }}"
+          class="primary-btn w-nav-link"
+          >Register</a
+        >
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</navbar>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const navButton = document.querySelector(".nav-menu-button");
+    const navMenu = document.querySelector(".w-nav-menu");
+    const navOverlay = document.querySelector(".w-nav-overlay");
+
+    if (navButton && navMenu && navOverlay) {
+      navButton.addEventListener("click", function () {
+        navButton.classList.toggle("w--open");
+        navMenu.classList.toggle("w--nav-menu-open");
+
+        // Add w--nav-link-open to all links
+        const navLinks = navMenu.querySelectorAll(".w-nav-link");
+        navLinks.forEach((link) => {
+          link.classList.toggle("w--nav-link-open");
+        });
+
+        // Handle overlay
+        if (navButton.classList.contains("w--open")) {
+          navOverlay.style.display = "block";
+          navOverlay.style.backgroundColor = "#fff";
+          navOverlay.style.maxWidth = "1128px";
+          navOverlay.style.width = "100%";
+          navOverlay.style.margin = "auto";
+          navOverlay.style.borderRadius = "16px";
+          navOverlay.style.borderRadius = "16px";
+
+          navMenu.style.display = "block";
+          navMenu.style.width = "-webkit-fill-available";
+          navMenu.style.transform = "translateY(0px)";
+          navMenu.style.transition = "all, transform 400ms";
+        } else {
+          navOverlay.style.display = "none";
+          navMenu.style.transform = "";
+        }
+      });
+    }
+  });
+</script>

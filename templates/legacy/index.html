@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<!-- HERO SECTION / SEARCH AREA -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h2>Search Your Daily News</h2>
+    <div class="search-bar">
+      <input type="text" placeholder="Search..." />
+      <button type="button">Search</button>
+    </div>
+  </div>
+
+  <!-- Example highlight card -->
+  <div class="hero-card">
+    <img src="{{ url_for('static', filename='images/earth.png') }}" alt="hero-card-image">
+    <div class="hero-card-content">
+      <h3>A Groundbreaking Development For Consumers And Payment Technology</h3>
+      <p>Discover the AI Revolution & The Way We Transact</p>
+      <p class="hero-card-meta">June 27, 2024 • 10 Minutes To Read</p>
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR NEWS -->
+<section class="popular-news">
+  <h2>Popular News</h2>
+  <div class="news-grid">
+    {% for article in popular_news %}
+      <div class="news-card">
+        <img src="{{ url_for('static', filename='images/' ~ article.image) }}" alt="article-image">
+        <h3>{{ article.title }}</h3>
+        <p class="excerpt">{{ article.excerpt }}</p>
+        <p class="meta">{{ article.date }} • {{ article.read_time }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- SEE BY CATEGORY -->
+<section class="categories">
+  <h2>See By Category</h2>
+  <div class="category-list">
+    {% for category in categories %}
+      <button class="category-btn">{{ category }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- Example repeating card grid for each category (optional) -->
+  <div class="news-grid">
+    {% for article in popular_news %}
+      <div class="news-card">
+        <img src="{{ url_for('static', filename='images/' ~ article.image) }}" alt="article-image">
+        <h3>{{ article.title }}</h3>
+        <p class="excerpt">{{ article.excerpt }}</p>
+        <p class="meta">{{ article.date }} • {{ article.read_time }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination (placeholder) -->
+  <div class="pagination">
+    <button>&laquo; Prev</button>
+    <span>Page 1 of 5</span>
+    <button>Next &raquo;</button>
+  </div>
+</section>
+
+{% endblock %}

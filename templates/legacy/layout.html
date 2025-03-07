@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Run AI Local</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- HEADER / NAVIGATION -->
+  <header class="site-header">
+    <div class="nav-left">
+      <h1 class="brand">Run AI Local</h1>
+    </div>
+    <div class="nav-right">
+      <span class="user-info">
+        <img src="https://cdn-icons-png.flaticon.com/512/456/456283.png" alt="user-icon" class="user-icon" />
+        <span>John Doe</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <p>© 2025 Run AI Local. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

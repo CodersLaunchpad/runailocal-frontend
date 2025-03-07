@@ -1,0 +1,530 @@
+from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash
+import requests
+from models import data_store
+from utils import is_logged_in, get_current_user
+from functools import wraps
+from settings import settings
+
+admin_blueprint = Blueprint('admin', __name__)
+
+# Admin middleware to check if user is an admin
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not is_logged_in():
+            flash('Please log in to access this page.', 'error')
+            return redirect(url_for('static.login'))
+        
+        current_user = get_current_user()
+        if not current_user or not is_admin(current_user):
+            flash('You do not have permission to access this page.', 'error')
+            return redirect(url_for('article.home'))
+        
+        return f(*args, **kwargs)
+    
+    return decorated_function
+
+# Function to check if user is admin
+def is_admin(user):
+    if not user:
+        return False
+    # Check by role
+    if session.get('role') == 'admin':
+        return True
+    return False
+
+@admin_blueprint.route('/admin')
+@admin_required
+def admin_dashboard():
+    """Admin Dashboard - Home page for admins"""
+    current_user = get_current_user()
+    
+    # Set up headers for API requests
+    headers = {'Content-Type': 'application/json'}
+    if 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
+    
+    # Initialize data containers
+    pending_articles = []
+    users = []
+    all_articles = []
+    categories = []
+    
+    # Fetch pending articles from API
+    try:
+        pending_response = requests.get(f"{settings.API_URL}/articles/?article_status=pending", headers=headers)
+        if pending_response.status_code == 200:
+            pending_articles = pending_response.json()
+        else:
+            print(f"Error fetching pending articles: {pending_response.status_code}")
+    except Exception as e:
+        print(f"Error fetching pending articles: {str(e)}")
+    
+    # Fetch all users from API
+    try:
+        users_response = requests.get(f"{settings.API_URL}/users/", headers=headers)
+        if users_response.status_code == 200:
+            users = users_response.json()
+            
+            # Fetch article counts for each user
+            for user in users:
+                # Initialize counts
+                user['post_count'] = 0
+                user['pending_count'] = 0
+                
+                # Get user's published article count
+                try:
+                    published_count_response = requests.get(
+                        f"{settings.API_URL}/articles/?author={user.get('username')}&article_status=published", 
+                        headers=headers
+                    )
+                    if published_count_response.status_code == 200:
+                        published_articles = published_count_response.json()
+                        user['post_count'] = len(published_articles)
+                except Exception as e:
+                    print(f"Error fetching published count for user {user.get('username')}: {str(e)}")
+                
+                # Get user's pending article count
+                try:
+                    pending_count_response = requests.get(
+                        f"{settings.API_URL}/articles/?author={user.get('username')}&article_status=pending", 
+                        headers=headers
+                    )
+                    if pending_count_response.status_code == 200:
+                        pending_user_articles = pending_count_response.json()
+                        user['pending_count'] = len(pending_user_articles)
+                except Exception as e:
+                    print(f"Error fetching pending count for user {user.get('username')}: {str(e)}")
+                
+                # Set default role if not specified
+                if 'role' not in user:
+                    user['role'] = 'admin' if user.get('username') in ['admin', 'asil_test'] else 'writer'
+        else:
+            print(f"Error fetching users: {users_response.status_code}")
+    except Exception as e:
+        print(f"Error fetching users: {str(e)}")
+    
+    # Fetch all articles (published + rejected)
+    try:
+        # Get published articles
+        published_response = requests.get(f"{settings.API_URL}/articles/?article_status=published", headers=headers)
+        published_articles = []
+        if published_response.status_code == 200:
+            published_articles = published_response.json()
+            for article in published_articles:
+                article['status'] = 'approved'  # Set status for template
+        
+        # Get rejected articles
+        rejected_response = requests.get(f"{settings.API_URL}/articles/?article_status=rejected", headers=headers)
+        rejected_articles = []
+        if rejected_response.status_code == 200:
+            rejected_articles = rejected_response.json()
+            for article in rejected_articles:
+                article['status'] = 'rejected'  # Set status for template
+        
+        # Combine all articles
+        all_articles = published_articles + rejected_articles
+    except Exception as e:
+        print(f"Error fetching articles: {str(e)}")
+    
+    # Fetch categories from the API
+    try:
+        categories_response = requests.get(f"{settings.API_URL}/categories", headers=headers)
+        if categories_response.status_code == 200:
+            categories = categories_response.json()
+            
+            # Get article counts for each category
+            for category in categories:
+                try:
+                    category_id = category.get('id')
+                    category_articles_response = requests.get(
+                        f"{settings.API_URL}/articles/?category={category_id}", 
+                        headers=headers
+                    )
+                    if category_articles_response.status_code == 200:
+                        category_articles = category_articles_response.json()
+                        category['article_count'] = len(category_articles)
+                    else:
+                        category['article_count'] = 0
+                except Exception as e:
+                    print(f"Error fetching article count for category {category.get('id')}: {str(e)}")
+                    category['article_count'] = 0
+        else:
+            print(f"Error fetching categories: {categories_response.status_code}")
+    except Exception as e:
+        print(f"Error fetching categories: {str(e)}")
+    
+    return render_template(
+        'admin.html',
+        pending_articles=pending_articles,
+        users=users,
+        all_articles=all_articles,
+        categories=categories,
+        current_user=current_user
+    )
+
+@admin_blueprint.route('/admin/approve-article', methods=['POST'])
+@admin_required
+def approve_article():
+    """API endpoint to approve an article"""
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Find the article
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # Update the article status
+    article['status'] = 'approved'
+    
+    return jsonify({'success': True, 'message': 'Article approved successfully'})
+
+@admin_blueprint.route('/admin/reject-article', methods=['POST'])
+@admin_required
+def reject_article():
+    """API endpoint to reject an article"""
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Find the article
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # Update the article status
+    article['status'] = 'rejected'
+    
+    return jsonify({'success': True, 'message': 'Article rejected successfully'})
+
+@admin_blueprint.route('/admin/delete-article', methods=['POST'])
+@admin_required
+def delete_article():
+    """API endpoint to delete an article"""
+    data = request.json
+    article_id = data.get('article_id')
+    
+    if not article_id:
+        return jsonify({'success': False, 'message': 'Article ID is required'}), 400
+    
+    # Find the article index
+    article_index = None
+    for i, article in enumerate(data_store.articles):
+        if article.get('id') == article_id:
+            article_index = i
+            break
+    
+    if article_index is None:
+        return jsonify({'success': False, 'message': 'Article not found'}), 404
+    
+    # Remove the article
+    data_store.articles.pop(article_index)
+    
+    return jsonify({'success': True, 'message': 'Article deleted successfully'})
+
+@admin_blueprint.route('/admin/delete-user', methods=['POST'])
+@admin_required
+def delete_user():
+    """API endpoint to delete a user"""
+    data = request.json
+    user_id = data.get('user_id')
+    
+    if not user_id:
+        return jsonify({'success': False, 'message': 'User ID is required'}), 400
+    
+    # Find the user index
+    user_index = None
+    for i, user in enumerate(data_store.users):
+        if user.get('id') == user_id:
+            user_index = i
+            break
+    
+    if user_index is None:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    
+    # Don't allow deleting your own account
+    current_user = get_current_user()
+    if current_user and current_user.get('id') == user_id:
+        return jsonify({'success': False, 'message': 'You cannot delete your own account'}), 400
+    
+    # Check if the user has submitted articles
+    user_articles = [a for a in data_store.articles if a.get('author_id') == user_id]
+    if user_articles:
+        # In a real system, you might want to handle this differently
+        # For example, mark the articles as deleted but preserve them
+        for article in user_articles:
+            if article in data_store.articles:
+                data_store.articles.remove(article)
+    
+    # Remove the user
+    data_store.users.pop(user_index)
+    
+    return jsonify({'success': True, 'message': 'User deleted successfully'})
+
+@admin_blueprint.route('/admin/edit-user/<user_id>', methods=['GET', 'POST'])
+@admin_required
+def edit_user(user_id):
+    """Page to edit user details"""
+    user = data_store.get_user_by_id(user_id)
+    if not user:
+        flash('User not found', 'error')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    if request.method == 'POST':
+        # Update user details
+        user['username'] = request.form.get('username', user.get('username'))
+        user['email'] = request.form.get('email', user.get('email'))
+        user['first_name'] = request.form.get('first_name', user.get('first_name'))
+        user['last_name'] = request.form.get('last_name', user.get('last_name'))
+        user['role'] = request.form.get('role', user.get('role'))
+        
+        # Update profile picture if provided
+        if 'profile_picture' in request.form and request.form['profile_picture']:
+            user['profile_picture'] = request.form['profile_picture']
+        
+        flash('User updated successfully', 'success')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    return render_template(
+        'edit_user.html',
+        user=user,
+        current_user=get_current_user()
+    )
+
+@admin_blueprint.route('/admin/edit-article/<article_id>', methods=['GET', 'POST'])
+@admin_required
+def edit_article(article_id):
+    """Page to edit article details"""
+    article = data_store.get_article_by_id(article_id)
+    if not article:
+        flash('Article not found', 'error')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    # Enrich article with author and category info
+    enriched_article = data_store.enrich_article(article)
+    
+    if request.method == 'POST':
+        # Update article details
+        article['title'] = request.form.get('title', article.get('title'))
+        article['excerpt'] = request.form.get('excerpt', article.get('excerpt'))
+        article['content'] = request.form.get('content', article.get('content'))
+        article['read_time'] = int(request.form.get('read_time', article.get('read_time')))
+        article['featured'] = 'featured' in request.form
+        
+        # Update category if provided
+        category_id = request.form.get('category_id')
+        if category_id and category_id.isdigit():
+            article['category_id'] = int(category_id)
+        
+        # Update status if provided
+        status = request.form.get('status')
+        if status in ['pending', 'approved', 'rejected']:
+            article['status'] = status
+        
+        # Update image if provided
+        if 'image' in request.form and request.form['image']:
+            article['image'] = request.form['image']
+        
+        flash('Article updated successfully', 'success')
+        return redirect(url_for('admin.admin_dashboard'))
+    
+    # Get all categories for the form
+    categories = data_store.categories
+    
+    return render_template(
+        'edit_article.html',
+        article=enriched_article,
+        categories=categories,
+        current_user=get_current_user()
+    )
+
+@admin_blueprint.route('/admin/get-category/<int:category_id>')
+@admin_required
+def get_category(category_id):
+    """API endpoint to get a single category by ID"""
+    try:
+        headers = {'Content-Type': 'application/json'}
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+            
+        response = requests.get(f"{settings.API_URL}/categories/{category_id}", headers=headers)
+        
+        if response.status_code == 200:
+            category_data = response.json()
+            return jsonify({'success': True, 'category': category_data})
+        else:
+            return jsonify({'success': False, 'message': 'Category not found'}), 404
+    except Exception as e:
+        print(f"Error fetching category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@admin_blueprint.route('/admin/add-category', methods=['POST'])
+@admin_required
+def add_category():
+    """API endpoint to add a new category"""
+    try:
+        # Get the data from the request
+        data = request.json
+        
+        # Validate required fields
+        if not data.get('name'):
+            return jsonify({'success': False, 'message': 'Category name is required'}), 400
+        
+        if not data.get('slug'):
+            return jsonify({'success': False, 'message': 'Category slug is required'}), 400
+        
+        # Create the API request to your backend
+        access_token = session.get('access_token')
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Prepare the data for the API
+        category_data = {
+            'name': data.get('name'),
+            'slug': data.get('slug')
+        }
+        
+        # Add optional fields if they exist
+        if data.get('description'):
+            category_data['description'] = data.get('description')
+        
+        if data.get('icon_url'):
+            category_data['icon_url'] = data.get('icon_url')
+        
+        if data.get('color'):
+            category_data['color'] = data.get('color')
+        
+        # Make the request to the backend API
+        response = requests.post(f"{settings.API_URL}/categories/", json=category_data, headers=headers)
+        
+        # Handle the response
+        if response.status_code == 201 or response.status_code == 200:
+            return jsonify({
+                'success': True,
+                'message': 'Category added successfully',
+                'category': response.json()
+            })
+        else:
+            error_data = response.json()
+            return jsonify({
+                'success': False, 
+                'message': error_data.get('detail', 'Failed to add category')
+            }), response.status_code
+            
+    except Exception as e:
+        print(f"Error adding category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@admin_blueprint.route('/admin/category/<category_id>', methods=['GET', 'POST'])
+@admin_required
+def edit_category_page(category_id):
+    """Page to get and update category details"""
+    current_user = get_current_user()
+    
+    # Get headers for API requests
+    headers = {'Content-Type': 'application/json'}
+    if 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
+    
+    # Fetch the category data
+    try:
+        response = requests.get(f"{settings.API_URL}/categories/{category_id}", headers=headers)
+        
+        if response.status_code != 200:
+            flash('Category not found', 'error')
+            return redirect(url_for('admin.admin_dashboard'))
+            
+        category = response.json()
+        
+        # Handle form submission
+        if request.method == 'POST':
+            # Gather form data
+            category_data = {
+                'name': request.form.get('name'),
+                'slug': request.form.get('slug'),
+                'description': request.form.get('description', ''),
+                'color': request.form.get('color', '#b8e986'),
+                'icon_url': request.form.get('icon_url', '')
+            }
+            
+            # Send update request to API
+            update_response = requests.put(
+                f"{settings.API_URL}/categories/{category_id}", 
+                json=category_data, 
+                headers=headers
+            )
+            
+            if update_response.status_code == 200:
+                flash('Category updated successfully', 'success')
+                return redirect(url_for('admin.admin_dashboard'))
+            else:
+                try:
+                    error_data = update_response.json()
+                    error_msg = error_data.get('detail', 'Failed to update category')
+                except:
+                    error_msg = f"Failed to update category (Status code: {update_response.status_code})"
+                    
+                flash(f'Error: {error_msg}', 'error')
+                
+        # Render the edit form
+        return render_template(
+            'edit_category.html',
+            category=category,
+            current_user=current_user
+        )
+        
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'error')
+        return redirect(url_for('admin.admin_dashboard'))
+
+@admin_blueprint.route('/admin/delete-category', methods=['POST'])
+@admin_required
+def delete_category():
+    """API endpoint to delete a category"""
+    try:
+        data = request.json
+        category_id = data.get('category_id')
+        
+        if not category_id:
+            return jsonify({'success': False, 'message': 'Category ID is required'}), 400
+        
+        # Create the API request to your backend
+        access_token = session.get('access_token')
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make the request to the backend API with category_id as a URL parameter
+        response = requests.delete(f"{settings.API_URL}/categories/{category_id}", headers=headers)
+        
+        # Handle the response
+        if response.status_code == 200 or response.status_code == 204:
+            return jsonify({
+                'success': True,
+                'message': 'Category deleted successfully'
+            })
+        else:
+            try:
+                error_data = response.json()
+                message = error_data.get('detail', 'Failed to delete category')
+            except:
+                # Handle case where response might not contain JSON
+                message = f"Failed to delete category (Status code: {response.status_code})"
+                
+            return jsonify({
+                'success': False, 
+                'message': message
+            }), response.status_code
+            
+    except Exception as e:
+        print(f"Error deleting category: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
