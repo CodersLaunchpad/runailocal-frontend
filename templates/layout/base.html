@@ -98,11 +98,6 @@
       {% endfor %}
     </div>
     {% endif %} {% endwith %} 
-    <!-- Regular image tag using the file route -->
-    <img src="{{ url_for('file.serve_file_by_slug', slug='fav-eun-local-ai') }}" 
-         alt="RunAI Local Favicon" 
-         width="100" 
-         height="100">
     {% block content %}
     <!-- Page content goes here -->
      
