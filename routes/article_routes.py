@@ -325,95 +325,104 @@ def write_article():
 
 @article_blueprint.route('/save_article', methods=['POST'])
 def submit_article():
-    """Process article submission"""
+    """Process article submission - forwards file directly to backend API"""
     if not is_logged_in():
         flash('You need to be logged in to submit articles', 'error')
         return redirect(url_for('static.login'))
     
     try:
         # Get form data
-        print("saving article")
+        print("Saving article")
         title = request.form.get('title')
         category_id = request.form.get('category_id')
         excerpt = request.form.get('excerpt')
         content = request.form.get('content')
-        read_time = int(request.form.get('read_time'))
-        # featured = bool(request.form.get('featured'))
-        author_id = session['user_id']
-        
-        # Generate slug if not provided
+        read_time = request.form.get('read_time')
         slug = request.form.get('slug')
+        
         if not slug:
             slug = slugify(title)
         
-        # Handle main image upload as base64
-        image_data = None
-        image_url = "https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bda57d9b98e98a1e544e81_vackground-com-SfDofjXtxHE-unsplash.jpg"
+        # Access token for authorization
+        access_token = session.get('access_token')
+        if not access_token:
+            flash('Your session has expired. Please log in again.', 'error')
+            return jsonify({
+                'success': False,
+                'message': 'Session expired'
+            }), 401
         
-        if 'main_image' in request.files and request.files['main_image'].filename:
-            main_image = request.files['main_image']
-            # Read image file and convert to base64
-            file_data = main_image.read()
-            encoded_image = base64.b64encode(file_data).decode('utf-8')
-            
-            # Get file extension for MIME type
-            file_ext = main_image.filename.split('.')[-1].lower()
-            mime_type = {
-                'jpg': 'image/jpeg',
-                'jpeg': 'image/jpeg',
-                'png': 'image/png',
-                'gif': 'image/gif',
-                'webp': 'image/webp'
-            }.get(file_ext, 'image/jpeg')
-            
-            # Format as data URL for API
-            image_data = f"data:{mime_type};base64,{encoded_image}"
-        
-        # Create new article object
-        new_article = {
-            "name": title,
-            "slug": slug,
-            "excerpt": excerpt,
-            "content": content,
-            "image": image_data or image_url,  # Use base64 data if available, else fallback URL
-            # "date": datetime.now().isoformat(),
-            "read_time": str(read_time),
-            # "featured": featured,
-            "author_id": author_id,
-            "category_id": category_id
-        }
-        
-        # Send to API
+        # Send the form data and file directly to the backend API
         try:
-            access_token = session.get('access_token')
+            # Prepare headers with authorization
             headers = {
-                'Content-Type': 'application/json',
                 'Authorization': f'Bearer {access_token}'
             }
-            response = requests.post(f"{settings.API_URL}/articles", json=new_article, headers=headers)
             
+            # Create form data with all the fields
+            form_data = {
+                'name': title,
+                'slug': slug,
+                'excerpt': excerpt,
+                'content': content,
+                'category_id': category_id,
+                'read_time': read_time,
+                'user_id': session.get('user_id')
+            }
+            
+            # Prepare files dict for the requests library
+            files = {}
+            
+            # Add the image file if it exists
+            if 'main_image' in request.files and request.files['main_image'].filename:
+                main_image = request.files['main_image']
+                files['image'] = (main_image.filename, main_image, main_image.content_type)
+            
+            # Make request to backend API
+            response = requests.post(
+                # f"{settings.API_URL}/articles", # main url
+                f"{settings.API_URL}/test/submit-article", #url test
+                data=form_data,
+                files=files,
+                headers=headers
+            )
+            
+            # Handle the response
             if response.status_code == 201:
                 flash("Article successfully saved!", "success")
                 print("Article successfully saved!", "success")
-                # Use article.article endpoint instead of article.view
-                return response.json(), 200
-                # return redirect(url_for('article.home'))
+                return jsonify({
+                    'success': True,
+                    'message': 'Article successfully saved!',
+                    'article': response.json()
+                }), 200
             else:
                 error_data = response.json()
                 error_message = error_data.get('detail', 'Unknown error')
                 flash(f"Error saving article: {error_message}", "error")
                 print(f"Error saving article: {error_message}", "error")
-                return redirect(url_for('article.write_article'))
+                return jsonify({
+                    'success': False,
+                    'message': f"Error saving article: {error_message}"
+                }), response.status_code
                 
         except requests.exceptions.RequestException as e:
-            flash(f"Error connecting to API service: {str(e)}", "error")
-            print(f"Error connecting to API service: {str(e)}", "error")
-            return redirect(url_for('article.write_article'))
+            error_message = f"Error connecting to API service: {str(e)}"
+            flash(error_message, "error")
+            print(error_message, "error")
+            return jsonify({
+                'success': False,
+                'message': error_message
+            }), 500
         
     except Exception as e:
-        flash(f'Error publishing article: {str(e)}', 'error')
-        print(f'Error publishing article: {str(e)}', 'error')
-        return redirect(url_for('article.write_article'))
+        error_message = f'Error publishing article: {str(e)}'
+        flash(error_message, 'error')
+        print(error_message, 'error')
+        return jsonify({
+            'success': False,
+            'message': error_message
+        }), 500
     
 @article_blueprint.route('/upload', methods=['POST'])
 def upload_file():

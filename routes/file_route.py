@@ -128,8 +128,6 @@ def upload_image():
         headers = {}
         if 'access_token' in session:
             headers['Authorization'] = f"Bearer {session['access_token']}"
-        elif 'Authorization' in request.headers:
-            headers['Authorization'] = request.headers['Authorization']
         
         # Get the optional folder parameter
         folder = request.args.get('folder', 'editor')  # Default to 'editor' folder
@@ -165,7 +163,7 @@ def upload_image():
                     'success': True,
                     'location': f"/file/{file_data['slug']}",  # Use our file serving route
                     'file_data': file_data
-                })
+                }),200
                 
         # Check if this is a base64 encoded image
         elif request.is_json and 'image' in request.json:

@@ -219,13 +219,7 @@ Local{% endblock %} {% block head %} {{ super() }}
 
     {% if current_user %}
     <div class="write-article-form">
-      <!-- <form id="article-form" method="post" action="{{ url_for('article.submit_article') }}" enctype="multipart/form-data"> -->
-      <form
-        id="article-form"
-        method="post"
-        action="/save_article"
-        enctype="multipart/form-data"
-      >
+      <form id="article-form" method="post" enctype="multipart/form-data">
         <!-- Hidden fields for user data -->
         <input type="hidden" name="author_id" value="{{ current_user.id }}" />
         <input type="hidden" name="slug" id="slug-field" />
@@ -616,8 +610,6 @@ Local{% endblock %} {% block head %} {{ super() }}
     //   };
     // };
 
-    // Update the imageHandler function in your write_article.html file
-
     // Custom image upload handler
     const imageHandler = () => {
       const input = document.createElement("input");
@@ -640,14 +632,11 @@ Local{% endblock %} {% block head %} {{ super() }}
             const formData = new FormData();
             formData.append("file", file);
 
-            // Upload to our Flask route which forwards to the backend
-            const response = await fetch(
-              "/file/upload?folder=article_content",
-              {
-                method: "POST",
-                body: formData,
-              }
-            );
+            // Upload directly to the backend API
+            const response = await fetch(`/file/upload`, {
+              method: "POST",
+              body: formData,
+            });
 
             // Check if the upload was successful
             if (!response.ok) {
@@ -661,8 +650,9 @@ Local{% endblock %} {% block head %} {{ super() }}
               quill.deleteText(range.index, "Uploading image...".length);
             }
 
+            // Use the location property from the response instead of url
             if (result.success && result.location) {
-              // Insert the image into the editor at the current cursor position using our file route
+              // Insert the image into the editor at the current cursor position
               quill.insertEmbed(
                 range ? range.index : 0,
                 "image",
@@ -671,8 +661,16 @@ Local{% endblock %} {% block head %} {{ super() }}
 
               // Move cursor after image
               quill.setSelection((range ? range.index : 0) + 1);
+            } else if (result.file_data && result.file_data.url) {
+              // Alternative: Try to use the URL from file_data if available
+              quill.insertEmbed(
+                range ? range.index : 0,
+                "image",
+                result.file_data.url
+              );
+              quill.setSelection((range ? range.index : 0) + 1);
             } else {
-              throw new Error(result.message || "Failed to upload image");
+              throw new Error("No image URL returned from server");
             }
           } catch (error) {
             console.error("Error uploading image:", error);
@@ -757,53 +755,6 @@ Local{% endblock %} {% block head %} {{ super() }}
     // Form validation and submission
     const articleForm = document.getElementById("article-form");
     const contentInput = document.getElementById("content-input");
-
-    articleForm.addEventListener("submit", function (event) {
-      // Get Quill content
-      const editorContent = quill.root.innerHTML;
-
-      // Check if editor content is empty or just has the placeholder
-      if (
-        !editorContent ||
-        editorContent.trim() === "<p>Start writing your article here...</p>"
-      ) {
-        event.preventDefault();
-        alert("Please write some content for your article");
-        return;
-      }
-
-      // Set the hidden input value to the HTML content
-      contentInput.value = editorContent;
-
-      // Ensure important fields are filled
-      const requiredFields = [
-        "title",
-        "category",
-        "excerpt",
-        "read_time",
-        "main_image",
-      ];
-      let hasError = false;
-
-      requiredFields.forEach((field) => {
-        const element = document.getElementById(field);
-        if (!element.value) {
-          hasError = true;
-          element.classList.add("input-error");
-        } else {
-          element.classList.remove("input-error");
-        }
-      });
-
-      if (hasError) {
-        event.preventDefault();
-        alert("Please fill in all required fields");
-        return;
-      }
-
-      // Clear the draft from local storage
-      localStorage.removeItem("article_draft");
-    });
 
     // Auto-save functionality
     let autoSaveTimer;
@@ -1012,12 +963,48 @@ Local{% endblock %} {% block head %} {{ super() }}
           .then((data) => {
             // Success!
             console.log("Success:", data);
-
             // Clear the draft from local storage
             localStorage.removeItem("article_draft");
 
-            if (data.article && data.article.slug) {
-              window.location.href = `/draft/${data.article.category_id}/${data.article.slug}`;
+            // Add debug logging to see the full response structure
+            console.log("Response structure:", JSON.stringify(data, null, 2));
+
+            // Handle the double-nested article structure
+            let articleData = null;
+
+            // Try different possible nestings to find the actual article data
+            if (
+              data.article &&
+              data.article.article &&
+              typeof data.article.article === "object"
+            ) {
+              // Double nested case: data.article.article
+              articleData = data.article.article;
+              console.log("Found double-nested article:", articleData);
+            } else if (
+              data.article &&
+              typeof data.article === "object" &&
+              data.article.category_id
+            ) {
+              // Single nested case: data.article has the properties directly
+              articleData = data.article;
+              console.log("Found single-nested article:", articleData);
+            }
+
+            // Now check if we found the article data with the properties we need
+            if (articleData && articleData.category_id && articleData.slug) {
+              console.log(
+                `Redirecting to: /draft/${articleData.category_id}/${articleData.slug}`
+              );
+              window.location.href = `/draft/${articleData.category_id}/${articleData.slug}`;
+            } else {
+              // Fallback - redirect to profile if we can't construct the proper URL
+              console.error(
+                "Missing category_id or slug for redirection. Article data:",
+                articleData
+              );
+              alert("Article saved successfully! Redirecting to your profile.");
+              window.location.href = "/profile";
             }
           })
           .catch((error) => {
