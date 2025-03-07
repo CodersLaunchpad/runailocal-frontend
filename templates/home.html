@@ -221,12 +221,17 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     <div class="dark-blue-hue">
                       <div class="top-right-flex">
                         <button
-                          class="icon-button bookmark-btn"
+                          class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
                           data-article-id="{{ article.id }}"
                           onclick="bookmarkArticle('{{ article.id }}')"
                         >
-                          <img
+                          <!-- <img
                             src="{{url_for('static', filename='icons/Save.svg')}}"
+                            loading="lazy"
+                            alt="add to bookmark"
+                          /> -->
+                          <img
+                            src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                             loading="lazy"
                             alt="add to bookmark"
                           />
@@ -340,12 +345,12 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               <div class="dy-category">{{ article.category.name }}</div>
             </div>
             <button
-              class="icon-button bookmark-btn"
+              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
               data-article-id="{{ article.id }}"
               onclick="bookmarkArticle('{{ article.id }}')"
             >
               <img
-                src="{{url_for('static', filename='icons/Save.svg')}}"
+                src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />
@@ -504,12 +509,12 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 <div class="dy-category">{{ category }}</div>
               </div>
               <button
-                class="icon-button bookmark-btn"
+                class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
                 data-article-id="{{ article.id }}"
                 onclick="bookmarkArticle('{{ article.id }}')"
               >
                 <img
-                  src="{{url_for('static', filename='icons/Save.svg')}}"
+                  src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                   loading="lazy"
                   alt="add to bookmark"
                 />
@@ -619,8 +624,17 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   function bookmarkArticle(articleId) {
     // Get all bookmark buttons for this article (there might be multiple on the page)
     const bookmarkBtns = document.querySelectorAll(
-      `.bookmark-btn[data-article-id="${articleId}"]`
+      `.icon-button.bookmark-btn[data-article-id="${articleId}"]`
     );
+
+    // Check if any button has the active class - since we're using NodeList, we need to check individual elements
+    const firstButton = bookmarkBtns.length > 0 ? bookmarkBtns[0] : null;
+    const isBookmarked = firstButton
+      ? firstButton.classList.contains("active")
+      : false;
+
+    // Use different endpoints for adding vs removing bookmarks
+    const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
 
     // Show loading state on the buttons
     bookmarkBtns.forEach((btn) => {
@@ -635,7 +649,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       btn.disabled = true;
     });
 
-    fetch("/bookmark", {
+    fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -661,15 +675,19 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               btn.classList.add("active");
               imgElement.src = "/static/icons/saved.svg";
 
-              // Show a brief feedback message
-              showToast("Article saved to bookmarks");
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article saved to bookmarks");
+              }
             } else {
               // Update to unsaved/outline icon
               btn.classList.remove("active");
               imgElement.src = "/static/icons/save.svg";
 
-              // Show a brief feedback message
-              showToast("Article removed from bookmarks");
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article removed from bookmarks");
+              }
             }
           });
         } else {
@@ -679,8 +697,10 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       .catch((error) => {
         console.error("Error:", error);
 
-        // Show error message to user
-        showToast(`Error: ${error.message}`, "error");
+        // Show error message to user if the function exists
+        if (typeof showToast === "function") {
+          showToast(`Error: ${error.message}`, "error");
+        }
 
         // Restore original button state
         bookmarkBtns.forEach((btn) => {
@@ -698,7 +718,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         });
       });
   }
-
   // Helper function to show toast notifications
   function showToast(message, type = "success") {
     // Check if toast container exists, if not create it

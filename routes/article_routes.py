@@ -75,6 +75,11 @@ def home():
         headers = {
             'Content-Type': 'application/json',
         }
+
+        access_token = session.get('access_token')
+        if access_token:
+            headers['Authorization'] = f'Bearer {access_token}'
+            
         response = requests.get(f"{settings.API_URL}/articles/home/", headers=headers)
         
         if response.status_code == 200:
