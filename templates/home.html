@@ -197,6 +197,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     </div>
   </div>
 </div>
+<!-- Featured Articles Slider Empty State -->
+{% if all_articles.spotlighted and all_articles.spotlighted|length > 0 %}
 <section class="hero-section">
   <!-- Featured Articles Slider -->
   <div class="swrper_component">
@@ -213,9 +215,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     class="featured-post w-inline-block"
                   >
                     <img
-                      src="{{ article.image }}"
+                      src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
                       loading="lazy"
-                      alt="{{ article.name }}"
+                      alt="{{ article.name or 'Featured Article' }}"
                       class="featured-post-bg"
                     />
                     <div class="dark-blue-hue">
@@ -225,11 +227,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                           data-article-id="{{ article.id }}"
                           onclick="bookmarkArticle('{{ article.id }}')"
                         >
-                          <!-- <img
-                            src="{{url_for('static', filename='icons/Save.svg')}}"
-                            loading="lazy"
-                            alt="add to bookmark"
-                          /> -->
                           <img
                             src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                             loading="lazy"
@@ -241,24 +238,21 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     <div class="featured-post-content slider-zero-opacity">
                       <div class="featured-post-text-wrap">
                         <div
-                          style="background-color: {{ article.category.color }}"
+                          style="background-color: {{ article.category.color or '#6B7280' }}"
                           class="category-wrap"
                         >
                           <div class="dy-category">
-                            {{ article.category.name }}
+                            {{ article.category.name or 'Uncategorized' }}
                           </div>
                         </div>
-                        <h2 class="featured-post-title">{{ article.name }}</h2>
+                        <h2 class="featured-post-title">{{ article.name or 'No Title Available' }}</h2>
                         <div class="flex y-center gap-12">
                           <div class="large-text">
-                            {{ article.created_at | load_datetime | strftime("%B
-                            %d, %Y") }}
+                            {{ article.created_at | load_datetime | strftime("%B %d, %Y") if article.created_at else 'No Date' }}
                           </div>
                           <div class="circle"></div>
                           <div class="large-text">
-                            <span class="dy-likes-count"
-                              >{{ article.read_time }}</span
-                            >
+                            <span class="dy-likes-count">{{ article.read_time or 0 }}</span>
                             minutes to read
                           </div>
                         </div>
@@ -266,16 +260,16 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       <div class="flex sp-between bottom">
                         <div class="featured-post-author-card">
                           <img
-                            src="{{ article.author.profile_picture_base64 }}"
+                            src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
                             loading="lazy"
                             width="48"
                             height="48"
-                            alt="{{ article.author.username }}"
+                            alt="{{ article.author.username if article.author else 'Unknown Author' }}"
                             class="dy-author-img"
                           />
                           <div>
                             <h3 class="dy-author-name">
-                              {{ article.author.username }}
+                              {{ article.author.username if article.author else 'Unknown Author' }}
                             </h3>
                             <div class="flex">
                               <img
@@ -286,11 +280,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                                 alt=""
                               />
                               <div class="text-block">
-                                <span class="dy-follower-count"
-                                  >{{ article.author.follower_count }}</span
-                                >
-                                Follower{{ 's' if article.author.follower_count
-                                != 1 }}
+                                <span class="dy-follower-count">{{ article.author.follower_count if article.author else 0 }}</span>
+                                Follower{{ 's' if not article.author or article.author.follower_count != 1 }}
                               </div>
                             </div>
                           </div>
@@ -328,21 +319,38 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     <div class="swiper-pagination"></div>
   </div>
 </section>
-<div class="popular-article-section">
+{% else %}
+<section class="hero-section empty-state">
+  <div class="container">
+    <div class="empty-state-container">
+      <img 
+        src="{{url_for('static', filename='icons/article-empty.svg')}}" 
+        alt="No featured articles" 
+        class="empty-state-icon"
+      />
+      <h2>No Featured Articles</h2>
+      <p>There are currently no featured articles to display.</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+
+<section class="popular-article-section">
   <div class="container">
     <h2 class="section-heading">Popular Articles</h2>
+    {% if all_articles.popular and all_articles.popular|length > 0 %}
     <div class="popular-articles w-dyn-list">
       <div role="list" class="articles-grid w-dyn-items">
         <!-- Popular Articles Loop -->
         {% for article in all_articles.popular %}
         <article role="listitem" class="article-card w-dyn-item">
-          <a></a>
           <div class="post-header">
             <div
-              style="background-color: {{ article.category.color }}"
+              style="background-color: {{ article.category.color or '#6B7280' }}"
               class="category-wrap"
             >
-              <div class="dy-category">{{ article.category.name }}</div>
+              <div class="dy-category">{{ article.category.name or 'Uncategorized' }}</div>
             </div>
             <button
               class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
@@ -361,24 +369,24 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
             class="article-link"
           >
             <img
-              src="{{ article.image }}"
+              src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
               loading="lazy"
-              alt="{{ article.name }}"
+              alt="{{ article.name or 'Article' }}"
               class="article-thumbnail"
             />
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <div class="article-author-details">
                   <img
-                    src="{{ article.author.profile_picture_base64 }}"
+                    src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
                     loading="lazy"
                     width="36"
                     height="36"
-                    alt="{{ article.author.username }}"
+                    alt="{{ article.author.username if article.author else 'Unknown Author' }}"
                     class="dy-author-img"
                   />
                   <div class="article-author-name">
-                    {{ article.author.username }}
+                    {{ article.author.username if article.author else 'Unknown Author' }}
                   </div>
                 </div>
                 <div class="article-small-info-wrap">
@@ -388,13 +396,13 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-likes-count">{{ article.read_time }}</span>
+                    <span class="dy-likes-count">{{ article.read_time or 0 }}</span>
                     minutes to read
                   </div>
                 </div>
               </div>
-              <h3 class="dy-post-title">{{ article.name }}</h3>
-              <p class="dy-post-summary">{{ article.excerpt }}</p>
+              <h3 class="dy-post-title">{{ article.name or 'No Title Available' }}</h3>
+              <p class="dy-post-summary">{{ article.excerpt or 'No description available' }}</p>
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
                   <img
@@ -403,7 +411,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-like-count">{{ article.likes }}</span> Likes
+                    <span class="dy-like-count">{{ article.likes or 0 }}</span> Likes
                   </div>
                 </div>
                 <div class="article-small-info-wrap">
@@ -413,9 +421,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-comment-count"
-                      >{{ (article.comments|default('0'))|length }}</span
-                    >
+                    <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
                     Comments
                   </div>
                 </div>
@@ -426,6 +432,17 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         {% endfor %}
       </div>
     </div>
+    {% else %}
+    <div class="empty-state-container">
+      <img 
+        src="{{url_for('static', filename='icons/popular-empty.svg')}}" 
+        alt="No popular articles" 
+        class="empty-state-icon"
+      />
+      <h3>No Popular Articles</h3>
+      <p>There are currently no popular articles to display.</p>
+    </div>
+    {% endif %}
   </div>
   <img
     src="{{url_for('static', filename='images/bg-circle.svg')}}"
@@ -433,8 +450,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     alt=""
     class="body-bg"
   />
-</div>
-<div class="category-feed-section">
+</section>
+
+<section class="category-feed-section">
   <div class="container">
     <div class="flex sp-between">
       <h2 class="section-heading">See by category</h2>
@@ -465,6 +483,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       </div>
     </div>
 
+    {% if all_articles.by_category and all_articles.by_category|length > 0 %}
     <!-- Category tabs -->
     <div class="tab-menu">
       <a
@@ -494,104 +513,102 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           id="category-articles-grid"
         >
           <!-- Articles will be inserted here by JavaScript -->
-          {% for category, articles in all_articles.by_category.items() %} {%
-          for article in articles %}
-          <article
-            role="listitem"
-            class="article-card w-dyn-item"
-            data-category="{{ category|lower|replace(' ', '-') }}"
-          >
-            <div class="post-header">
-              <div
-                style="background-color: {{ article.category.color }}"
-                class="category-wrap"
+          {% for category, articles in all_articles.by_category.items() %}
+            {% if articles and articles|length > 0 %}
+              {% for article in articles %}
+              <article
+                role="listitem"
+                class="article-card w-dyn-item"
+                data-category="{{ category|lower|replace(' ', '-') }}"
               >
-                <div class="dy-category">{{ category }}</div>
-              </div>
-              <button
-                class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-                data-article-id="{{ article.id }}"
-                onclick="bookmarkArticle('{{ article.id }}')"
-              >
-                <img
-                  src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
-                  loading="lazy"
-                  alt="add to bookmark"
-                />
-              </button>
-            </div>
-            <a
-              href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
-              class="article-link"
-            >
-              <img
-                src="{{ article.image }}"
-                loading="lazy"
-                alt="{{ article.name }}"
-                class="article-thumbnail"
-              />
-              <div class="article-content-wrap">
-                <div class="article-author-wrap">
-                  <div class="article-author-details">
-                    <img
-                      src="{{ article.author.profile_picture_base64 }}"
-                      loading="lazy"
-                      width="36"
-                      height="36"
-                      alt="{{ article.author.username if article.author else 'Unknown' }}"
-                      class="dy-author-img"
-                    />
-                    <div class="article-author-name">
-                      {{ article.author.username if article.author else
-                      'Unknown' }}
-                    </div>
+                <div class="post-header">
+                  <div
+                    style="background-color: {{ article.category.color or '#6B7280' }}"
+                    class="category-wrap"
+                  >
+                    <div class="dy-category">{{ category }}</div>
                   </div>
-                  <div class="article-small-info-wrap">
+                  <button
+                    class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+                    data-article-id="{{ article.id }}"
+                    onclick="bookmarkArticle('{{ article.id }}')"
+                  >
                     <img
-                      src="{{url_for('static', filename='icons/watch.svg')}}"
+                      src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                       loading="lazy"
-                      alt=""
+                      alt="add to bookmark"
                     />
-                    <div class="small-text">
-                      <span class="dy-likes-count"
-                        >{{ article.read_time }}</span
-                      >
-                      minutes to read
-                    </div>
-                  </div>
+                  </button>
                 </div>
-                <h3 class="dy-post-title">{{ article.name }}</h3>
-                <p class="dy-post-summary">{{ article.excerpt }}</p>
-                <div class="social-count-wrap">
-                  <div class="article-small-info-wrap">
-                    <img
-                      src="{{url_for('static', filename='icons/Like.svg')}}"
-                      loading="lazy"
-                      alt=""
-                    />
-                    <div class="small-text">
-                      <span class="dy-like-count">{{ article.likes }}</span>
-                      Likes
+                <a
+                  href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+                  class="article-link"
+                >
+                  <img
+                    src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
+                    loading="lazy"
+                    alt="{{ article.name or 'Article' }}"
+                    class="article-thumbnail"
+                  />
+                  <div class="article-content-wrap">
+                    <div class="article-author-wrap">
+                      <div class="article-author-details">
+                        <img
+                          src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
+                          loading="lazy"
+                          width="36"
+                          height="36"
+                          alt="{{ article.author.username if article.author else 'Unknown Author' }}"
+                          class="dy-author-img"
+                        />
+                        <div class="article-author-name">
+                          {{ article.author.username if article.author else 'Unknown Author' }}
+                        </div>
+                      </div>
+                      <div class="article-small-info-wrap">
+                        <img
+                          src="{{url_for('static', filename='icons/watch.svg')}}"
+                          loading="lazy"
+                          alt=""
+                        />
+                        <div class="small-text">
+                          <span class="dy-likes-count">{{ article.read_time or 0 }}</span>
+                          minutes to read
+                        </div>
+                      </div>
+                    </div>
+                    <h3 class="dy-post-title">{{ article.name or 'No Title Available' }}</h3>
+                    <p class="dy-post-summary">{{ article.excerpt or 'No description available' }}</p>
+                    <div class="social-count-wrap">
+                      <div class="article-small-info-wrap">
+                        <img
+                          src="{{url_for('static', filename='icons/Like.svg')}}"
+                          loading="lazy"
+                          alt=""
+                        />
+                        <div class="small-text">
+                          <span class="dy-like-count">{{ article.likes or 0 }}</span>
+                          Likes
+                        </div>
+                      </div>
+                      <div class="article-small-info-wrap">
+                        <img
+                          src="{{url_for('static', filename='icons/chat.svg')}}"
+                          loading="lazy"
+                          alt=""
+                        />
+                        <div class="small-text">
+                          <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
+                          Comments
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <div class="article-small-info-wrap">
-                    <img
-                      src="{{url_for('static', filename='icons/chat.svg')}}"
-                      loading="lazy"
-                      alt=""
-                    />
-                    <div class="small-text">
-                      <span class="dy-comment-count"
-                        >{{ (article.comments|default('0'))|length }}</span
-                      >
-                      Comments
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </a>
-          </article>
-          {% endfor %} {% endfor %}
+                </a>
+              </article>
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
         </div>
       </div>
     </div>
@@ -617,9 +634,58 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         />
       </a>
     </div>
+    {% else %}
+    <div class="empty-state-container">
+      <img 
+        src="{{url_for('static', filename='icons/category-empty.svg')}}" 
+        alt="No categories available" 
+        class="empty-state-icon"
+      />
+      <h3>No Categories Available</h3>
+      <p>There are currently no categories or articles to display.</p>
+    </div>
+    {% endif %}
   </div>
-</div>
+</section>
 {% endblock %} {% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check if category articles exist
+    const categoryGrid = document.getElementById('category-articles-grid');
+    if (categoryGrid && categoryGrid.children.length === 0) {
+      const container = document.getElementById('category-articles-container');
+      if (container) {
+        container.innerHTML = `
+          <div class="empty-state-container">
+            <img src="${window.location.origin}/static/icons/article-empty.svg" alt="No articles" class="empty-state-icon">
+            <h3>No Articles Found</h3>
+            <p>There are currently no articles in this category.</p>
+          </div>
+        `;
+      }
+    }
+    
+    // Handle empty search results
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const noResults = document.querySelector('.search-no-results');
+    
+    if (searchInput && searchResults && noResults) {
+      searchInput.addEventListener('keyup', function() {
+        // This would typically be handled by your existing search logic
+        // Just making sure the empty state is styled properly
+        if (noResults.style.display === 'block') {
+          noResults.innerHTML = `
+            <div class="empty-search-results">
+              <img src="${window.location.origin}/static/icons/search-empty.svg" alt="No results" class="empty-state-icon-small">
+              <p>No results found for "${searchInput.value}"</p>
+            </div>
+          `;
+        }
+      });
+    }
+  });
+</script>
 <script>
   function bookmarkArticle(articleId) {
     // Get all bookmark buttons for this article (there might be multiple on the page)
