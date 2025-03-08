@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  rail-fe:
+    container_name: rail-fe
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5050:5050"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - rail-network
+
+networks:
+  rail-network:
+    driver: bridge
