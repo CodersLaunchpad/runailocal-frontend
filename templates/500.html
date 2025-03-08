@@ -1,0 +1,80 @@
+{% extends "layout/base.html" %} 
+{% block title %}Server Error - RunAI Local{% endblock %} 
+{% block content %}
+<div class="profile-section">
+  <div class="container profile" style="text-align: center">
+    <img
+      src="{{url_for('static', filename='images/logo-runailocal-black.svg')}}"
+      alt="RunAI Local"
+      style="width: 120px; margin-bottom: 30px"
+    />
+
+    <h1>500 - Server Error</h1>
+
+    <div style="max-width: 600px; margin: 20px auto">
+      <p>Oops! Something went wrong on our servers.</p>
+
+      <p>
+        Our team has been notified and we're working to fix the issue. Please try again later.
+      </p>
+
+      <div style="margin: 40px 0">
+        <a href="{{ url_for('article.home') }}" class="primary-btn"
+          >Return to Homepage</a
+        >
+      </div>
+
+      <h3>You might be interested in:</h3>
+
+      <div
+        class="flex"
+        style="
+          justify-content: center;
+          margin-top: 20px;
+          flex-wrap: wrap;
+          gap: 15px;
+        "
+      >
+        <a
+          href="{{ url_for('category.categories') }}"
+          class="button display-in-flex"
+        >
+          <img
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="categories"
+          />
+          <div>Browse Categories</div>
+        </a>
+
+        <a
+          href="{{ url_for('article.featured') }}"
+          class="button display-in-flex"
+        >
+          <img
+            src="{{url_for('static', filename='icons/star.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="featured"
+          />
+          <div>Featured Articles</div>
+        </a>
+
+        <a href="{{ url_for('user.writers') }}" class="button display-in-flex">
+          <img
+            src="{{url_for('static', filename='icons/Profile.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="writers"
+          />
+          <div>Meet Our Writers</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

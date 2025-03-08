@@ -23,6 +23,18 @@ def page_not_found(e):
     """Custom 404 error handler"""
     return render_template('404.html', current_user=get_current_user()), 404
 
+def server_error(e):
+    """Custom 500 error handler"""
+    # In debug mode, pass the error and traceback to the template
+    if app.debug:
+        import traceback
+        return render_template('500.html', 
+                              current_user=get_current_user(), 
+                              error=e, 
+                              traceback=traceback.format_exc()), 500
+    # In production, just render the template without error details
+    return render_template('500.html', current_user=get_current_user()), 500
+
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY', 'your-secret-key')
@@ -50,6 +62,7 @@ def create_app():
     
     # Register error handlers
     app.register_error_handler(404, page_not_found)
+    app.register_error_handler(500, server_error)
 
     def load_datetime(value):
         """Convert a string into a Python datetime object."""
@@ -61,4 +74,4 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True, port=5050)
+    app.run(debug=settings.FLASK_DEBUG, port=5050)
