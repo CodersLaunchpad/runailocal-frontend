@@ -194,13 +194,13 @@ Local{% endblock %} {% block head %} {{ super() }}
             </div>
 
             <button
-              class="icon-button bookmark-btn {{ 'active' if is_bookmarked else '' }}"
+              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
               data-article-id="{{ article.id }}"
               onclick="bookmarkArticle('{{ article.id }}')"
               title="Save to bookmark"
             >
               <img
-                src="{{url_for('static', filename='icons/saved.svg') if is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />
@@ -469,12 +469,12 @@ Local{% endblock %} {% block head %} {{ super() }}
               <div class="dy-category">{{ related_article.category.name }}</div>
             </div>
             <button
-              class="icon-button bookmark-btn"
+              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
               data-article-id="{{ related_article.id }}"
               onclick="bookmarkArticle('{{ related_article.id }}')"
             >
               <img
-                src="{{url_for('static', filename='icons/Save.svg')}}"
+                src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />

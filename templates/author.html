@@ -312,20 +312,19 @@ block head %} {{ super() }}
           );
 
           // Update followers count display
-          const followerCounts =
-            document.querySelectorAll(".dy-follower-count");
-          followerCounts.forEach((el) => {
-            el.textContent = data.followers;
-          });
+          const followerCounts = document.querySelector(".dy-follower-count");
+          
 
           // Update button text and styling based on action
           followBtns.forEach((btn) => {
             if (data.action === "followed") {
               btn.textContent = "Following";
               btn.classList.add("followed");
+              followerCounts.textContent = parseInt(followerCounts.textContent) + 1;
             } else if (data.action === "unfollowed") {
               btn.textContent = "Follow";
               btn.classList.remove("followed");
+              followerCounts.textContent = parseInt(followerCounts.textContent) - 1;
             }
           });
         } else {
