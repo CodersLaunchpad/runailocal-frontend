@@ -2,11 +2,9 @@ import base64
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash, current_app
 from datetime import datetime
-
+from utils import safe_api_request, handle_route_errors, is_logged_in, get_current_user
 import requests
 from models import data_store
-from utils import is_logged_in, get_current_user
-from utils.admin_helper import maybe_redirect_admin
 import re
 from settings import settings
 
@@ -211,110 +209,95 @@ def search():
     
 
 @article_blueprint.route('/article/<article_category>/<article_id>')
+@handle_route_errors(fallback_route='article.home')
 def article(article_id, article_category):
     """Render the article page with data fetched from the API."""
     current_user = get_current_user()
     is_bookmarked = False
     is_following = False
     
-    try:
-        # Set up headers for API request
-        headers = {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        }
-        
-        # Add authorization if user is logged in
-        if current_user and 'access_token' in session:
-            headers['Authorization'] = f"Bearer {session['access_token']}"
-        
-        # API URL for fetching article data
-        api_url = f"{settings.API_URL}/articles/{article_id}?published_only=true&article_status=published"
-        # print(f"Making API request to: {api_url}")
-        
-        # Fetch article data from API
-        response = requests.get(api_url, headers=headers)
-        
-        # Log response for debugging
-        # print(f"API Response Status: {response.status_code}")
-        
-        if response.status_code != 200:
-            # If API request fails, log the error and render 404 page
-            error_data = response.json() if response.content else {'detail': 'Unknown error'}
-            error_message = error_data.get('detail', 'Unknown error')
-            print(f"Error fetching article from API: {error_message}")
-            return render_template('404.html', current_user=current_user), 404
-            
-        # Parse article data from API response
-        article_data = response.json()
-        
-        # Format the article data based on expected structure in template
-        enriched_article = article_data
-        
-        # If the user is logged in, check if they've bookmarked this article
-        if is_logged_in():
-            # Make API call to check bookmark status
-            bookmark_url = f"{settings.API_URL}/users/bookmarks/check/{article_id}"
-            bookmark_response = requests.get(bookmark_url, headers=headers)
-            
-            if bookmark_response.status_code == 200:
-                bookmark_data = bookmark_response.json()
-                is_bookmarked = bookmark_data.get('is_bookmarked', False)
-        
-        # Now fetch related articles from the API
-        category_id = article_data.get("category", {}).get("id")
-
-        #related_url = f"{settings.API_URL}/articles/related/{article_id}"
-        related_url = f"{settings.API_URL}/articles/?category={category_id}&limit=3&article_status=published"
-        related_response = requests.get(related_url, headers=headers)
-        
-        if related_response.status_code == 200:
-            related_articles = related_response.json()
-        else:
-            # If related articles can't be fetched, use an empty list
-            related_articles = []
-            
-        # Fetch comments for this article
-        comments_url = f"{settings.API_URL}/articles/{article_id}/comments"
-        comments_response = requests.get(comments_url, headers=headers)
-        
-        if comments_response.status_code == 200:
-            comments = comments_response.json()
-        else:
-            # If comments can't be fetched, use an empty list
-            comments = []
-            
-        # If user is logged in, check if following the author
-        if current_user and 'access_token' in session:
-            author_id = enriched_article.get("author", {}).get("username")
-            if author_id:
-                # Get user statistics which includes following status
-                stats_url = f"{settings.API_URL}/users/user/{author_id}/stats"
-                stats_response = requests.get(stats_url, headers=headers)
-                
-                if stats_response.status_code == 200:
-                    stats_data = stats_response.json()
-                    is_following = stats_data.get('is_following', False)
-                    
-                    # Update the author data with following status
-                    if 'author' in enriched_article:
-                        enriched_article['author']['is_following'] = is_following
-                        
-        return render_template(
-            'article.html', 
-            article=enriched_article, 
-            related_articles=related_articles,
-            is_bookmarked=is_bookmarked,
-            comments=comments,
-            is_following=is_following,
-            current_user=current_user
-        )
-        
-    except requests.exceptions.RequestException as e:
-        # Handle any request errors
-        print(f"API request failed: {str(e)}")
-        return render_template('404.html', current_user=current_user), 404
+    # Set up headers for API request
+    headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+    }
     
+    # Add authorization if user is logged in
+    if current_user and 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
+    
+    # Fetch main article data - this is critical for the page
+    response = safe_api_request(
+        f"{settings.API_URL}/articles/{article_id}?published_only=true&article_status=published",
+        headers=headers,
+        timeout=10,
+        critical=True  # This will raise exceptions for the decorator to catch
+    )
+    
+    # If we got a 404, handle it specifically for better UX
+    if response.status_code == 404:
+        flash("The article you're looking for doesn't exist or has been removed.", 'error')
+        return render_template('404.html', current_user=current_user), 404
+        
+    # Parse article data from API response
+    article_data = response.json()
+    enriched_article = article_data
+    
+    # If the user is logged in, check if they've bookmarked this article
+    if is_logged_in():
+        bookmark_response = safe_api_request(
+            f"{settings.API_URL}/users/bookmarks/check/{article_id}",
+            headers=headers
+        )
+        if bookmark_response:
+            bookmark_data = bookmark_response.json()
+            is_bookmarked = bookmark_data.get('is_bookmarked', False)
+    
+    # Fetch related articles - not critical for the page
+    category_id = article_data.get("category", {}).get("id")
+    related_articles = []
+    related_response = safe_api_request(
+        f"{settings.API_URL}/articles/?category={category_id}&limit=3&article_status=published",
+        headers=headers
+    )
+    if related_response:
+        related_articles = related_response.json()
+    
+    # Fetch comments - not critical for the page
+    comments = []
+    comments_response = safe_api_request(
+        f"{settings.API_URL}/articles/{article_id}/comments",
+        headers=headers
+    )
+    if comments_response:
+        comments = comments_response.json()
+    
+    # If user is logged in, check if following the author - not critical
+    if current_user and 'access_token' in session:
+        author_id = enriched_article.get("author", {}).get("username")
+        if author_id:
+            stats_response = safe_api_request(
+                f"{settings.API_URL}/users/user/{author_id}/stats",
+                headers=headers
+            )
+            if stats_response:
+                stats_data = stats_response.json()
+                is_following = stats_data.get('is_following', False)
+                
+                # Update the author data with following status
+                if 'author' in enriched_article:
+                    enriched_article['author']['is_following'] = is_following
+    
+    return render_template(
+        'article.html', 
+        article=enriched_article, 
+        related_articles=related_articles,
+        is_bookmarked=is_bookmarked,
+        comments=comments,
+        is_following=is_following,
+        current_user=current_user
+    )
+
 @article_blueprint.route('/draft/<article_category>/<article_id>')
 def draft_article(article_id, article_category):
     """Render the article page with data fetched from the API."""
