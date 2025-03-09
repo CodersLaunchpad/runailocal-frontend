@@ -469,12 +469,12 @@ Local{% endblock %} {% block head %} {{ super() }}
               <div class="dy-category">{{ related_article.category.name }}</div>
             </div>
             <button
-              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+              class="icon-button bookmark-btn {{ 'active' if related_article.is_bookmarked else '' }}"
               data-article-id="{{ related_article.id }}"
               onclick="bookmarkArticle('{{ related_article.id }}')"
             >
               <img
-                src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                src="{{url_for('static', filename='icons/saved.svg') if related_article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
               />
