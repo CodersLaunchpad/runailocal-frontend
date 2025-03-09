@@ -138,20 +138,76 @@ def category_page(category_slug):
 
 @article_blueprint.route('/search')
 def search():
+    """Full page search results view"""
     query = request.args.get('q', '')
     
-    if query:
-        # Search in title and excerpt
+    if not query or len(query) < 2:
+        # Redirect to home if no query provided
+        return redirect(url_for('article.home'))
+    
+    try:
+        # Set up headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+        
+        # Add authorization if user is logged in
+        if 'access_token' in session:
+            headers['Authorization'] = f"Bearer {session['access_token']}"
+        
+        # Try to use backend API for search if available
+        try:
+            # This assumes the backend has a search endpoint
+            response = requests.get(
+                f"{settings.API_URL}/articles/search?q={query}", 
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                search_results = response.json()
+                return render_template(
+                    'search_results.html',
+                    query=query,
+                    articles=search_results,
+                    current_user=get_current_user()
+                )
+                
+        except Exception as e:
+            print(f"API search failed, falling back to local search: {str(e)}")
+            # Continue to local search if API search fails
+        
+        # Fallback to local search in data_store
         search_results = data_store.search_articles(query)
+        
+        # Enrich articles with author and category info
         enriched_results = data_store.enrich_articles(search_results)
+        
+        # Check if user has bookmarked these articles
+        if is_logged_in():
+            user_id = session.get('user_id')
+            bookmarked_articles = data_store.get_bookmarks_by_user(user_id)
+            bookmarked_ids = [a.get('id') for a in bookmarked_articles]
+            
+            for article in enriched_results:
+                article['is_bookmarked'] = article.get('id') in bookmarked_ids
         
         return render_template(
             'search_results.html',
             query=query,
-            articles=enriched_results
+            articles=enriched_results,
+            current_user=get_current_user()
         )
-    else:
-        return redirect(url_for('article.home'))
+        
+    except Exception as e:
+        print(f"Error during search: {str(e)}")
+        # In case of error, show empty results
+        return render_template(
+            'search_results.html',
+            query=query,
+            articles=[],
+            current_user=get_current_user()
+        )
     
 
 @article_blueprint.route('/article/<article_category>/<article_id>')
