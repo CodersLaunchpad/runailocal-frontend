@@ -116,28 +116,76 @@ def api_login():
 @auth_blueprint.route('/auth/register', methods=['POST'])
 def api_register():
     try:
-        data = request.json
+        # data = request.json
         
-        if 'email' not in data or 'password' not in data:
-            return jsonify({'error': 'Missing Email or password'}), 400
+        # if 'email' not in data or 'password' not in data:
+        #     return jsonify({'error': 'Missing Email or password'}), 400
 
-        firstName_form = data['firstName']
-        lastName_form = data['lastName']
-        username_form = data['username']
-        email_form = data['email']
-        region_form = data['region']
-        dob_form = data["dob"]
-        role_default = "normal"
-        password_form = data['password']
-        confirmedPassword_form = data['confirmedPassword']
+        # firstName_form = data['firstName']
+        # lastName_form = data['lastName']
+        # username_form = data['username']
+        # email_form = data['email']
+        # region_form = data['region']
+        # dob_form = data["dob"]
+        # role_default = "normal"
+        # password_form = data['password']
+        # confirmedPassword_form = data['confirmedPassword']
         
-        # Get profile picture from form data if it exists
-        profile_picture_data = data.get('profilePicture')
+        # # Get profile picture from form data if it exists
+        # profile_picture_data = data.get('profilePicture')
+
+         # Handle either form data or JSON, depending on what's sent from the client
+        if request.content_type and 'multipart/form-data' in request.content_type:
+            # Get data from form fields
+            firstName_form = request.form.get('firstName')
+            lastName_form = request.form.get('lastName')
+            username_form = request.form.get('username')
+            email_form = request.form.get('email')
+            region_form = request.form.get('region')
+            dob_form = request.form.get('dob')
+            role_default = "normal"
+            password_form = request.form.get('password')
+            confirmedPassword_form = request.form.get('confirmedPassword')
+            
+            # Get the profile picture file
+            profile_picture_file = request.files.get('profilePicture')
+            
+        else:
+            # For backward compatibility, also handle JSON requests
+            data = request.json
+            
+            if 'email' not in data or 'password' not in data:
+                return jsonify({'error': 'Missing Email or password'}), 400
+
+            firstName_form = data['firstName']
+            lastName_form = data['lastName']
+            username_form = data['username']
+            email_form = data['email']
+            region_form = data['region']
+            dob_form = data["dob"]
+            role_default = "normal"
+            password_form = data['password']
+            confirmedPassword_form = data['confirmedPassword']
+            profile_picture_file = None
+            profile_picture_data = data.get('profilePicture')
         
         # Prepare the headers for the API request
         headers = {'Content-Type': 'application/json'}
         
         # Prepare the basic payload
+        # payload = {
+        #     'first_name': firstName_form,
+        #     'last_name': lastName_form,
+        #     'username': username_form,
+        #     'email': email_form,
+        #     'region': region_form,
+        #     'date_of_birth': dob_form,
+        #     'user_type': role_default,
+        #     'password': password_form,
+        #     'is_active': True,
+        # }
+
+        # Prepare the basic payload for our API request
         payload = {
             'first_name': firstName_form,
             'last_name': lastName_form,
@@ -151,21 +199,41 @@ def api_register():
         }
         
         # If profile picture was uploaded, add it to the payload
-        if profile_picture_data:
-            # The profile picture is already base64 encoded from the frontend
+        # if profile_picture_data:
+        #     # The profile picture is already base64 encoded from the frontend
+        #     payload['profile_picture'] = profile_picture_data
+            
+        #     # Store it in the original request data for later processing
+        #     data['profile_picture_base64'] = profile_picture_data
+        # else:
+        #     # Generate initials for avatar if no profile picture is provided
+        #     initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
+            
+        #     payload['profile_picture_initials'] = initials
+
+        #     print('register payload\n', payload)
+
+        # response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
+
+        # Check if we're handling a file upload or base64 data
+        if profile_picture_file:
+            # Using multipart/form-data to forward the file to FastAPI
+            files = {'profile_picture': (profile_picture_file.filename, profile_picture_file, profile_picture_file.content_type)}
+            response = requests.post(f'{settings.API_URL}/users/register', data=payload, files=files)
+        elif 'profile_picture_data' in locals() and profile_picture_data:
+            # Legacy handling for base64 data
+            headers = {'Content-Type': 'application/json'}
             payload['profile_picture'] = profile_picture_data
-            
-            # Store it in the original request data for later processing
-            data['profile_picture_base64'] = profile_picture_data
+            response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
         else:
-            # Generate initials for avatar if no profile picture is provided
+            # No profile picture provided, generate initials
             initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
-            
             payload['profile_picture_initials'] = initials
+            
+            # Send as JSON
+            headers = {'Content-Type': 'application/json'}
+            response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
 
-            print('register payload\n', payload)
-
-        response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
 
         if response.status_code == 200:
             response_data = response.json()
