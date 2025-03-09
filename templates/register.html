@@ -925,6 +925,9 @@
         const profilePictureData = document.getElementById(
           "profile-picture-data"
         );
+        
+        // Create a variable to store the blob instead of base64 string
+        let croppedImageBlob = null;
 
         let cropper;
 
@@ -1035,17 +1038,34 @@
           });
 
           // Convert canvas to base64 string
-          const croppedImageData = canvas.toDataURL("image/jpeg", 0.8);
+          // const croppedImageData = canvas.toDataURL("image/jpeg", 0.8);
 
-          // Update hidden input with base64 data
-          profilePictureData.value = croppedImageData;
+          // // Update hidden input with base64 data
+          // profilePictureData.value = croppedImageData;
 
-          // Display the cropped image
-          croppedPreview.src = croppedImageData;
-          croppedPreview.style.display = "block";
+          // // Display the cropped image
+          // croppedPreview.src = croppedImageData;
+          // croppedPreview.style.display = "block";
 
-          // Close the modal
-          closeModal();
+          // // Close the modal
+          // closeModal();
+
+          // Store the canvas as a blob instead of base64
+          canvas.toBlob(function(blob) {
+              // Save the blob for later use in form submission
+              croppedImageBlob = blob;
+              
+              // Create URL for preview
+              const previewUrl = URL.createObjectURL(blob);
+              
+              // Display the cropped image
+              croppedPreview.src = previewUrl;
+              croppedPreview.style.display = "block";
+              
+              // Close the modal
+              closeModal();
+          }, 'image/jpeg', 0.8);
+
         });
 
         // --- End Image Upload and Cropping Code ---
@@ -1116,8 +1136,12 @@
             password: document.getElementById("Password").value,
             confirmedPassword:
               document.getElementById("Confirm-Password").value,
-            profilePicture: profilePictureData.value || null, // Include the base64 image data
+            // profilePicture: profilePictureData.value || null, // Include the base64 image data
           };
+
+          if (croppedImageBlob) {
+            formData.append("profilePicture", croppedImageBlob, "profile-picture.jpg");
+          }
 
           // Check if passwords match
           if (formData.password !== formData.confirmedPassword) {
