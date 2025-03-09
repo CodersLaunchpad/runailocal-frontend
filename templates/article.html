@@ -283,7 +283,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         <div class="flex sp-between">
           <div class="flex y-center">
             <img
-              src="{{ comment.user.profile_picture if comment.user and comment.user.profile_picture else url_for('static', filename='images/default-profile.jpg') }}"
+              src="{{ comment.user.profile_picture if comment.user and comment.user.profile_picture else url_for('static', filename='images/default-profile.png') }}"
               loading="lazy"
               width="48"
               height="48"
@@ -332,7 +332,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <div class="flex sp-between">
               <div class="flex y-center">
                 <img
-                  src="{{ reply.user.profile_picture if reply.user and reply.user.profile_picture else url_for('static', filename='images/default-profile.jpg') }}"
+                  src="{{ reply.user.profile_picture if reply.user and reply.user.profile_picture else url_for('static', filename='images/default-profile.png') }}"
                   loading="lazy"
                   width="48"
                   height="48"
