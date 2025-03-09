@@ -1,7 +1,5 @@
 <!DOCTYPE html>
-<html
-  lang="en"
->
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>register</title>
@@ -860,7 +858,9 @@
         </div>
         <div class="modal-buttons">
           <button class="cancel-crop-btn button">Cancel</button>
-          <button class="save-crop-btn auth-primary-btn small w-button">Save</button>
+          <button class="save-crop-btn auth-primary-btn small w-button">
+            Save
+          </button>
         </div>
       </div>
     </div>
@@ -921,7 +921,7 @@
         const profilePictureData = document.getElementById(
           "profile-picture-data"
         );
-        
+
         // Create a variable to store the blob instead of base64 string
         let croppedImageBlob = null;
 
@@ -1047,21 +1047,24 @@
           // closeModal();
 
           // Store the canvas as a blob instead of base64
-          canvas.toBlob(function(blob) {
+          canvas.toBlob(
+            function (blob) {
               // Save the blob for later use in form submission
               croppedImageBlob = blob;
-              
+
               // Create URL for preview
               const previewUrl = URL.createObjectURL(blob);
-              
+
               // Display the cropped image
               croppedPreview.src = previewUrl;
               croppedPreview.style.display = "block";
-              
+
               // Close the modal
               closeModal();
-          }, 'image/jpeg', 0.8);
-
+            },
+            "image/jpeg",
+            0.8
+          );
         });
 
         // --- End Image Upload and Cropping Code ---
@@ -1121,22 +1124,43 @@
           // Disable the submit button and update text
           toggleButtonState(submitButton, true, "Signing up...");
 
-          // Gather form data
-          const formData = {
-            firstName: document.getElementById("First-Name").value,
-            lastName: document.getElementById("Last-Name").value,
-            username: usernameInput.value,
-            email: emailInput.value,
-            dob: document.getElementById('DOB').value,
-            region: document.getElementById("Region").value,
-            password: document.getElementById("Password").value,
-            confirmedPassword:
-              document.getElementById("Confirm-Password").value,
-            // profilePicture: profilePictureData.value || null, // Include the base64 image data
-          };
+          const formData = new FormData();
 
+          // Add all required fields with the EXACT names expected by the API
+          formData.append("username", usernameInput.value);
+          formData.append("email", emailInput.value);
+          formData.append(
+            "first_name",
+            document.getElementById("First-Name").value
+          );
+          formData.append(
+            "last_name",
+            document.getElementById("Last-Name").value
+          );
+          formData.append(
+            "password",
+            document.getElementById("Password").value
+          );
+          formData.append("user_type", "normal");
+          formData.append("region", document.getElementById("Region").value);
+          formData.append(
+            "date_of_birth",
+            document.getElementById("DOB").value
+          );
+
+          // Add the profile picture if available
           if (croppedImageBlob) {
-            formData.append("profilePicture", croppedImageBlob, "profile-picture.jpg");
+            formData.append(
+              "profile_picture",
+              croppedImageBlob,
+              "profile-picture.jpg"
+            );
+          } else {
+            // Generate initials for avatar if no profile picture is provided
+            const firstName = document.getElementById("First-Name").value;
+            const lastName = document.getElementById("Last-Name").value;
+            const initials = (firstName[0] + lastName[0]).toUpperCase();
+            formData.append("profile_picture_initials", initials);
           }
 
           // Check if passwords match
@@ -1154,10 +1178,8 @@
           // Send fetch request to your Flask backend for registration
           fetch("/auth/register", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(formData),
+
+            body: formData,
             credentials: "same-origin",
           })
             .then((response) => {
