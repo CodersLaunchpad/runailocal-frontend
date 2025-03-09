@@ -33,14 +33,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   property="og:description"
   content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry."
 />
-<meta
-  property="og:image"
-  content="{{url_for('static', filename='images/open-graph.png')}}"
-/>
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:site_name" content="RunAI Local" />
-<meta property="og:locale" content="en_US" />
+
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
@@ -1060,278 +1053,202 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 </script>
 <script>
   // Enhanced Search Bar Functionality
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("search-input");
-    const searchResults = document.getElementById("search-results");
-    const searchResultsList = searchResults.querySelector(
-      ".search-results-list"
-    );
-    const searchLoading = searchResults.querySelector(
-      ".search-results-loading"
-    );
-    const searchNoResults = searchResults.querySelector(".search-no-results");
-    const searchAllResults = searchResults.querySelector(".search-all-results");
-    const viewAllResultsLink = searchResults.querySelector(".view-all-results");
-    const resultsCount = searchResults.querySelector(".results-count");
-    const clearSearchBtn = document.getElementById("clear-search");
-    const searchBar = document.querySelector(".search-bar");
+document.addEventListener("DOMContentLoaded", function() {
+  const searchInput = document.getElementById("search-input");
+  const searchResults = document.getElementById("search-results");
+  const searchResultsList = searchResults.querySelector(".search-results-list");
+  const searchLoading = searchResults.querySelector(".search-results-loading");
+  const searchNoResults = searchResults.querySelector(".search-no-results");
+  const searchAllResults = searchResults.querySelector(".search-all-results");
+  const viewAllResultsLink = searchResults.querySelector(".view-all-results");
+  const resultsCount = searchResults.querySelector(".results-count");
+  const clearSearchBtn = document.getElementById("clear-search");
+  const searchBar = document.querySelector(".search-bar");
 
-    let debounceTimer;
-    let lastSearchQuery = "";
-    const DEBOUNCE_DELAY = 300; // ms
-    const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
+  let debounceTimer;
+  let lastSearchQuery = "";
+  let allArticles = []; // Cache for all articles
+  const DEBOUNCE_DELAY = 300; // ms
+  const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
 
-    // Set up listeners
-    searchInput.addEventListener("input", handleSearchInput);
-    searchInput.addEventListener("focus", showDropdown);
-    clearSearchBtn.addEventListener("click", clearSearch);
+  // Initial load of all articles data for search
+  fetchAllArticles();
 
-    // Close dropdown when clicking outside
-    document.addEventListener("click", function (e) {
-      if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+  // Set up listeners
+  searchInput.addEventListener("input", handleSearchInput);
+  searchInput.addEventListener("focus", showDropdown);
+  clearSearchBtn.addEventListener("click", clearSearch);
+
+  // Close dropdown when clicking outside
+  document.addEventListener("click", function(e) {
+    if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+      searchResults.classList.remove("active");
+      searchBar.classList.remove("focused");
+    }
+  });
+
+  // Fetch all articles for local searching
+  async function fetchAllArticles() {
+    try {
+      const response = await fetch('/api/all-articles');
+      if (!response.ok) {
+        throw new Error('Failed to fetch articles data');
+      }
+      const data = await response.json();
+      if (data.success && data.articles) {
+        allArticles = data.articles;
+      } else {
+        console.error('Failed to load articles for search');
+      }
+    } catch (error) {
+      console.error('Error fetching articles:', error);
+    }
+  }
+
+  // Handle input in search box
+  function handleSearchInput() {
+    const query = searchInput.value.trim();
+
+    // Show/hide clear button
+    clearSearchBtn.style.display = query ? "flex" : "none";
+
+    // Don't search if query is too short or unchanged
+    if (query === lastSearchQuery || query.length < 2) {
+      if (query.length === 0) {
         searchResults.classList.remove("active");
         searchBar.classList.remove("focused");
       }
-    });
+      return;
+    }
 
-    // Handle input in search box
-    function handleSearchInput() {
-      const query = searchInput.value.trim();
+    lastSearchQuery = query;
 
-      // Show/hide clear button
-      clearSearchBtn.style.display = query ? "flex" : "none";
+    // Show dropdown and loading state
+    searchResults.classList.add("active");
+    searchBar.classList.add("focused");
+    searchResultsList.innerHTML = "";
+    searchLoading.style.display = "flex";
+    searchNoResults.style.display = "none";
+    searchAllResults.style.display = "none";
 
-      // Don't search if query is too short or unchanged
-      if (query === lastSearchQuery || query.length < 2) {
-        if (query.length === 0) {
-          searchResults.classList.remove("active");
-          searchBar.classList.remove("focused");
-        }
-        return;
-      }
+    // Debounce the search request
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      performLocalSearch(query);
+    }, DEBOUNCE_DELAY);
+  }
 
-      lastSearchQuery = query;
-
-      // Show dropdown and loading state
+  // Show dropdown on focus
+  function showDropdown() {
+    // Only show dropdown if there's a search query
+    if (searchInput.value.trim().length >= 2) {
       searchResults.classList.add("active");
       searchBar.classList.add("focused");
-      searchResultsList.innerHTML = "";
-      searchLoading.style.display = "flex";
-      searchNoResults.style.display = "none";
+    }
+  }
+
+  // Clear search input
+  function clearSearch(e) {
+    e.preventDefault();
+    searchInput.value = "";
+    clearSearchBtn.style.display = "none";
+    searchResults.classList.remove("active");
+    searchBar.classList.remove("focused");
+    lastSearchQuery = "";
+  }
+
+  // Perform local search using cached articles
+  function performLocalSearch(query) {
+    searchLoading.style.display = "none";
+    
+    if (!allArticles || allArticles.length === 0) {
+      searchNoResults.style.display = "block";
+      return;
+    }
+
+    // Convert query to lowercase for case-insensitive search
+    const queryLower = query.toLowerCase();
+    
+    // Filter articles that match the query
+    const filteredArticles = allArticles.filter(article => {
+      return (
+        article.name.toLowerCase().includes(queryLower) ||
+        article.excerpt.toLowerCase().includes(queryLower) ||
+        article.category?.name.toLowerCase().includes(queryLower) ||
+        article.author?.username.toLowerCase().includes(queryLower)
+      );
+    });
+
+    if (filteredArticles.length > 0) {
+      renderSearchResults(filteredArticles, query);
+    } else {
+      searchNoResults.style.display = "block";
+    }
+  }
+
+  // Render search results in dropdown
+  function renderSearchResults(articles, query) {
+    // Clear previous results
+    searchResultsList.innerHTML = "";
+
+    // Determine how many results to show in dropdown
+    const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
+    const totalResults = articles.length;
+
+    // Update "View all results" link and count
+    if (totalResults > displayCount) {
+      searchAllResults.style.display = "block";
+      viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
+      resultsCount.textContent = `(${totalResults})`;
+    } else {
       searchAllResults.style.display = "none";
-
-      // Debounce the search request
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        performSearch(query);
-      }, DEBOUNCE_DELAY);
     }
 
-    // Show dropdown on focus
-    function showDropdown() {
-      // Only show dropdown if there's a search query
-      if (searchInput.value.trim().length >= 2) {
-        searchResults.classList.add("active");
-        searchBar.classList.add("focused");
-      }
+    // Create and append result items
+    for (let i = 0; i < displayCount; i++) {
+      const article = articles[i];
+      const resultItem = createSearchResultItem(article);
+      searchResultsList.appendChild(resultItem);
     }
+  }
 
-    // Clear search input
-    function clearSearch(e) {
-      e.preventDefault();
-      searchInput.value = "";
-      clearSearchBtn.style.display = "none";
-      searchResults.classList.remove("active");
-      searchBar.classList.remove("focused");
-      lastSearchQuery = "";
-    }
+  // Create a search result item element
+  function createSearchResultItem(article) {
+    const item = document.createElement("a");
+    item.href = `/article/${article.category.slug}/${article.slug}`;
+    item.className = "search-result-item";
 
-    // Perform search request
-    function performSearch(query) {
-      // Make API request to your search endpoint
-      fetch(`/api/search?q=${encodeURIComponent(query)}`)
-        .then((response) => response.json())
-        .then((data) => {
-          searchLoading.style.display = "none";
-
-          if (data.articles && data.articles.length > 0) {
-            renderSearchResults(data.articles, query);
-          } else {
-            searchNoResults.style.display = "block";
-          }
-        })
-        .catch((error) => {
-          console.error("Search error:", error);
-          searchLoading.style.display = "none";
-          searchNoResults.style.display = "block";
+    // Format date for display
+    let formattedDate = "Date unavailable";
+    if (article.date) {
+      try {
+        const publishDate = new Date(article.date);
+        formattedDate = publishDate.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
         });
-    }
-
-    // Render search results in dropdown
-    function renderSearchResults(articles, query) {
-      // Clear previous results
-      searchResultsList.innerHTML = "";
-
-      // Determine how many results to show in dropdown
-      const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
-      const totalResults = articles.length;
-
-      // Update "View all results" link and count
-      if (totalResults > displayCount) {
-        searchAllResults.style.display = "block";
-        viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
-        resultsCount.textContent = `(${totalResults})`;
-      } else {
-        searchAllResults.style.display = "none";
-      }
-
-      // Create and append result items
-      for (let i = 0; i < displayCount; i++) {
-        const article = articles[i];
-        const resultItem = createSearchResultItem(article);
-        searchResultsList.appendChild(resultItem);
+      } catch (e) {
+        console.warn("Error formatting date:", e);
       }
     }
 
-    // Create a search result item element
-    function createSearchResultItem(article) {
-      const item = document.createElement("a");
-      item.href = `/article/${article.slug}`;
-      item.className = "search-result-item";
-
-      // Format date for display
-      const publishDate = new Date(article.date);
-      const formattedDate = publishDate.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-
-      item.innerHTML = `
-      <img src="${article.image}" alt="${article.name}" class="search-result-thumbnail">
+    item.innerHTML = `
+      <img src="${article.image || '/static/images/default-article.jpg'}" alt="${article.name}" class="search-result-thumbnail">
       <div class="search-result-content">
-        <div class="search-result-title">${article.title}</div>
-        <div class="search-result-category" style="background-color: ${article.category.color}; color: white;">
-          ${article.category.name}
+        <div class="search-result-title">${article.name}</div>
+        <div class="search-result-category" style="background-color: ${article.category?.color || '#b8e986'}; color: white;">
+          ${article.category?.name || 'General'}
         </div>
         <div class="search-result-meta">
           <span class="search-result-date">${formattedDate}</span>
-          <span class="search-result-author">${article.author.username}</span>
+          <span class="search-result-author">${article.author?.username || 'Anonymous'}</span>
         </div>
       </div>
     `;
 
-      return item;
-    }
-
-    // Simulate search API if not yet implemented
-    // This function can be removed once your actual API is set up
-    function simulateSearchAPI() {
-      // Intercept fetch calls to /api/search
-      const originalFetch = window.fetch;
-      window.fetch = function (url, options) {
-        if (url.startsWith("/api/search")) {
-          return new Promise((resolve) => {
-            // Extract query from URL
-            const query = new URL(url, window.location.origin).searchParams
-              .get("q")
-              .toLowerCase();
-
-            // Simulate server delay
-            setTimeout(() => {
-              // Get all articles from the page
-              const allArticles = Array.from(
-                document.querySelectorAll(".article-card, .featured-post-wrap")
-              )
-                .map((articleElem) => {
-                  // Extract article data from DOM
-                  const titleElem = articleElem.querySelector(
-                    ".dy-post-title, .featured-post-title"
-                  );
-                  const imageElem = articleElem.querySelector(
-                    ".article-thumbnail, .featured-post-bg"
-                  );
-                  const categoryElem =
-                    articleElem.querySelector(".dy-category");
-                  const authorElem = articleElem.querySelector(
-                    ".article-author-name, .dy-author-name"
-                  );
-                  const dateElem = articleElem.querySelector(
-                    ".large-text:not(:has(span))"
-                  );
-
-                  // Skip if required elements are missing
-                  if (!titleElem || !imageElem) return null;
-
-                  // Extract link to get article ID
-                  const linkElem = articleElem.querySelector(
-                    'a[href^="/article/"]'
-                  );
-                  const id = linkElem
-                    ? linkElem.getAttribute("href").split("/").pop()
-                    : Math.floor(Math.random() * 1000);
-
-                  // Get category color
-                  const categoryWrap =
-                    articleElem.querySelector(".category-wrap");
-                  const categoryColor = categoryWrap
-                    ? categoryWrap.style.backgroundColor
-                    : "#4285f4";
-
-                  return {
-                    id: id,
-                    title: titleElem.textContent.trim(),
-                    image: imageElem.getAttribute("src"),
-                    excerpt:
-                      articleElem
-                        .querySelector(".dy-post-summary")
-                        ?.textContent.trim() || "",
-                    date: new Date().toISOString(),
-                    category: {
-                      name: categoryElem
-                        ? categoryElem.textContent.trim()
-                        : "General",
-                      color: categoryColor,
-                    },
-                    author: {
-                      username: authorElem
-                        ? authorElem.textContent.trim()
-                        : "Unknown Author",
-                    },
-                  };
-                })
-                .filter((article) => article !== null);
-
-              // Filter articles by search query
-              const filteredArticles = allArticles.filter(
-                (article) =>
-                  article.name.toLowerCase().includes(query) ||
-                  article.excerpt.toLowerCase().includes(query)
-              );
-
-              // Simulate response
-              const mockResponse = new Response(
-                JSON.stringify({
-                  articles: filteredArticles,
-                }),
-                {
-                  status: 200,
-                  headers: { "Content-Type": "application/json" },
-                }
-              );
-
-              resolve(mockResponse);
-            }, 500); // 500ms simulated delay
-          });
-        }
-
-        // Pass through all other fetch calls
-        return originalFetch.apply(this, arguments);
-      };
-    }
-
-    // Uncomment this line if you want to test the search UI before implementing the API
-    // simulateSearchAPI();
-  });
+    return item;
+  }
+});
 </script>
 {% endblock %}

@@ -1,5 +1,20 @@
 {% extends "layout/base.html" %} {% block title %}About Us - RunAI Local{%
-endblock %} {% block content %}
+endblock %} {% block head %} {{super()}}
+<!-- Font Preloads -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?&family=Audiowide&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  .audiowide-regular {
+    font-family: "Audiowide", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+  }
+</style>
+{% endblock %} {% block content %}
 <div class="article-body-section">
   <div class="container body-text-wrap">
     <h1>About RunAI Local</h1>
@@ -52,6 +67,11 @@ endblock %} {% block content %}
         Our diverse team includes experts in machine learning, natural language
         processing, computer vision, ethical AI, and more. Together, we bring
         you comprehensive coverage of the AI landscape.
+      </p>
+
+      <p>
+        RunAI Local operates from the <span class="audiowide-regular">AILAR</span> Technology & Innovation Centre in
+        the UK, fostering AI innovation and accessibility.
       </p>
 
       <h2>Our Values</h2>

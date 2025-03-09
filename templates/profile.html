@@ -20,7 +20,7 @@ Profile | RunAI Local{% endblock %} {% block content %}
         </div>
         {% else %}
         <img
-          src="{{ url_for('static', filename='images/default-profile.jpg') }}"
+          src="{{ url_for('static', filename='images/default-profile.png') }}"
           loading="lazy"
           width="80"
           height="80"
@@ -36,7 +36,10 @@ Profile | RunAI Local{% endblock %} {% block content %}
         </div>
         {% endif %}
       </div>
-      <a href="{{ url_for('user.settings_page') }}" class="button display-in-flex">
+      <a
+        href="{{ url_for('user.settings_page') }}"
+        class="button display-in-flex"
+      >
         <img src="{{ url_for('static', filename='icons/edit.svg') }}" alt="" />
         Edit Profile
       </a>
@@ -196,7 +199,8 @@ Profile | RunAI Local{% endblock %} {% block content %}
                     </h3>
                     <div class="flex y-center">
                       <div class="small-text white">
-                        {{ article.created_at | load_datetime | strftime("%B %d,%Y %I:%M %p")|default('Date unavailable') }}
+                        {{ article.created_at | load_datetime | strftime("%B
+                        %d,%Y %I:%M %p")|default('Date unavailable') }}
                       </div>
                       <div class="circle small"></div>
                       <div class="small-text white">

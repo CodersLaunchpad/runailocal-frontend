@@ -3183,6 +3183,7 @@ html {
     
     .search-results-dropdown {
       max-height: 350px;
+      position: relative
     }
   }
   
