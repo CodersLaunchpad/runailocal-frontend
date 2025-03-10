@@ -4901,3 +4901,44 @@ html {
   color: #6B7280;
   max-width: 400px;
 }
+
+/* Global lazy loading styles */
+.image-placeholder {
+  background-color: #f0f0f0;
+  position: relative;
+  overflow: hidden;
+}
+
+.image-placeholder::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: -150px;
+  top: 0;
+  height: 100%;
+  width: 150px;
+  background: linear-gradient(to right, transparent 0%, #e8e8e8 50%, transparent 100%);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(100% + 150px)); }
+}
+
+.lazy-load-image {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.lazy-load-image.loaded {
+  opacity: 1;
+}
+
+/* Content placeholder styles */
+.content-placeholder-line {
+  background-color: #f0f0f0;
+  height: 20px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+}

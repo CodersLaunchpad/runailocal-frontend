@@ -136,19 +136,60 @@ Local{% endblock %} {% block head %} {{ super() }}
     color: var(--white) !important;
   }
 </style>
+
+<!-- preload resources -->
+<link
+  rel="preload"
+  href="{{ url_for('static', filename='icons/search.svg') }}"
+  as="image"
+  type="image/svg+xml"
+/>
+<link
+  rel="preload"
+  href="{{ url_for('static', filename='icons/save.svg') }}"
+  as="image"
+  type="image/svg+xml"
+/>
+<link
+  rel="preload"
+  href="{{ url_for('static', filename='icons/like.svg') }}"
+  as="image"
+  type="image/svg+xml"
+/>
+<link
+  rel="preload"
+  href="{{ url_for('static', filename='icons/chat.svg') }}"
+  as="image"
+  type="image/svg+xml"
+/>
+
 {% endblock %} {% block content %}
 <div class="post-header-section">
   <div
     class="dark-blue-hue"
     style="border-bottom-right-radius: 24px; border-bottom-left-radius: 24px"
   ></div>
-  <img
-    src="{{ article.image }}"
-    loading="lazy"
-    alt="{{ article.name }}"
-    sizes="100vw"
-    class="post-header-img"
-  />
+  <div
+    class="image-placeholder"
+    style="width: 100%; height: 0; padding-bottom: 50%"
+  >
+    <img
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+      data-src="{{ article.image }}"
+      loading="lazy"
+      alt="{{ article.name }}"
+      class="post-header-img lazy-load-image"
+      style="
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      "
+      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+    />
+  </div>
   <div class="container" style="position: relative">
     <div class="featured-post-text-wrap">
       <a
@@ -230,14 +271,29 @@ Local{% endblock %} {% block head %} {{ super() }}
         href="{{ url_for('user.author', author_id=article.author.username) }}"
         class="flex author-link"
       >
-        <img
-          src="{{ article.author.profile_picture_base64 }}"
-          loading="lazy"
-          width="48"
-          height="48"
-          alt="{{ article.author.username }}"
-          class="dy-author-img"
-        />
+        <div
+          class="image-placeholder"
+          style="width: 48px; height: 48px; border-radius: 200px"
+        >
+          <img
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+            data-src="{{ article.author.profile_picture_base64 }}"
+            loading="lazy"
+            width="48"
+            height="48"
+            alt="{{ article.author.username }}"
+            class="dy-author-img lazy-load-image"
+            style="
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              border-radius: 50%;
+            "
+            onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+          />
+        </div>
         <div>
           <h3 class="dy-author-name">{{ article.author.username }}</h3>
           <div class="flex">
@@ -270,7 +326,9 @@ Local{% endblock %} {% block head %} {{ super() }}
 
 <section class="article-body-section">
   <div class="container body-text-wrap">
-    <div class="article-body w-richtext">{{ article.content|safe }}</div>
+    <div class="article-body w-richtext" id="article-content">
+      {{ article.content|safe }}
+    </div>
   </div>
 </section>
 
@@ -484,18 +542,19 @@ Local{% endblock %} {% block head %} {{ super() }}
             href="{{ url_for('article.article', article_category=related_article.category.slug, article_id=related_article.slug) }}"
             class="article-link"
           >
-            <img
-              src="{{ related_article.image }}"
-              loading="lazy"
-              alt="{{ related_article.name }}"
-              class="article-thumbnail"
-            />
+            <div class="image-placeholder">
+              <img
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                data-src="{{ related_article.image }}"
+                loading="lazy"
+                alt="{{ related_article.name }}"
+                class="article-thumbnail lazy-load-image"
+                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+              />
+            </div>
             <div class="article-content-wrap">
               <div class="article-author-wrap">
-                <a
-                  href="{{ url_for('user.author', author_id=related_article.author.username) }}"
-                  class="article-author-details w-inline-block"
-                >
+                <div class="article-author-details">
                   <img
                     src="{{ related_article.author.profile_picture_base64 }}"
                     loading="lazy"
@@ -507,7 +566,8 @@ Local{% endblock %} {% block head %} {{ super() }}
                   <div class="article-author-name">
                     {{ related_article.author.username }}
                   </div>
-                </a>
+                </div>
+
                 <div class="article-small-info-wrap">
                   <img
                     src="{{url_for('static', filename='icons/watch.svg')}}"

@@ -34,7 +34,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry."
 />
 
-
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:url" content="https://runailocal.com/" />
@@ -121,6 +120,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       },
     },
   });
+  
 </script>
 
 {% endblock %} {% block content %}
@@ -207,12 +207,16 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
                     class="featured-post w-inline-block"
                   >
-                    <img
-                      src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
-                      loading="lazy"
-                      alt="{{ article.name or 'Featured Article' }}"
-                      class="featured-post-bg"
-                    />
+
+                      <img
+                        
+                        src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
+                        loading="lazy"
+                        alt="{{ article.name or 'Featured Article' }}"
+                        class="featured-post-bg"
+                        
+                      />
+                    
                     <div class="dark-blue-hue">
                       <div class="top-right-flex">
                         <button
@@ -238,14 +242,19 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                             {{ article.category.name or 'Uncategorized' }}
                           </div>
                         </div>
-                        <h2 class="featured-post-title">{{ article.name or 'No Title Available' }}</h2>
+                        <h2 class="featured-post-title">
+                          {{ article.name or 'No Title Available' }}
+                        </h2>
                         <div class="flex y-center gap-12">
                           <div class="large-text">
-                            {{ article.created_at | load_datetime | strftime("%B %d, %Y") if article.created_at else 'No Date' }}
+                            {{ article.created_at | load_datetime | strftime("%B
+                            %d, %Y") if article.created_at else 'No Date' }}
                           </div>
                           <div class="circle"></div>
                           <div class="large-text">
-                            <span class="dy-likes-count">{{ article.read_time or 0 }}</span>
+                            <span class="dy-likes-count"
+                              >{{ article.read_time or 0 }}</span
+                            >
                             minutes to read
                           </div>
                         </div>
@@ -262,7 +271,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                           />
                           <div>
                             <h3 class="dy-author-name">
-                              {{ article.author.username if article.author else 'Unknown Author' }}
+                              {{ article.author.username if article.author else
+                              'Unknown Author' }}
                             </h3>
                             <div class="flex">
                               <img
@@ -273,8 +283,12 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                                 alt=""
                               />
                               <div class="text-block">
-                                <span class="dy-follower-count">{{ article.author.follower_count if article.author else 0 }}</span>
-                                Follower{{ 's' if not article.author or article.author.follower_count != 1 }}
+                                <span class="dy-follower-count"
+                                  >{{ article.author.follower_count if
+                                  article.author else 0 }}</span
+                                >
+                                Follower{{ 's' if not article.author or
+                                article.author.follower_count != 1 }}
                               </div>
                             </div>
                           </div>
@@ -316,9 +330,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <section class="hero-section empty-state">
   <div class="container">
     <div class="empty-state-container">
-      <img 
-        src="{{url_for('static', filename='icons/article-empty.svg')}}" 
-        alt="No featured articles" 
+      <img
+        src="{{url_for('static', filename='icons/article-empty.svg')}}"
+        alt="No featured articles"
         class="empty-state-icon"
       />
       <h2>No Featured Articles</h2>
@@ -327,7 +341,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   </div>
 </section>
 {% endif %}
-
 
 <section class="popular-article-section">
   <div class="container">
@@ -343,7 +356,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               style="background-color: {{ article.category.color or '#6B7280' }}"
               class="category-wrap"
             >
-              <div class="dy-category">{{ article.category.name or 'Uncategorized' }}</div>
+              <div class="dy-category">
+                {{ article.category.name or 'Uncategorized' }}
+              </div>
             </div>
             <button
               class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
@@ -361,25 +376,40 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
             href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
             class="article-link"
           >
+          <div
+          class="image-placeholder"
+          
+        >
             <img
-              src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+              data-src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
               loading="lazy"
               alt="{{ article.name or 'Article' }}"
-              class="article-thumbnail"
+              class="article-thumbnail lazy-load-image"
+              onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
             />
+          </div>
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <div class="article-author-details">
+                  <div
+          class="image-placeholder"
+          
+        >
                   <img
-                    src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                    data-src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
                     loading="lazy"
                     width="36"
                     height="36"
                     alt="{{ article.author.username if article.author else 'Unknown Author' }}"
-                    class="dy-author-img"
+                    class="dy-author-img lazy-load-image"
+                    onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
                   />
+                  </div>
                   <div class="article-author-name">
-                    {{ article.author.username if article.author else 'Unknown Author' }}
+                    {{ article.author.username if article.author else 'Unknown
+                    Author' }}
                   </div>
                 </div>
                 <div class="article-small-info-wrap">
@@ -389,13 +419,19 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-likes-count">{{ article.read_time or 0 }}</span>
+                    <span class="dy-likes-count"
+                      >{{ article.read_time or 0 }}</span
+                    >
                     minutes to read
                   </div>
                 </div>
               </div>
-              <h3 class="dy-post-title">{{ article.name or 'No Title Available' }}</h3>
-              <p class="dy-post-summary">{{ article.excerpt or 'No description available' }}</p>
+              <h3 class="dy-post-title">
+                {{ article.name or 'No Title Available' }}
+              </h3>
+              <p class="dy-post-summary">
+                {{ article.excerpt or 'No description available' }}
+              </p>
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
                   <img
@@ -404,7 +440,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-like-count">{{ article.likes or 0 }}</span> Likes
+                    <span class="dy-like-count">{{ article.likes or 0 }}</span>
+                    Likes
                   </div>
                 </div>
                 <div class="article-small-info-wrap">
@@ -414,7 +451,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
+                    <span class="dy-comment-count"
+                      >{{ (article.comments|default('0'))|length }}</span
+                    >
                     Comments
                   </div>
                 </div>
@@ -427,9 +466,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     </div>
     {% else %}
     <div class="empty-state-container">
-      <img 
-        src="{{url_for('static', filename='icons/popular-empty.svg')}}" 
-        alt="No popular articles" 
+      <img
+        src="{{url_for('static', filename='icons/popular-empty.svg')}}"
+        alt="No popular articles"
         class="empty-state-icon"
       />
       <h3>No Popular Articles</h3>
@@ -506,102 +545,124 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           id="category-articles-grid"
         >
           <!-- Articles will be inserted here by JavaScript -->
-          {% for category, articles in all_articles.by_category.items() %}
-            {% if articles and articles|length > 0 %}
-              {% for article in articles %}
-              <article
-                role="listitem"
-                class="article-card w-dyn-item"
-                data-category="{{ category|lower|replace(' ', '-') }}"
+          {% for category, articles in all_articles.by_category.items() %} {% if
+          articles and articles|length > 0 %} {% for article in articles %}
+          <article
+            role="listitem"
+            class="article-card w-dyn-item"
+            data-category="{{ category|lower|replace(' ', '-') }}"
+          >
+            <div class="post-header">
+              <div
+                style="background-color: {{ article.category.color or '#6B7280' }}"
+                class="category-wrap"
               >
-                <div class="post-header">
-                  <div
-                    style="background-color: {{ article.category.color or '#6B7280' }}"
-                    class="category-wrap"
-                  >
-                    <div class="dy-category">{{ category }}</div>
-                  </div>
-                  <button
-                    class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-                    data-article-id="{{ article.id }}"
-                    onclick="bookmarkArticle('{{ article.id }}')"
-                  >
+                <div class="dy-category">{{ category }}</div>
+              </div>
+              <button
+                class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+                data-article-id="{{ article.id }}"
+                onclick="bookmarkArticle('{{ article.id }}')"
+              >
+                <img
+                  src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                  loading="lazy"
+                  alt="add to bookmark"
+                />
+              </button>
+            </div>
+            <a
+              href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+              class="article-link"
+            >
+            <div
+          class="image-placeholder"
+          
+        >
+              <img
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                data-src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
+                loading="lazy"
+                alt="{{ article.name or 'Article' }}"
+                class="article-thumbnail lazy-load-image"
+                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+              />
+            </div>
+              <div class="article-content-wrap">
+                <div class="article-author-wrap">
+                  <div class="article-author-details">
+                    <div
+          class="image-placeholder"
+          
+        >
                     <img
-                      src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                      data-src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
                       loading="lazy"
-                      alt="add to bookmark"
+                      width="36"
+                      height="36"
+                      alt="{{ article.author.username if article.author else 'Unknown Author' }}"
+                      class="dy-author-img"
+                      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
                     />
-                  </button>
-                </div>
-                <a
-                  href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
-                  class="article-link"
-                >
-                  <img
-                    src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
-                    loading="lazy"
-                    alt="{{ article.name or 'Article' }}"
-                    class="article-thumbnail"
-                  />
-                  <div class="article-content-wrap">
-                    <div class="article-author-wrap">
-                      <div class="article-author-details">
-                        <img
-                          src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
-                          loading="lazy"
-                          width="36"
-                          height="36"
-                          alt="{{ article.author.username if article.author else 'Unknown Author' }}"
-                          class="dy-author-img"
-                        />
-                        <div class="article-author-name">
-                          {{ article.author.username if article.author else 'Unknown Author' }}
-                        </div>
-                      </div>
-                      <div class="article-small-info-wrap">
-                        <img
-                          src="{{url_for('static', filename='icons/watch.svg')}}"
-                          loading="lazy"
-                          alt=""
-                        />
-                        <div class="small-text">
-                          <span class="dy-likes-count">{{ article.read_time or 0 }}</span>
-                          minutes to read
-                        </div>
-                      </div>
                     </div>
-                    <h3 class="dy-post-title">{{ article.name or 'No Title Available' }}</h3>
-                    <p class="dy-post-summary">{{ article.excerpt or 'No description available' }}</p>
-                    <div class="social-count-wrap">
-                      <div class="article-small-info-wrap">
-                        <img
-                          src="{{url_for('static', filename='icons/Like.svg')}}"
-                          loading="lazy"
-                          alt=""
-                        />
-                        <div class="small-text">
-                          <span class="dy-like-count">{{ article.likes or 0 }}</span>
-                          Likes
-                        </div>
-                      </div>
-                      <div class="article-small-info-wrap">
-                        <img
-                          src="{{url_for('static', filename='icons/chat.svg')}}"
-                          loading="lazy"
-                          alt=""
-                        />
-                        <div class="small-text">
-                          <span class="dy-comment-count">{{ (article.comments|default('0'))|length }}</span>
-                          Comments
-                        </div>
-                      </div>
+                    <div class="article-author-name">
+                      {{ article.author.username if article.author else 'Unknown
+                      Author' }}
                     </div>
                   </div>
-                </a>
-              </article>
-              {% endfor %}
-            {% endif %}
-          {% endfor %}
+                  <div class="article-small-info-wrap">
+                    <img
+                      src="{{url_for('static', filename='icons/watch.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div class="small-text">
+                      <span class="dy-likes-count"
+                        >{{ article.read_time or 0 }}</span
+                      >
+                      minutes to read
+                    </div>
+                  </div>
+                </div>
+                <h3 class="dy-post-title">
+                  {{ article.name or 'No Title Available' }}
+                </h3>
+                <p class="dy-post-summary">
+                  {{ article.excerpt or 'No description available' }}
+                </p>
+                <div class="social-count-wrap">
+                  <div class="article-small-info-wrap">
+                    <img
+                      src="{{url_for('static', filename='icons/Like.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div class="small-text">
+                      <span class="dy-like-count"
+                        >{{ article.likes or 0 }}</span
+                      >
+                      Likes
+                    </div>
+                  </div>
+                  <div class="article-small-info-wrap">
+                    <img
+                      src="{{url_for('static', filename='icons/chat.svg')}}"
+                      loading="lazy"
+                      alt=""
+                    />
+                    <div class="small-text">
+                      <span class="dy-comment-count"
+                        >{{ (article.comments|default('0'))|length }}</span
+                      >
+                      Comments
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </article>
+          {% endfor %} {% endif %} {% endfor %}
         </div>
       </div>
     </div>
@@ -629,9 +690,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     </div>
     {% else %}
     <div class="empty-state-container">
-      <img 
-        src="{{url_for('static', filename='icons/category-empty.svg')}}" 
-        alt="No categories available" 
+      <img
+        src="{{url_for('static', filename='icons/category-empty.svg')}}"
+        alt="No categories available"
         class="empty-state-icon"
       />
       <h3>No Categories Available</h3>
@@ -642,11 +703,11 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 </section>
 {% endblock %} {% block scripts %}
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener("DOMContentLoaded", function () {
     // Check if category articles exist
-    const categoryGrid = document.getElementById('category-articles-grid');
+    const categoryGrid = document.getElementById("category-articles-grid");
     if (categoryGrid && categoryGrid.children.length === 0) {
-      const container = document.getElementById('category-articles-container');
+      const container = document.getElementById("category-articles-container");
       if (container) {
         container.innerHTML = `
           <div class="empty-state-container">
@@ -657,17 +718,17 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         `;
       }
     }
-    
+
     // Handle empty search results
-    const searchInput = document.getElementById('search-input');
-    const searchResults = document.getElementById('search-results');
-    const noResults = document.querySelector('.search-no-results');
-    
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
+    const noResults = document.querySelector(".search-no-results");
+
     if (searchInput && searchResults && noResults) {
-      searchInput.addEventListener('keyup', function() {
+      searchInput.addEventListener("keyup", function () {
         // This would typically be handled by your existing search logic
         // Just making sure the empty state is styled properly
-        if (noResults.style.display === 'block') {
+        if (noResults.style.display === "block") {
           noResults.innerHTML = `
             <div class="empty-search-results">
               <img src="${window.location.origin}/static/icons/search-empty.svg" alt="No results" class="empty-state-icon-small">
@@ -1053,202 +1114,212 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 </script>
 <script>
   // Enhanced Search Bar Functionality
-document.addEventListener("DOMContentLoaded", function() {
-  const searchInput = document.getElementById("search-input");
-  const searchResults = document.getElementById("search-results");
-  const searchResultsList = searchResults.querySelector(".search-results-list");
-  const searchLoading = searchResults.querySelector(".search-results-loading");
-  const searchNoResults = searchResults.querySelector(".search-no-results");
-  const searchAllResults = searchResults.querySelector(".search-all-results");
-  const viewAllResultsLink = searchResults.querySelector(".view-all-results");
-  const resultsCount = searchResults.querySelector(".results-count");
-  const clearSearchBtn = document.getElementById("clear-search");
-  const searchBar = document.querySelector(".search-bar");
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
+    const searchResultsList = searchResults.querySelector(
+      ".search-results-list"
+    );
+    const searchLoading = searchResults.querySelector(
+      ".search-results-loading"
+    );
+    const searchNoResults = searchResults.querySelector(".search-no-results");
+    const searchAllResults = searchResults.querySelector(".search-all-results");
+    const viewAllResultsLink = searchResults.querySelector(".view-all-results");
+    const resultsCount = searchResults.querySelector(".results-count");
+    const clearSearchBtn = document.getElementById("clear-search");
+    const searchBar = document.querySelector(".search-bar");
 
-  let debounceTimer;
-  let lastSearchQuery = "";
-  let allArticles = []; // Cache for all articles
-  const DEBOUNCE_DELAY = 300; // ms
-  const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
+    let debounceTimer;
+    let lastSearchQuery = "";
+    let allArticles = []; // Cache for all articles
+    const DEBOUNCE_DELAY = 300; // ms
+    const MAX_RESULTS_DROPDOWN = 5; // Maximum number of results to show in dropdown
 
-  // Initial load of all articles data for search
-  fetchAllArticles();
+    // Initial load of all articles data for search
+    fetchAllArticles();
 
-  // Set up listeners
-  searchInput.addEventListener("input", handleSearchInput);
-  searchInput.addEventListener("focus", showDropdown);
-  clearSearchBtn.addEventListener("click", clearSearch);
+    // Set up listeners
+    searchInput.addEventListener("input", handleSearchInput);
+    searchInput.addEventListener("focus", showDropdown);
+    clearSearchBtn.addEventListener("click", clearSearch);
 
-  // Close dropdown when clicking outside
-  document.addEventListener("click", function(e) {
-    if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
-      searchResults.classList.remove("active");
-      searchBar.classList.remove("focused");
-    }
-  });
-
-  // Fetch all articles for local searching
-  async function fetchAllArticles() {
-    try {
-      const response = await fetch('/api/all-articles');
-      if (!response.ok) {
-        throw new Error('Failed to fetch articles data');
-      }
-      const data = await response.json();
-      if (data.success && data.articles) {
-        allArticles = data.articles;
-      } else {
-        console.error('Failed to load articles for search');
-      }
-    } catch (error) {
-      console.error('Error fetching articles:', error);
-    }
-  }
-
-  // Handle input in search box
-  function handleSearchInput() {
-    const query = searchInput.value.trim();
-
-    // Show/hide clear button
-    clearSearchBtn.style.display = query ? "flex" : "none";
-
-    // Don't search if query is too short or unchanged
-    if (query === lastSearchQuery || query.length < 2) {
-      if (query.length === 0) {
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
         searchResults.classList.remove("active");
         searchBar.classList.remove("focused");
       }
-      return;
-    }
-
-    lastSearchQuery = query;
-
-    // Show dropdown and loading state
-    searchResults.classList.add("active");
-    searchBar.classList.add("focused");
-    searchResultsList.innerHTML = "";
-    searchLoading.style.display = "flex";
-    searchNoResults.style.display = "none";
-    searchAllResults.style.display = "none";
-
-    // Debounce the search request
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      performLocalSearch(query);
-    }, DEBOUNCE_DELAY);
-  }
-
-  // Show dropdown on focus
-  function showDropdown() {
-    // Only show dropdown if there's a search query
-    if (searchInput.value.trim().length >= 2) {
-      searchResults.classList.add("active");
-      searchBar.classList.add("focused");
-    }
-  }
-
-  // Clear search input
-  function clearSearch(e) {
-    e.preventDefault();
-    searchInput.value = "";
-    clearSearchBtn.style.display = "none";
-    searchResults.classList.remove("active");
-    searchBar.classList.remove("focused");
-    lastSearchQuery = "";
-  }
-
-  // Perform local search using cached articles
-  function performLocalSearch(query) {
-    searchLoading.style.display = "none";
-    
-    if (!allArticles || allArticles.length === 0) {
-      searchNoResults.style.display = "block";
-      return;
-    }
-
-    // Convert query to lowercase for case-insensitive search
-    const queryLower = query.toLowerCase();
-    
-    // Filter articles that match the query
-    const filteredArticles = allArticles.filter(article => {
-      return (
-        article.name.toLowerCase().includes(queryLower) ||
-        article.excerpt.toLowerCase().includes(queryLower) ||
-        article.category?.name.toLowerCase().includes(queryLower) ||
-        article.author?.username.toLowerCase().includes(queryLower)
-      );
     });
 
-    if (filteredArticles.length > 0) {
-      renderSearchResults(filteredArticles, query);
-    } else {
-      searchNoResults.style.display = "block";
-    }
-  }
-
-  // Render search results in dropdown
-  function renderSearchResults(articles, query) {
-    // Clear previous results
-    searchResultsList.innerHTML = "";
-
-    // Determine how many results to show in dropdown
-    const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
-    const totalResults = articles.length;
-
-    // Update "View all results" link and count
-    if (totalResults > displayCount) {
-      searchAllResults.style.display = "block";
-      viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
-      resultsCount.textContent = `(${totalResults})`;
-    } else {
-      searchAllResults.style.display = "none";
-    }
-
-    // Create and append result items
-    for (let i = 0; i < displayCount; i++) {
-      const article = articles[i];
-      const resultItem = createSearchResultItem(article);
-      searchResultsList.appendChild(resultItem);
-    }
-  }
-
-  // Create a search result item element
-  function createSearchResultItem(article) {
-    const item = document.createElement("a");
-    item.href = `/article/${article.category.slug}/${article.slug}`;
-    item.className = "search-result-item";
-
-    // Format date for display
-    let formattedDate = "Date unavailable";
-    if (article.date) {
+    // Fetch all articles for local searching
+    async function fetchAllArticles() {
       try {
-        const publishDate = new Date(article.date);
-        formattedDate = publishDate.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        });
-      } catch (e) {
-        console.warn("Error formatting date:", e);
+        const response = await fetch("/api/all-articles");
+        if (!response.ok) {
+          throw new Error("Failed to fetch articles data");
+        }
+        const data = await response.json();
+        if (data.success && data.articles) {
+          allArticles = data.articles;
+        } else {
+          console.error("Failed to load articles for search");
+        }
+      } catch (error) {
+        console.error("Error fetching articles:", error);
       }
     }
 
-    item.innerHTML = `
-      <img src="${article.image || '/static/images/default-article.jpg'}" alt="${article.name}" class="search-result-thumbnail">
+    // Handle input in search box
+    function handleSearchInput() {
+      const query = searchInput.value.trim();
+
+      // Show/hide clear button
+      clearSearchBtn.style.display = query ? "flex" : "none";
+
+      // Don't search if query is too short or unchanged
+      if (query === lastSearchQuery || query.length < 2) {
+        if (query.length === 0) {
+          searchResults.classList.remove("active");
+          searchBar.classList.remove("focused");
+        }
+        return;
+      }
+
+      lastSearchQuery = query;
+
+      // Show dropdown and loading state
+      searchResults.classList.add("active");
+      searchBar.classList.add("focused");
+      searchResultsList.innerHTML = "";
+      searchLoading.style.display = "flex";
+      searchNoResults.style.display = "none";
+      searchAllResults.style.display = "none";
+
+      // Debounce the search request
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        performLocalSearch(query);
+      }, DEBOUNCE_DELAY);
+    }
+
+    // Show dropdown on focus
+    function showDropdown() {
+      // Only show dropdown if there's a search query
+      if (searchInput.value.trim().length >= 2) {
+        searchResults.classList.add("active");
+        searchBar.classList.add("focused");
+      }
+    }
+
+    // Clear search input
+    function clearSearch(e) {
+      e.preventDefault();
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      searchResults.classList.remove("active");
+      searchBar.classList.remove("focused");
+      lastSearchQuery = "";
+    }
+
+    // Perform local search using cached articles
+    function performLocalSearch(query) {
+      searchLoading.style.display = "none";
+
+      if (!allArticles || allArticles.length === 0) {
+        searchNoResults.style.display = "block";
+        return;
+      }
+
+      // Convert query to lowercase for case-insensitive search
+      const queryLower = query.toLowerCase();
+
+      // Filter articles that match the query
+      const filteredArticles = allArticles.filter((article) => {
+        return (
+          article.name.toLowerCase().includes(queryLower) ||
+          article.excerpt.toLowerCase().includes(queryLower) ||
+          article.category?.name.toLowerCase().includes(queryLower) ||
+          article.author?.username.toLowerCase().includes(queryLower)
+        );
+      });
+
+      if (filteredArticles.length > 0) {
+        renderSearchResults(filteredArticles, query);
+      } else {
+        searchNoResults.style.display = "block";
+      }
+    }
+
+    // Render search results in dropdown
+    function renderSearchResults(articles, query) {
+      // Clear previous results
+      searchResultsList.innerHTML = "";
+
+      // Determine how many results to show in dropdown
+      const displayCount = Math.min(articles.length, MAX_RESULTS_DROPDOWN);
+      const totalResults = articles.length;
+
+      // Update "View all results" link and count
+      if (totalResults > displayCount) {
+        searchAllResults.style.display = "block";
+        viewAllResultsLink.href = `/search?q=${encodeURIComponent(query)}`;
+        resultsCount.textContent = `(${totalResults})`;
+      } else {
+        searchAllResults.style.display = "none";
+      }
+
+      // Create and append result items
+      for (let i = 0; i < displayCount; i++) {
+        const article = articles[i];
+        const resultItem = createSearchResultItem(article);
+        searchResultsList.appendChild(resultItem);
+      }
+    }
+
+    // Create a search result item element
+    function createSearchResultItem(article) {
+      const item = document.createElement("a");
+      item.href = `/article/${article.category.slug}/${article.slug}`;
+      item.className = "search-result-item";
+
+      // Format date for display
+      let formattedDate = "Date unavailable";
+      if (article.date) {
+        try {
+          const publishDate = new Date(article.date);
+          formattedDate = publishDate.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          });
+        } catch (e) {
+          console.warn("Error formatting date:", e);
+        }
+      }
+
+      item.innerHTML = `
+      <img src="${
+        article.image || "/static/images/default-article.jpg"
+      }" alt="${article.name}" class="search-result-thumbnail">
       <div class="search-result-content">
         <div class="search-result-title">${article.name}</div>
-        <div class="search-result-category" style="background-color: ${article.category?.color || '#b8e986'}; color: white;">
-          ${article.category?.name || 'General'}
+        <div class="search-result-category" style="background-color: ${
+          article.category?.color || "#b8e986"
+        }; color: white;">
+          ${article.category?.name || "General"}
         </div>
         <div class="search-result-meta">
           <span class="search-result-date">${formattedDate}</span>
-          <span class="search-result-author">${article.author?.username || 'Anonymous'}</span>
+          <span class="search-result-author">${
+            article.author?.username || "Anonymous"
+          }</span>
         </div>
       </div>
     `;
 
-    return item;
-  }
-});
+      return item;
+    }
+  });
 </script>
 {% endblock %}
