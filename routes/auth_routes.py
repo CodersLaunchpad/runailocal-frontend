@@ -343,7 +343,7 @@ def token_required(f):
         token = session.get('access_token')
         if not token:
             # No token found in session, redirect to login page
-            return redirect(url_for('login'))
+            return redirect(url_for('static.login'))
 
         try:
             # Attempt to decode the token without verifying the signature for the purpose of reading the payload
@@ -355,7 +355,7 @@ def token_required(f):
             if decoded['exp'] < current_time:
                 # Token has expired, redirect to login page
                 print("Token expired")
-                return redirect(url_for('login'))
+                return redirect(url_for('static.login'))
             
             # Optionally, here you might want to verify the signature
             jwt.decode(token, options={"verify_signature": False})
@@ -363,7 +363,7 @@ def token_required(f):
             
         except jwt.ExpiredSignatureError:
             # Token has expired, redirect to login page
-            return redirect(url_for('login'))
+            return redirect(url_for('static.login'))
         except jwt.InvalidTokenError:
             # Token is invalid, return an error message
             return jsonify({'message': 'Invalid token.'}), 401
@@ -381,7 +381,7 @@ def check_role(role):
             user_role = session.get('role')
             if not user_role:
                 # Role not found in session, return unauthorized
-                return redirect(url_for('home'))
+                return redirect(url_for('article.home'))
             if user_role != role:
                 # User does not have the required role
                 return jsonify({'message': 'Insufficient permissions.'}), 403
