@@ -15,6 +15,31 @@ file_blueprint = Blueprint('file', __name__)
 # Set up logging
 logger = logging.getLogger(__name__)
 
+@file_blueprint.route('/images/<identifier>')
+def serve_image(identifier):
+    # Get optional parameters
+    identifier_type = request.args.get('type', 'auto')
+    
+    # Make request to FastAPI service
+    response = requests.get(
+        f"{settings.API_URL}/storage/files/{identifier}",
+        params={'identifier_type': identifier_type},
+        stream=True  # Important for efficient streaming
+    )
+    
+    # If there was an error, return it
+    if response.status_code != 200:
+        return Response(response.content, status=response.status_code)
+    
+    # Stream the image from the API to the client
+    return Response(
+        response.iter_content(chunk_size=1024),
+        status=response.status_code,
+        content_type=response.headers.get('content-type'),
+        headers={'Content-Disposition': response.headers.get('content-disposition', 'inline')}
+)
+
+# deprecated
 @file_blueprint.route('/file/<slug>')
 def serve_file_by_slug(slug):
     """
