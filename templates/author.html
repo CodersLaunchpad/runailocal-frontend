@@ -171,7 +171,7 @@ block head %} {{ super() }}
     <div class="profile-header-wrap">
       <div class="flex y-center gap-12">
         <img
-          src="{{ author.profile_picture_base64 }}"
+          src="{{ author.profile_file.slug and '/images/' + author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
           loading="lazy"
           width="80"
           height="80"
@@ -235,7 +235,7 @@ block head %} {{ super() }}
                 class="article-grid-card"
               >
                 <img
-                  src="{{ article.image }}"
+                  src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
                   loading="lazy"
                   alt="{{ article.name }}"
                   class="profile-grid-post-bg"
