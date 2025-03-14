@@ -1298,26 +1298,26 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           console.warn("Error formatting date:", e);
         }
       }
-
+      
       item.innerHTML = `
-      <img src="${
-        article.image || "/static/images/default-article.jpg"
-      }" alt="${article.name}" class="search-result-thumbnail">
-      <div class="search-result-content">
-        <div class="search-result-title">${article.name}</div>
-        <div class="search-result-category" style="background-color: ${
-          article.category?.color || "#b8e986"
-        }; color: white;">
-          ${article.category?.name || "General"}
+        <img src="${
+          article.main_image_file?.slug ? `/images/${article.main_image_file.slug}` : "/static/images/default-article.jpg"
+        }" alt="${article.name}" class="search-result-thumbnail">
+        <div class="search-result-content">
+          <div class="search-result-title">${article.name}</div>
+          <div class="search-result-category" style="background-color: ${
+            article.category?.color || "#b8e986"
+          }; color: white;">
+            ${article.category?.name || "General"}
+          </div>
+          <div class="search-result-meta">
+            <span class="search-result-date">${formattedDate}</span>
+            <span class="search-result-author">${
+              article.author?.username || "Anonymous"
+            }</span>
+          </div>
         </div>
-        <div class="search-result-meta">
-          <span class="search-result-date">${formattedDate}</span>
-          <span class="search-result-author">${
-            article.author?.username || "Anonymous"
-          }</span>
-        </div>
-      </div>
-    `;
+      `;
 
       return item;
     }
