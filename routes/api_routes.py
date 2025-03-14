@@ -212,6 +212,7 @@ def get_all_articles():
                     'name': article.get('name'),
                     'excerpt': article.get('excerpt'),
                     'image': article.get('image'),
+                    'main_image_file': article.get('main_image_file'),
                     'date': article.get('created_at'),
                     'category': {
                         'name': article.get('category', {}).get('name', ''),
@@ -220,7 +221,8 @@ def get_all_articles():
                     },
                     'author': {
                         'username': article.get('author', {}).get('username', ''),
-                        'profile_picture_base64': article.get('author', {}).get('profile_picture_base64', '')
+                        'profile_picture_base64': article.get('author', {}).get('profile_picture_base64', ''),
+                        'profile_file': article.get('author', {}).get('profile_file', '')
                     }
                 })
                 

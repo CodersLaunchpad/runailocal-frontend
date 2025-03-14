@@ -127,3 +127,61 @@ function toggleButtonState(button, isDisabled, loadingText = null) {
       }
     }
   }
+
+  // Global lazy loading implementation
+function initLazyLoading() {
+    // Get all lazy images
+    const lazyImages = document.querySelectorAll('img[data-src]');
+    
+    // Initialize Intersection Observer
+    if ('IntersectionObserver' in window) {
+      const imageObserver = new IntersectionObserver(function(entries, observer) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            if (img.dataset.src) {
+              img.src = img.dataset.src;
+              img.classList.add('loaded');
+              imageObserver.unobserve(img);
+            }
+          }
+        });
+      }, {
+        rootMargin: '100px 0px',
+        threshold: 0.01
+      });
+      
+      lazyImages.forEach(function(img) {
+        imageObserver.observe(img);
+      });
+    } else {
+      // Fallback for browsers that don't support Intersection Observer
+      lazyImages.forEach(function(img) {
+        if (img.dataset.src) {
+          img.src = img.dataset.src;
+          img.classList.add('loaded');
+        }
+      });
+    }
+    
+    // Process images in article content
+    const contentImages = document.querySelectorAll('img:not([loading])');
+    contentImages.forEach(function(img) {
+      img.setAttribute('loading', 'lazy');
+    });
+    
+    // Hide content placeholders after a delay
+    const contentPlaceholders = document.querySelectorAll('.content-placeholder');
+    if (contentPlaceholders.length > 0) {
+      setTimeout(function() {
+        contentPlaceholders.forEach(placeholder => {
+          placeholder.style.display = 'none';
+        });
+      }, 800);
+    }
+  }
+  
+  // Call on DOM ready
+  document.addEventListener('DOMContentLoaded', function() {
+    initLazyLoading();
+  });

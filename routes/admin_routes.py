@@ -2,39 +2,14 @@ from flask import Blueprint, render_template, request, redirect, url_for, jsonif
 import requests
 from models import data_store
 from utils import is_logged_in, get_current_user
+from routes.auth_routes import token_required, check_role
 from functools import wraps
 from settings import settings
 
 admin_blueprint = Blueprint('admin', __name__)
 
-# Admin middleware to check if user is an admin
-def admin_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if not is_logged_in():
-            flash('Please log in to access this page.', 'error')
-            return redirect(url_for('static.login'))
-        
-        current_user = get_current_user()
-        if not current_user or not is_admin(current_user):
-            flash('You do not have permission to access this page.', 'error')
-            return redirect(url_for('article.home'))
-        
-        return f(*args, **kwargs)
-    
-    return decorated_function
-
-# Function to check if user is admin
-def is_admin(user):
-    if not user:
-        return False
-    # Check by role
-    if session.get('role') == 'admin':
-        return True
-    return False
-
 @admin_blueprint.route('/admin')
-@admin_required
+@check_role('admin')
 def admin_dashboard():
     """Admin Dashboard - Home page for admins"""
     current_user = get_current_user()
@@ -164,7 +139,7 @@ def admin_dashboard():
     )
 
 @admin_blueprint.route('/admin/approve-article', methods=['POST'])
-@admin_required
+@check_role('admin')
 def approve_article():
     """API endpoint to approve an article"""
     data = request.json
@@ -184,7 +159,7 @@ def approve_article():
     return jsonify({'success': True, 'message': 'Article approved successfully'})
 
 @admin_blueprint.route('/admin/reject-article', methods=['POST'])
-@admin_required
+@check_role('admin')
 def reject_article():
     """API endpoint to reject an article"""
     data = request.json
@@ -204,7 +179,7 @@ def reject_article():
     return jsonify({'success': True, 'message': 'Article rejected successfully'})
 
 @admin_blueprint.route('/admin/delete-article', methods=['POST'])
-@admin_required
+@check_role('admin')
 def delete_article():
     """API endpoint to delete an article"""
     data = request.json
@@ -229,7 +204,7 @@ def delete_article():
     return jsonify({'success': True, 'message': 'Article deleted successfully'})
 
 @admin_blueprint.route('/admin/delete-user', methods=['POST'])
-@admin_required
+@check_role('admin')
 def delete_user():
     """API endpoint to delete a user"""
     data = request.json
@@ -268,7 +243,7 @@ def delete_user():
     return jsonify({'success': True, 'message': 'User deleted successfully'})
 
 @admin_blueprint.route('/admin/edit-user/<user_id>', methods=['GET', 'POST'])
-@admin_required
+@check_role('admin')
 def edit_user(user_id):
     """Page to edit user details"""
     user = data_store.get_user_by_id(user_id)
@@ -298,7 +273,7 @@ def edit_user(user_id):
     )
 
 @admin_blueprint.route('/admin/edit-article/<article_id>', methods=['GET', 'POST'])
-@admin_required
+@check_role('admin')
 def edit_article(article_id):
     """Page to edit article details"""
     article = data_store.get_article_by_id(article_id)
@@ -345,7 +320,7 @@ def edit_article(article_id):
     )
 
 @admin_blueprint.route('/admin/get-category/<int:category_id>')
-@admin_required
+@check_role('admin')
 def get_category(category_id):
     """API endpoint to get a single category by ID"""
     try:
@@ -365,7 +340,7 @@ def get_category(category_id):
         return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
 
 @admin_blueprint.route('/admin/add-category', methods=['POST'])
-@admin_required
+@check_role('admin')
 def add_category():
     """API endpoint to add a new category"""
     try:
@@ -424,7 +399,7 @@ def add_category():
         return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
 
 @admin_blueprint.route('/admin/category/<category_id>', methods=['GET', 'POST'])
-@admin_required
+@check_role('admin')
 def edit_category_page(category_id):
     """Page to get and update category details"""
     current_user = get_current_user()
@@ -486,7 +461,7 @@ def edit_category_page(category_id):
         return redirect(url_for('admin.admin_dashboard'))
 
 @admin_blueprint.route('/admin/delete-category', methods=['POST'])
-@admin_required
+@check_role('admin')
 def delete_category():
     """API endpoint to delete a category"""
     try:

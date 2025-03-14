@@ -119,7 +119,7 @@ Profile | RunAI Local{% endblock %} {% block content %}
                 class="article-grid-card"
               >
                 <img
-                  src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                src="{{ '/images/' + article.main_image_file.slug if article.main_image_file and article.main_image_file.slug else url_for('static', filename='images/default-article.jpg') }}"  
                   loading="lazy"
                   alt="{{ article.name|default('Article') }}"
                   class="profile-grid-post-bg"
@@ -177,7 +177,8 @@ Profile | RunAI Local{% endblock %} {% block content %}
                 class="article-grid-card"
               >
                 <img
-                  src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                src="{{ '/images/' + article.main_image_file.slug if article.main_image_file and article.main_image_file.slug else url_for('static', filename='images/default-article.jpg') }}"  
+                  
                   loading="lazy"
                   alt="{{ article.name|default('Article') }}"
                   class="profile-grid-post-bg"
@@ -301,7 +302,7 @@ Profile | RunAI Local{% endblock %} {% block content %}
               class="user-item-link flex y-center gap-12"
             >
               <img
-                src="{{ follower.profile_picture_base64 }}"
+                src="/images/{{ follower.profile_file.slug }}"
                 alt="{{ follower.username }}"
                 class="user-avatar"
                 width="48"
@@ -338,7 +339,7 @@ Profile | RunAI Local{% endblock %} {% block content %}
               class="user-item-link flex y-center gap-12"
             >
               <img
-                src="{{ followed.profile_picture_base64 }}"
+                src="images/{{ followed.profile_file.slug }}"
                 alt="{{ followed.username }}"
                 class="user-avatar"
                 width="48"

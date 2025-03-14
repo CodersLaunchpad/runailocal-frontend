@@ -242,7 +242,7 @@ Local{% endblock %} {% block head %} {{ super() }}
           <div class="image-upload-container">
             <div class="general-input-wrap">
               <img
-                src="{{ user.profile_picture_base64}}"
+                src="/images/{{ user.profile_file.slug}}"
                 loading="lazy"
                 alt="profile picture"
                 width="36"
