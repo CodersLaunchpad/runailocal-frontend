@@ -357,9 +357,6 @@ def draft_article(article_id, article_category):
 @token_required
 def write_article():
     """Render the article writing form"""
-    if not is_logged_in():
-        flash('You need to be logged in to write articles', 'error')
-        return redirect(url_for('static.login'))
     
     # Get all categories for the dropdown
     categories = data_store.categories
@@ -469,10 +466,9 @@ def submit_article():
         }), 500
     
 @article_blueprint.route('/upload', methods=['POST'])
+@token_required
 def upload_file():
     """Handle image uploads from the Quill editor"""
-    if not is_logged_in():
-        return jsonify({'error': 'Unauthorized'}), 401
     
     if 'file' not in request.files:
         return jsonify({'location': ''})
@@ -783,8 +779,6 @@ def remove_bookmark_article():
 @token_required
 def follow_author(author_id):
     """API endpoint to follow/unfollow a user"""
-    if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in'}), 401
     
     if not author_id:
         return jsonify({'success': False, 'message': 'Missing author ID'}), 400
@@ -851,8 +845,6 @@ def follow_author(author_id):
 @token_required
 def unfollow_author(author_id):
     """API endpoint to unfollow a user"""
-    if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in'}), 401
     
     if not author_id:
         return jsonify({'success': False, 'message': 'Missing author ID'}), 400
@@ -910,8 +902,6 @@ def unfollow_author(author_id):
 @article_blueprint.route('/post_comment/<article_id>', methods=['POST'])
 @token_required
 def post_comment(article_id):
-    if not is_logged_in():
-        return redirect(url_for('static.login'))
     
     content = request.form.get('comment_content')
     if content:
