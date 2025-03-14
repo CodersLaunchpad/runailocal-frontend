@@ -56,3 +56,19 @@ def quote_data_admin_and_valid_token_route():
     data = {"foo" : "bar"}
     return jsonify(data)
 
+# @dummy_blueprint.route('/featured')
+# def featured():
+#     featured_articles = data_store.get_featured_articles()
+#     enriched_featured = data_store.enrich_articles(featured_articles)
+    
+#     return render_template('featured.html', featured_articles=enriched_featured)
+
+# @dummy_blueprint.route('/saved_posts')
+# def saved_posts():
+#     if not is_logged_in():
+#         return redirect(url_for('static.login'))
+    
+#     bookmarked_articles = data_store.get_bookmarks_by_user(session['user_id'])
+#     enriched_bookmarks = data_store.enrich_articles(bookmarked_articles)
+    
+#     return render_template('saved_posts.html', bookmarked_articles=enriched_bookmarks)
