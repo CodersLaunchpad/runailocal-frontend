@@ -175,7 +175,8 @@ Local{% endblock %} {% block head %} {{ super() }}
   >
     <img
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-      data-src="{{ article.image }}"
+      data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+
       loading="lazy"
       alt="{{ article.name }}"
       class="post-header-img lazy-load-image"
@@ -277,7 +278,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         >
           <img
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-            data-src="{{ article.author.profile_picture_base64 }}"
+            data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
             loading="lazy"
             width="48"
             height="48"
@@ -545,7 +546,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <div class="image-placeholder">
               <img
                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                data-src="{{ related_article.image }}"
+                data-src="{{ related_article.main_image_file.slug and '/images/' + related_article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
                 loading="lazy"
                 alt="{{ related_article.name }}"
                 class="article-thumbnail lazy-load-image"
@@ -556,7 +557,7 @@ Local{% endblock %} {% block head %} {{ super() }}
               <div class="article-author-wrap">
                 <div class="article-author-details">
                   <img
-                    src="{{ related_article.author.profile_picture_base64 }}"
+                    src="{{ related_article.author.profile_file.slug and '/images/' + related_article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
                     loading="lazy"
                     width="36"
                     height="36"

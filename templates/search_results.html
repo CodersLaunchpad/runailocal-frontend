@@ -288,7 +288,7 @@
         <div class="search-result-card" data-category="{{ article.category.name|lower if article.category else 'uncategorized' }}">
           <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}">
             <img 
-              src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}" 
+            src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
               alt="{{ article.title }}" 
               class="search-result-image"
             >
@@ -323,7 +323,7 @@
             <div class="search-result-footer">
               <div class="search-result-author">
                 <img 
-                  src="{{ article.author.profile_picture_base64|default(url_for('static', filename='images/default-profile.jpg')) }}" 
+                src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
                   alt="{{ article.author.username|default('Author') if article.author else 'Author' }}" 
                   class="author-image"
                 >

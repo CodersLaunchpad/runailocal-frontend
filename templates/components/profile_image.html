@@ -1,8 +1,9 @@
 {% macro render_profile_image(user, class='', width=36, height=36) %}    
-    <img 
+    
+<img 
         
-        {% if user.profile_picture_base64 is defined and user.profile_picture_base64 %}
-        src="{{ user.profile_picture_base64 }}"
+        {% if user.profile_file.slug is defined and user.profile_file.slug  %}
+        src="/images/{{ user.profile_file.slug}}"
         data-debug="has-base64"
         {% else %}
         src="{{ user.profile_picture }}"

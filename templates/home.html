@@ -207,15 +207,14 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
                     class="featured-post w-inline-block"
                   >
-
-                      <img
-                        
-                        src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
-                        loading="lazy"
-                        alt="{{ article.name or 'Featured Article' }}"
-                        class="featured-post-bg"
-                        
-                      />
+                    <img
+                          
+                      src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+                      loading="lazy"
+                      alt="{{ article.name or 'Featured Article' }}"
+                      class="featured-post-bg"
+                                        
+                    />
                     
                     <div class="dark-blue-hue">
                       <div class="top-right-flex">
@@ -262,7 +261,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       <div class="flex sp-between bottom">
                         <div class="featured-post-author-card">
                           <img
-                            src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
+                            src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+
                             loading="lazy"
                             width="48"
                             height="48"
@@ -382,7 +382,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         >
             <img
             src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-              data-src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
+              data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
               loading="lazy"
               alt="{{ article.name or 'Article' }}"
               class="article-thumbnail lazy-load-image"
@@ -398,7 +398,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         >
                   <img
                   src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                    data-src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
+                    data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
                     loading="lazy"
                     width="36"
                     height="36"
@@ -581,7 +581,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         >
               <img
               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                data-src="{{ article.image or url_for('static', filename='images/placeholder.jpg') }}"
+              data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+                
                 loading="lazy"
                 alt="{{ article.name or 'Article' }}"
                 class="article-thumbnail lazy-load-image"
@@ -597,7 +598,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         >
                     <img
                     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                      data-src="{{ article.author.profile_picture_base64 or url_for('static', filename='images/default-avatar.png') }}"
+                    data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"    
                       loading="lazy"
                       width="36"
                       height="36"
@@ -1297,26 +1298,26 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           console.warn("Error formatting date:", e);
         }
       }
-
+      
       item.innerHTML = `
-      <img src="${
-        article.image || "/static/images/default-article.jpg"
-      }" alt="${article.name}" class="search-result-thumbnail">
-      <div class="search-result-content">
-        <div class="search-result-title">${article.name}</div>
-        <div class="search-result-category" style="background-color: ${
-          article.category?.color || "#b8e986"
-        }; color: white;">
-          ${article.category?.name || "General"}
+        <img src="${
+          article.main_image_file?.slug ? `/images/${article.main_image_file.slug}` : "/static/images/default-article.jpg"
+        }" alt="${article.name}" class="search-result-thumbnail">
+        <div class="search-result-content">
+          <div class="search-result-title">${article.name}</div>
+          <div class="search-result-category" style="background-color: ${
+            article.category?.color || "#b8e986"
+          }; color: white;">
+            ${article.category?.name || "General"}
+          </div>
+          <div class="search-result-meta">
+            <span class="search-result-date">${formattedDate}</span>
+            <span class="search-result-author">${
+              article.author?.username || "Anonymous"
+            }</span>
+          </div>
         </div>
-        <div class="search-result-meta">
-          <span class="search-result-date">${formattedDate}</span>
-          <span class="search-result-author">${
-            article.author?.username || "Anonymous"
-          }</span>
-        </div>
-      </div>
-    `;
+      `;
 
       return item;
     }
