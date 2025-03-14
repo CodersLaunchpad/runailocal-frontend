@@ -2,6 +2,7 @@ import base64
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify, session, flash, current_app
 from datetime import datetime
+from .auth_routes import token_required
 from utils import safe_api_request, handle_route_errors, is_logged_in, get_current_user
 import requests
 from models import data_store
@@ -299,6 +300,7 @@ def article(article_id, article_category):
     )
 
 @article_blueprint.route('/draft/<article_category>/<article_id>')
+@token_required
 def draft_article(article_id, article_category):
     """Render the article page with data fetched from the API."""
     current_user = get_current_user()
@@ -352,6 +354,7 @@ def draft_article(article_id, article_category):
         return render_template('404.html', current_user=current_user), 404
 
 @article_blueprint.route('/write')
+@token_required
 def write_article():
     """Render the article writing form"""
     if not is_logged_in():
@@ -368,12 +371,9 @@ def write_article():
     )
 
 @article_blueprint.route('/save_article', methods=['POST'])
+@token_required
 def submit_article():
-    """Process article submission - forwards file directly to backend API"""
-    if not is_logged_in():
-        flash('You need to be logged in to submit articles', 'error')
-        return redirect(url_for('static.login'))
-    
+    """Process article submission - forwards file directly to backend API"""  
     try:
         # Get form data
         print("Saving article")
@@ -503,22 +503,10 @@ def upload_file():
     except Exception as e:
         print(f"Error uploading file: {str(e)}")
         return jsonify({'location': ''})
-# @article_blueprint.route('/post_comment/<int:article_id>', methods=['POST'])
-# def post_comment(article_id):
-#     if not is_logged_in():
-#         return redirect(url_for('auth.login'))
-    
-#     content = request.form.get('comment_content')
-#     if content:
-#         # Add comment to data store
-#         data_store.add_comment(content, session['user_id'], article_id)
-    
-#     return redirect(url_for('article.article', article_id=article_id))
 
 @article_blueprint.route('/post_reply/<comment_id>', methods=['POST'])
+@token_required
 def post_reply(comment_id):
-    if not is_logged_in():
-        return redirect(url_for('auth.login'))
     
     comment = data_store.get_comment_by_id(comment_id)
     if not comment:
@@ -533,10 +521,9 @@ def post_reply(comment_id):
     return redirect(url_for('article.article', article_id=comment['article_id']))
 
 @article_blueprint.route('/like/<article_id>', methods=['POST'])
+@token_required
 def like_article(article_id):
     """API endpoint to like/unlike an article"""
-    if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in to like articles'}), 401
     
     if not article_id:
         return jsonify({'success': False, 'message': 'Article ID is required'}), 400
@@ -598,10 +585,9 @@ def like_article(article_id):
         }), 500
     
 @article_blueprint.route('/unlike/<article_id>', methods=['POST'])
+@token_required
 def unlike_article(article_id):
     """API endpoint to unlike an article"""
-    if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in to unlike articles'}), 401
     
     if not article_id:
         return jsonify({'success': False, 'message': 'Article ID is required'}), 400
@@ -662,10 +648,9 @@ def unlike_article(article_id):
         }), 500
 
 @article_blueprint.route('/bookmark', methods=['POST'])
+@token_required
 def bookmark_article():
     """API endpoint to bookmark/unbookmark an article"""
-    if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in to bookmark articles'}), 401
     
     data = request.json
     article_id = data.get('article_id')
@@ -729,10 +714,9 @@ def bookmark_article():
         }), 500
     
 @article_blueprint.route('/bookmark/delete', methods=['POST'])
+@token_required
 def remove_bookmark_article():
     """API endpoint to bookmark/unbookmark an article"""
-    if not is_logged_in():
-        return jsonify({'success': False, 'message': 'You must be logged in to bookmark articles'}), 401
     
     data = request.json
     article_id = data.get('article_id')
@@ -796,6 +780,7 @@ def remove_bookmark_article():
         }), 500
 
 @article_blueprint.route('/follow/<author_id>', methods=['POST'])
+@token_required
 def follow_author(author_id):
     """API endpoint to follow/unfollow a user"""
     if not is_logged_in():
@@ -863,6 +848,7 @@ def follow_author(author_id):
         }), 500
     
 @article_blueprint.route('/unfollow/<author_id>', methods=['POST'])
+@token_required
 def unfollow_author(author_id):
     """API endpoint to unfollow a user"""
     if not is_logged_in():
@@ -921,36 +907,8 @@ def unfollow_author(author_id):
             'message': f'Unexpected error: {str(e)}'
         }), 500
 
-@article_blueprint.route('/featured')
-def featured():
-    featured_articles = data_store.get_featured_articles()
-    enriched_featured = data_store.enrich_articles(featured_articles)
-    
-    return render_template('featured.html', featured_articles=enriched_featured)
-
-@article_blueprint.route('/saved_posts')
-def saved_posts():
-    if not is_logged_in():
-        return redirect(url_for('static.login'))
-    
-    bookmarked_articles = data_store.get_bookmarks_by_user(session['user_id'])
-    enriched_bookmarks = data_store.enrich_articles(bookmarked_articles)
-    
-    return render_template('saved_posts.html', bookmarked_articles=enriched_bookmarks)
-
-# @article_blueprint.route('/post_comment/<int:article_id>', methods=['POST'])
-# def post_comment(article_id):
-#     if not is_logged_in():
-#         return redirect(url_for('auth.login'))
-    
-#     content = request.form.get('comment_content')
-#     if content:
-#         # Add comment to data store
-#         data_store.add_comment(content, session['user_id'], article_id)
-    
-#     return redirect(url_for('article.article', article_id=article_id))
-
 @article_blueprint.route('/post_comment/<article_id>', methods=['POST'])
+@token_required
 def post_comment(article_id):
     if not is_logged_in():
         return redirect(url_for('static.login'))
@@ -984,33 +942,3 @@ def get_comment_by_id(comment_id):
         if isinstance(comment, dict) and "id" in comment and comment["id"] == comment_id:
             return comment
     return None
-
-# @article_blueprint.route('/post_reply/<int:comment_id>', methods=['POST'])
-# def post_reply(comment_id):
-#     if not is_logged_in():
-#         return redirect(url_for('login'))
-    
-#     comment = get_comment_by_id(comment_id)
-#     if not comment:
-#         flash('Comment not found', 'error')
-#         return redirect(url_for('article.home'))
-    
-#     content = request.form.get('reply_content')
-#     if content:
-#         # Add reply to data store
-#         new_reply_id = max([c["id"] for c in data_store.comments]) + 1 if data_store.comments else 1
-#         data_store.comments.append({
-#             "id": new_reply_id,
-#             "content": content,
-#             "date_posted": datetime.now(),
-#             "user_id": session['user_id'],
-#             "article_id": comment["article_id"],
-#             "parent_id": comment_id
-#         })
-        
-#         # Update comment count on article
-#         article = data_store.get_article_by_id(comment["article_id"])
-#         if article:
-#             article["comments"] += 1
-    
-#     return redirect(url_for('article', article_id=comment["article_id"]))

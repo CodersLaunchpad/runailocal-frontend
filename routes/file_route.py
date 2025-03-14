@@ -1,5 +1,6 @@
 from flask import Blueprint, redirect, url_for, request, Response, current_app, send_file, session, jsonify
 import requests
+from .auth_routes import token_required
 from settings import settings
 import mimetypes
 import tempfile
@@ -136,6 +137,7 @@ def serve_file_by_slug(slug):
                 pass
 
 @file_blueprint.route('/file/upload', methods=['POST'])
+@token_required
 def upload_image():
     """
     Handle image uploads from the frontend and forward to the backend API.
