@@ -12,6 +12,7 @@ def get_current_user():
     """
     Get current user info from session or data store.
     This function is used to provide user data to templates.
+    Returns user data or None if not logged in or an error occurs.
     """
     if 'isLoggedIn' in session and session['isLoggedIn'] == "true":
         
@@ -25,35 +26,37 @@ def get_current_user():
                 if 'access_token' in session:
                     headers['Authorization'] = f"Bearer {session['access_token']}"
                 
-                # Make the API request to get categories
-                # response = requests.get(f"{settings.API_URL}/users/{user_id}", headers=headers)
+                # Make the API request to get user data
                 response = requests.get(f"{settings.API_URL}/users/me", headers=headers)
                 
                 if response.status_code == 200:
                     user = response.json()
-                    # user = data_store.get_user_by_id(user_id)
-                    if user:
-                        # Add base64 profile picture data if available in session
-                        if 'profile_picture_base64' in session:
-                            user['profile_picture_base64'] = session['profile_picture_base64']
-                            
-                        return user
+
+                    return user
+                elif response.status_code == 401:
+                    # Clear all session data if unauthorized (user needs to login again)
+                    session.clear()
+                    return None
+                else:
+                    print(f"API returned status code: {response.status_code}")
+            except requests.RequestException as e:
+                print(f"Request error fetching user details: {str(e)}")
             except Exception as e:
-                user = []
-                print(f"Error fetching user details: {str(e)}")
+                print(f"Unexpected error fetching user details: {str(e)}")
         
-        # If we couldn't get user from data_store but have session data,
+        # If we couldn't get user from API but have session data,
         # create a minimal user object from session data
-        user_data = {
-            'id': session.get('user_id'),
-            'username': session.get('username') or session.get('name', 'User'),
-            'profile_picture': session.get('profile_picture', 'https://cdn.prod.website-files.com/67bd73c1ed499e586a279984/67bdbcb30e9515a8f0b92dbe_image5.jpeg'),
-            'role' : role,
-        }
-        
-        # Include base64 data if available
-        if 'profile_picture_base64' in session:
-            user_data['profile_picture_base64'] = session['profile_picture_base64']
-            
-        return user_data
+        try:
+            user_data = {
+                'id': session.get('user_id'),
+                'username': session.get('username') or session.get('name', 'User'),
+                'profile_picture': session.get('profile_picture', '/static/images/default-profile.png'),
+                'role': role,
+            }
+                
+            return user_data
+        except Exception as e:
+            print(f"Error creating user data from session: {str(e)}")
+            return None
+    
     return None
