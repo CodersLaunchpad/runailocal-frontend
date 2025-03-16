@@ -40,6 +40,113 @@ def serve_image(identifier):
         headers={'Content-Disposition': response.headers.get('content-disposition', 'inline')}
 )
 
+# @file_blueprint.route('/images/<identifier>')
+# def serve_image(identifier):
+#     """ serve images in different format (avif, webp, and the original format)"""
+#     # Get optional parameters
+#     identifier_type = request.args.get('type', 'auto')
+    
+#     # Get format parameter - if not specified, try to use best format
+#     requested_format = request.args.get('format', None)
+    
+#     # Get compression quality
+#     quality = int(request.args.get('q', 85))  # Default to 85% quality
+    
+#     # Check if client supports modern formats
+#     user_agent = request.headers.get('User-Agent', '')
+#     accept_header = request.headers.get('Accept', '')
+    
+#     supports_avif = 'image/avif' in accept_header
+#     supports_webp = 'image/webp' in accept_header
+    
+#     # Determine best format based on client support if format not specified
+#     if not requested_format:
+#         if supports_avif:
+#             best_format = 'avif'
+#         elif supports_webp:
+#             best_format = 'webp'
+#         else:
+#             best_format = None  # Will keep original format
+#     else:
+#         best_format = requested_format
+    
+#     # Make request to FastAPI service to get original image
+#     response = requests.get(
+#         f"{settings.API_URL}/storage/files/{identifier}",
+#         params={'identifier_type': identifier_type},
+#         stream=True
+#     )
+    
+#     # If there was an error, return it
+#     if response.status_code != 200:
+#         return Response(response.content, status=response.status_code)
+    
+#     # Get original content type
+#     original_content_type = response.headers.get('content-type', 'image/jpeg')
+    
+#     # If we don't want to convert or it's already in the best format, just return it
+#     if not best_format or f'image/{best_format}' == original_content_type:
+#         return Response(
+#             response.iter_content(chunk_size=1024),
+#             status=response.status_code,
+#             content_type=original_content_type,
+#             headers={'Content-Disposition': response.headers.get('content-disposition', 'inline')}
+#         )
+    
+#     try:
+#         # Read the image into memory
+#         image_data = BytesIO(response.content)
+        
+#         # Use PIL to convert the image
+        
+#         image = Image.open(image_data)
+        
+#         # Create output buffer
+#         output = BytesIO()
+        
+#         # Convert to desired format
+#         if best_format == 'webp':
+#             image.save(output, format='WEBP', quality=quality, method=6)
+#             content_type = 'image/webp'
+#         elif best_format == 'avif':
+#             try:
+#                 # Use pillow-avif-plugin if installed
+#                 image.save(output, format='AVIF', quality=quality)
+#                 content_type = 'image/avif'
+#             except (ImportError, ValueError, KeyError) as e:  # Add KeyError to catch 'AVIF' unknown format
+#                 logger.info(f"AVIF conversion failed, falling back to WebP: {str(e)}")
+#                 # Fall back to WebP if AVIF not supported
+#                 image.save(output, format='WEBP', quality=quality, method=6)
+#                 content_type = 'image/webp'
+#         else:
+#             # Fallback to JPEG with good compression
+#             image.save(output, format='JPEG', quality=quality, optimize=True, progressive=True)
+#             content_type = 'image/jpeg'
+        
+#         # Seek to start of output buffer
+#         output.seek(0)
+        
+#         # Create response with converted image
+#         return Response(
+#             output.read(),
+#             status=200,
+#             content_type=content_type,
+#             headers={
+#                 'Content-Disposition': response.headers.get('content-disposition', 'inline'),
+#                 'Cache-Control': 'public, max-age=31536000',  # Cache for 1 year
+#                 'X-Image-Format': best_format
+#             }
+#         )
+#     except Exception as e:
+#         # If conversion fails, return original image
+#         print(f"Image conversion failed: {str(e)}")
+#         return Response(
+#             response.iter_content(chunk_size=1024),
+#             status=response.status_code,
+#             content_type=original_content_type,
+#             headers={'Content-Disposition': response.headers.get('content-disposition', 'inline')}
+#         )
+
 # deprecated
 @file_blueprint.route('/file/<slug>')
 def serve_file_by_slug(slug):
