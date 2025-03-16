@@ -97,31 +97,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <meta name="theme-color" content="#000B36" />
 
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script>
-  const swiperMulti = new Swiper(".swiper-container", {
-    loop: true,
-    speed: 100,
-    spaceBetween: 24,
-    //autoplay: {
-    // delay: 3000,
-    //},
-    navigation: {
-      nextEl: ".swiper-button-next",
-      prevEl: ".swiper-button-prev",
-    },
-    breakpoints: {
-      480: {
-        slidesPerView: 2,
-        spaceBetween: 20,
-      },
-      768: {
-        slidesPerView: 3,
-        spaceBetween: 25,
-      },
-    },
-  });
-  
-</script>
 
 {% endblock %} {% block content %}
 <h1 class="visually-hidden">Run AI Local</h1>
@@ -211,7 +186,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     <img
                           
                       src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                      loading="lazy"
+                      
                       alt="{{ article.name or 'Featured Article' }}"
                       class="featured-post-bg"
                                         
@@ -923,25 +898,31 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         prevEl: ".swiper-button-prev",
       },
       autoplay: {
-        delay: 5000,
+        delay: 3000,
       },
     });
   });
 </script>
 <script>
   // Category filtering and pagination
-  document.addEventListener("DOMContentLoaded", function () {
-    const ARTICLES_PER_PAGE = 6; // Match the server-side pagination
-    let currentCategory = "all"; // Default category
-    let currentPage = 1;
-
-    // Get all articles and store them for client-side filtering
-    const allArticles = Array.from(
-      document.querySelectorAll("#category-articles-grid article.article-card")
-    );
-
-    // Set up click handlers for category tabs
-    const categoryTabs = document.querySelectorAll(".category-tab");
+  document.addEventListener("DOMContentLoaded", function() {
+  const ARTICLES_PER_PAGE = 6;
+  let currentCategory = "all";
+  let currentPage = 1;
+  
+  // Cache DOM elements
+  const articlesGrid = document.getElementById("category-articles-grid");
+  const allArticles = Array.from(articlesGrid.querySelectorAll(".article-card"));
+  const categoryTabs = document.querySelectorAll(".category-tab");
+  // Pre-compute article categories for faster filtering
+  const articlesByCategory = {};
+  allArticles.forEach(article => {
+    const category = article.dataset.category;
+    if (!articlesByCategory[category]) {
+      articlesByCategory[category] = [];
+    }
+    articlesByCategory[category].push(article);
+  });
     categoryTabs.forEach((tab) => {
       tab.addEventListener("click", function (e) {
         e.preventDefault();
