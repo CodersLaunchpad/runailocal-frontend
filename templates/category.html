@@ -143,6 +143,7 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
             class="article-link"
           >
             <img
+            src="/images/{{ article.main_image_file.file_id }}"
               src="{{ article.image }}"
               loading="lazy"
               alt="{{ article.name }}"
@@ -152,7 +153,7 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
               <div class="article-author-wrap">
                 <div class="article-author-details">
                   <img
-                    src="{{ article.author.profile_picture_base64 }}"
+                    src="/images/{{ article.author.profile_file.slug }}"
                     loading="lazy"
                     width="36"
                     height="36"
