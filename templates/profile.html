@@ -233,7 +233,7 @@ Profile | RunAI Local{% endblock %} {% block content %}
                 class="article-grid-card"
               >
                 <img
-                  src="{{ article.image|default(url_for('static', filename='images/default-article.jpg')) }}"
+                  src="{{ '/images/' + article.main_image_file.slug if article.main_image_file and article.main_image_file.slug else url_for('static', filename='images/default-article.jpg') }}"
                   loading="lazy"
                   alt="{{ article.name|default('Article') }}"
                   class="profile-grid-post-bg"
