@@ -184,14 +184,11 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     class="featured-post w-inline-block"
                   >
                     <img
-                          
                       src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                      
                       alt="{{ article.name or 'Featured Article' }}"
                       class="featured-post-bg"
-                                        
                     />
-                    
+
                     <div class="dark-blue-hue">
                       <div class="top-right-flex">
                         <button
@@ -239,7 +236,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                         <div class="featured-post-author-card">
                           <img
                             src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-
                             loading="lazy"
                             width="48"
                             height="48"
@@ -354,36 +350,30 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
             href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
             class="article-link"
           >
-          <div
-          class="image-placeholder"
-          
-        >
-            <img
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-              data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-              loading="lazy"
-              alt="{{ article.name or 'Article' }}"
-              class="article-thumbnail lazy-load-image"
-              onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-            />
-          </div>
+            <div class="image-placeholder">
+              <img
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+                loading="lazy"
+                alt="{{ article.name or 'Article' }}"
+                class="article-thumbnail lazy-load-image"
+                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+              />
+            </div>
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <div class="article-author-details">
-                  <div
-          class="image-placeholder"
-          
-        >
-                  <img
-                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                    data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-                    loading="lazy"
-                    width="36"
-                    height="36"
-                    alt="{{ article.author.username if article.author else 'Unknown Author' }}"
-                    class="dy-author-img lazy-load-image"
-                    onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-                  />
+                  <div class="image-placeholder">
+                    <img
+                      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                      data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+                      loading="lazy"
+                      width="36"
+                      height="36"
+                      alt="{{ article.author.username if article.author else 'Unknown Author' }}"
+                      class="dy-author-img lazy-load-image"
+                      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+                    />
                   </div>
                   <div class="article-author-name">
                     {{ article.author.username if article.author else 'Unknown
@@ -537,8 +527,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               </div>
               <button
                 class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-                data-article-id="{{ article.id }}"
-                onclick="bookmarkArticle('{{ article.id }}')"
+                data-article-id="{{ article._id }}"
+                onclick="bookmarkArticle('{{ article._id }}')"
                 title="Add to bookmark"
               >
                 <img
@@ -552,37 +542,30 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
               class="article-link"
             >
-            <div
-          class="image-placeholder"
-          
-        >
-              <img
-              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-              data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                
-                loading="lazy"
-                alt="{{ article.name or 'Article' }}"
-                class="article-thumbnail lazy-load-image"
-                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-              />
-            </div>
+              <div class="image-placeholder">
+                <img
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                  data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+                  loading="lazy"
+                  alt="{{ article.name or 'Article' }}"
+                  class="article-thumbnail lazy-load-image"
+                  onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+                />
+              </div>
               <div class="article-content-wrap">
                 <div class="article-author-wrap">
                   <div class="article-author-details">
-                    <div
-          class="image-placeholder"
-          
-        >
-                    <img
-                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                    data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"    
-                      loading="lazy"
-                      width="36"
-                      height="36"
-                      alt="{{ article.author.username if article.author else 'Unknown Author' }}"
-                      class="dy-author-img"
-                      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-                    />
+                    <div class="image-placeholder">
+                      <img
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                        data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+                        loading="lazy"
+                        width="36"
+                        height="36"
+                        alt="{{ article.author.username if article.author else 'Unknown Author' }}"
+                        class="dy-author-img"
+                        onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+                      />
                     </div>
                     <div class="article-author-name">
                       {{ article.author.username if article.author else 'Unknown
@@ -905,24 +888,26 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 </script>
 <script>
   // Category filtering and pagination
-  document.addEventListener("DOMContentLoaded", function() {
-  const ARTICLES_PER_PAGE = 6;
-  let currentCategory = "all";
-  let currentPage = 1;
-  
-  // Cache DOM elements
-  const articlesGrid = document.getElementById("category-articles-grid");
-  const allArticles = Array.from(articlesGrid.querySelectorAll(".article-card"));
-  const categoryTabs = document.querySelectorAll(".category-tab");
-  // Pre-compute article categories for faster filtering
-  const articlesByCategory = {};
-  allArticles.forEach(article => {
-    const category = article.dataset.category;
-    if (!articlesByCategory[category]) {
-      articlesByCategory[category] = [];
-    }
-    articlesByCategory[category].push(article);
-  });
+  document.addEventListener("DOMContentLoaded", function () {
+    const ARTICLES_PER_PAGE = 6;
+    let currentCategory = "all";
+    let currentPage = 1;
+
+    // Cache DOM elements
+    const articlesGrid = document.getElementById("category-articles-grid");
+    const allArticles = Array.from(
+      articlesGrid.querySelectorAll(".article-card")
+    );
+    const categoryTabs = document.querySelectorAll(".category-tab");
+    // Pre-compute article categories for faster filtering
+    const articlesByCategory = {};
+    allArticles.forEach((article) => {
+      const category = article.dataset.category;
+      if (!articlesByCategory[category]) {
+        articlesByCategory[category] = [];
+      }
+      articlesByCategory[category].push(article);
+    });
     categoryTabs.forEach((tab) => {
       tab.addEventListener("click", function (e) {
         e.preventDefault();
@@ -1281,10 +1266,12 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           console.warn("Error formatting date:", e);
         }
       }
-      
+
       item.innerHTML = `
         <img src="${
-          article.main_image_file?.slug ? `/images/${article.main_image_file.slug}` : "/static/images/default-article.jpg"
+          article.main_image_file?.slug
+            ? `/images/${article.main_image_file.slug}`
+            : "/static/images/default-article.jpg"
         }" alt="${article.name}" class="search-result-thumbnail">
         <div class="search-result-content">
           <div class="search-result-title">${article.name}</div>
