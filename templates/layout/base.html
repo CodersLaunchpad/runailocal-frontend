@@ -17,12 +17,12 @@
 
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <link
-      href="{{ url_for('static', filename='css/global_style.css') }}"
+      href="{{ url_for('static', filename='css/minified.css') }}"
       rel="stylesheet"
       type="text/css"
     />
     <link
-      href="{{ url_for('static', filename='css/flash.css') }}"
+      href="{{ url_for('static', filename='css/flash_minified.css') }}"
       rel="stylesheet"
       type="text/css"
     />
@@ -42,11 +42,6 @@
         google: { families: ["Blinker:100,200,300,regular,600,700,800,900"] },
       });
     </script>
-    <!-- Lottie player -->
-    <script
-      src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs"
-      type="module"
-    ></script>
 
     <link
       href="{{url_for('static', filename='images/fav-eun local ai.png')}}"

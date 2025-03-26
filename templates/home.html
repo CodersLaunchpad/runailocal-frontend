@@ -97,31 +97,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <meta name="theme-color" content="#000B36" />
 
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script>
-  const swiperMulti = new Swiper(".swiper-container", {
-    loop: true,
-    speed: 100,
-    spaceBetween: 24,
-    //autoplay: {
-    // delay: 3000,
-    //},
-    navigation: {
-      nextEl: ".swiper-button-next",
-      prevEl: ".swiper-button-prev",
-    },
-    breakpoints: {
-      480: {
-        slidesPerView: 2,
-        spaceBetween: 20,
-      },
-      768: {
-        slidesPerView: 3,
-        spaceBetween: 25,
-      },
-    },
-  });
-  
-</script>
 
 {% endblock %} {% block content %}
 <h1 class="visually-hidden">Run AI Local</h1>
@@ -151,6 +126,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
             id="clear-search"
             class="search-clear-btn"
             style="display: none"
+            title="clear search"
           >
             <img
               src="{{url_for('static', filename='icons/x.svg')}}"
@@ -208,20 +184,18 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     class="featured-post w-inline-block"
                   >
                     <img
-                          
                       src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                      loading="lazy"
                       alt="{{ article.name or 'Featured Article' }}"
                       class="featured-post-bg"
-                                        
                     />
-                    
+
                     <div class="dark-blue-hue">
                       <div class="top-right-flex">
                         <button
                           class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
                           data-article-id="{{ article.id }}"
                           onclick="bookmarkArticle('{{ article.id }}')"
+                          title="Add to bookmark"
                         >
                           <img
                             src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
@@ -262,7 +236,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                         <div class="featured-post-author-card">
                           <img
                             src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-
                             loading="lazy"
                             width="48"
                             height="48"
@@ -364,6 +337,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
               data-article-id="{{ article.id }}"
               onclick="bookmarkArticle('{{ article.id }}')"
+              title="Add to bookmark"
             >
               <img
                 src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
@@ -376,36 +350,30 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
             href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
             class="article-link"
           >
-          <div
-          class="image-placeholder"
-          
-        >
-            <img
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-              data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-              loading="lazy"
-              alt="{{ article.name or 'Article' }}"
-              class="article-thumbnail lazy-load-image"
-              onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-            />
-          </div>
+            <div class="image-placeholder">
+              <img
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+                loading="lazy"
+                alt="{{ article.name or 'Article' }}"
+                class="article-thumbnail lazy-load-image"
+                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+              />
+            </div>
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <div class="article-author-details">
-                  <div
-          class="image-placeholder"
-          
-        >
-                  <img
-                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                    data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-                    loading="lazy"
-                    width="36"
-                    height="36"
-                    alt="{{ article.author.username if article.author else 'Unknown Author' }}"
-                    class="dy-author-img lazy-load-image"
-                    onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-                  />
+                  <div class="image-placeholder">
+                    <img
+                      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                      data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+                      loading="lazy"
+                      width="36"
+                      height="36"
+                      alt="{{ article.author.username if article.author else 'Unknown Author' }}"
+                      class="dy-author-img lazy-load-image"
+                      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+                    />
                   </div>
                   <div class="article-author-name">
                     {{ article.author.username if article.author else 'Unknown
@@ -518,21 +486,19 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     {% if all_articles.by_category and all_articles.by_category|length > 0 %}
     <!-- Category tabs -->
     <div class="tab-menu">
-      <a
-        href="javascript:void(0);"
+      <button
         data-category="all"
         class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
       >
         <div>All</div>
-      </a>
+      </button>
       {% for category in all_articles.by_category %}
-      <a
-        href="javascript:void(0);"
+      <button
         data-category="{{ category|lower|replace(' ', '-') }}"
         class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
       >
         <div>{{ category }}</div>
-      </a>
+      </button>
       {% endfor %}
     </div>
 
@@ -561,8 +527,9 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               </div>
               <button
                 class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-                data-article-id="{{ article.id }}"
-                onclick="bookmarkArticle('{{ article.id }}')"
+                data-article-id="{{ article._id }}"
+                onclick="bookmarkArticle('{{ article._id }}')"
+                title="Add to bookmark"
               >
                 <img
                   src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
@@ -575,37 +542,30 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
               class="article-link"
             >
-            <div
-          class="image-placeholder"
-          
-        >
-              <img
-              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-              data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                
-                loading="lazy"
-                alt="{{ article.name or 'Article' }}"
-                class="article-thumbnail lazy-load-image"
-                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-              />
-            </div>
+              <div class="image-placeholder">
+                <img
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                  data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+                  loading="lazy"
+                  alt="{{ article.name or 'Article' }}"
+                  class="article-thumbnail lazy-load-image"
+                  onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+                />
+              </div>
               <div class="article-content-wrap">
                 <div class="article-author-wrap">
                   <div class="article-author-details">
-                    <div
-          class="image-placeholder"
-          
-        >
-                    <img
-                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-                    data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"    
-                      loading="lazy"
-                      width="36"
-                      height="36"
-                      alt="{{ article.author.username if article.author else 'Unknown Author' }}"
-                      class="dy-author-img"
-                      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-                    />
+                    <div class="image-placeholder">
+                      <img
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                        data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+                        loading="lazy"
+                        width="36"
+                        height="36"
+                        alt="{{ article.author.username if article.author else 'Unknown Author' }}"
+                        class="dy-author-img"
+                        onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
+                      />
                     </div>
                     <div class="article-author-name">
                       {{ article.author.username if article.author else 'Unknown
@@ -674,11 +634,11 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       <div id="page-info" class="w-page-count page-count">
         1 / <span id="total-pages">1</span>
       </div>
-      <a
-        href="javascript:void(0);"
+      <button
         id="load-more-btn"
         class="w-pagination-next icon-button animated"
         style="display: none"
+        title="Next button"
       >
         <div class="hidden w-inline-block">Next</div>
         <img
@@ -687,7 +647,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           alt=""
           class="arrow-right"
         />
-      </a>
+      </button>
     </div>
     {% else %}
     <div class="empty-state-container">
@@ -921,7 +881,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         prevEl: ".swiper-button-prev",
       },
       autoplay: {
-        delay: 5000,
+        delay: 3000,
       },
     });
   });
@@ -929,17 +889,25 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <script>
   // Category filtering and pagination
   document.addEventListener("DOMContentLoaded", function () {
-    const ARTICLES_PER_PAGE = 6; // Match the server-side pagination
-    let currentCategory = "all"; // Default category
+    const ARTICLES_PER_PAGE = 6;
+    let currentCategory = "all";
     let currentPage = 1;
 
-    // Get all articles and store them for client-side filtering
+    // Cache DOM elements
+    const articlesGrid = document.getElementById("category-articles-grid");
     const allArticles = Array.from(
-      document.querySelectorAll("#category-articles-grid article.article-card")
+      articlesGrid.querySelectorAll(".article-card")
     );
-
-    // Set up click handlers for category tabs
     const categoryTabs = document.querySelectorAll(".category-tab");
+    // Pre-compute article categories for faster filtering
+    const articlesByCategory = {};
+    allArticles.forEach((article) => {
+      const category = article.dataset.category;
+      if (!articlesByCategory[category]) {
+        articlesByCategory[category] = [];
+      }
+      articlesByCategory[category].push(article);
+    });
     categoryTabs.forEach((tab) => {
       tab.addEventListener("click", function (e) {
         e.preventDefault();
@@ -974,8 +942,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     // Add previous page button
     const paginationWrapper = document.querySelector(".w-pagination-wrapper");
     if (paginationWrapper) {
-      const prevButton = document.createElement("a");
-      prevButton.href = "javascript:void(0);";
+      const prevButton = document.createElement("button");
+      // prevButton.href = "javascript:void(0);";
       prevButton.id = "prev-page-btn";
       prevButton.className = "w-pagination-previous icon-button animated";
       prevButton.style.display = "none"; // Hide initially
@@ -1298,10 +1266,12 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           console.warn("Error formatting date:", e);
         }
       }
-      
+
       item.innerHTML = `
         <img src="${
-          article.main_image_file?.slug ? `/images/${article.main_image_file.slug}` : "/static/images/default-article.jpg"
+          article.main_image_file?.slug
+            ? `/images/${article.main_image_file.slug}`
+            : "/static/images/default-article.jpg"
         }" alt="${article.name}" class="search-result-thumbnail">
         <div class="search-result-content">
           <div class="search-result-title">${article.name}</div>

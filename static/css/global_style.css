@@ -3110,6 +3110,20 @@ html {
     flex-direction: column;
     justify-content: center;
   }
+
+  .search-result-card{
+    position: relative;
+  }
+  .search-result-header{
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: calc(100% - 16px);
+  }
+
+  .search-result-title-link {
+    text-decoration: none;
+  }
   
   .search-result-title {
     font-weight: 600;

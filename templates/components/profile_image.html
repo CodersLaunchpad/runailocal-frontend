@@ -1,21 +1,26 @@
 {% macro render_profile_image(user, class='', width=36, height=36) %}    
-    
-<img 
-        
-        {% if user.profile_file.slug is defined and user.profile_file.slug  %}
-        src="/images/{{ user.profile_file.slug}}"
-        data-debug="has-base64"
-        {% else %}
-        src="{{ user.profile_picture }}"
-        data-debug="no-base64"
-        {% endif %}
-        loading="lazy" 
-        width="{{ width }}" 
-        height="{{ height }}" 
-        alt="{{ user.username }}" 
-        class="{{ class }}"
-        data-user-id="{{ user.id }}"
-        onload="console.log('Profile image loaded:', this.getAttribute('data-debug'))"
-        onerror="console.error('Profile image error:', this.getAttribute('data-debug'))"
-    >
+    {% if user is defined and user %}
+        <img 
+            {% if user.profile_file is defined and user.profile_file and user.profile_file.slug is defined and user.profile_file.slug %}
+                src="/images/{{ user.profile_file.slug }}"
+            {% else %}
+                src="/static/images/default-profile.png"
+            {% endif %}
+            loading="lazy" 
+            width="{{ width }}" 
+            height="{{ height }}" 
+            alt="{{ user.username|default('User') }}" 
+            class="{{ class }}"
+            data-user-id="{{ user.id|default('') }}"
+        >
+    {% else %}
+        <img 
+            src="/static/images/default-profile.png"
+            loading="lazy" 
+            width="{{ width }}" 
+            height="{{ height }}" 
+            alt="User" 
+            class="{{ class }}"
+        >
+    {% endif %}
 {% endmacro %}
