@@ -176,7 +176,6 @@ Local{% endblock %} {% block head %} {{ super() }}
     <img
       src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
       data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-
       loading="lazy"
       alt="{{ article.name }}"
       class="post-header-img lazy-load-image"
@@ -335,23 +334,23 @@ Local{% endblock %} {% block head %} {{ super() }}
 
 <div class="comments-section">
   <div class="container">
-    <h2>Comments ({{ article.comments|length }})</h2>
+    <h2>Comments ({{ comments|length }})</h2>
     <div class="comments-list-wrap">
-      {% if article.comments %} {% for comment in article.comments %}
+      {% if comments %} {% for comment in comments %}
       <div class="comment-block">
         <div class="flex sp-between">
           <div class="flex y-center">
             <img
-              src="{{ comment.user.profile_picture if comment.user and comment.user.profile_picture else url_for('static', filename='images/default-profile.png') }}"
+              src="{{ comment.author.profile_file.slug and '/images/' + comment.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
               loading="lazy"
               width="48"
               height="48"
-              alt="{{ comment.user.username if comment.user else 'Anonymous' }}"
+              alt="{{ comment.username if comment.username else 'Anonymous' }}"
               class="dy-author-img"
             />
             <div>
               <h3 class="dy-commenter-name">
-                {{ comment.user.username if comment.user else 'Anonymous' }}
+                {{ comment.username if comment.username else 'Anonymous' }}
               </h3>
               <div class="flex">
                 <img
@@ -381,7 +380,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <div>Reply</div>
           </button>
         </div>
-        <p class="dy-comment-text">{{ comment.content }}</p>
+        <p class="dy-comment-text">{{ comment.text }}</p>
 
         {% if comment.replies and comment.replies|length > 0 %} {% for reply in
         comment.replies %}
@@ -391,16 +390,16 @@ Local{% endblock %} {% block head %} {{ super() }}
             <div class="flex sp-between">
               <div class="flex y-center">
                 <img
-                  src="{{ reply.user.profile_picture if reply.user and reply.user.profile_picture else url_for('static', filename='images/default-profile.png') }}"
+                  src="{{ reply.user_profile_picture if reply.user_profile_picture else url_for('static', filename='images/default-profile.png') }}"
                   loading="lazy"
                   width="48"
                   height="48"
-                  alt="{{ reply.user.username if reply.user else 'Anonymous' }}"
+                  alt="{{ reply.username if reply.username else 'Anonymous' }}"
                   class="dy-author-img"
                 />
                 <div>
                   <h3 class="dy-commenter-name">
-                    {{ reply.user.username if reply.user else 'Anonymous' }}
+                    {{ reply.username if reply.username else 'Anonymous' }}
                   </h3>
                   <div class="flex">
                     <img
@@ -430,7 +429,7 @@ Local{% endblock %} {% block head %} {{ super() }}
                 <div>Reply</div>
               </button>
             </div>
-            <p class="dy-comment-text">{{ reply.content }}</p>
+            <p class="dy-comment-text">{{ reply.text }}</p>
           </div>
         </div>
         {% endfor %} {% endif %}
@@ -442,7 +441,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         >
           <form
             method="post"
-            action="{{ url_for('article.post_reply', comment_id='comment.id') }}"
+            action="{{ url_for('article.post_comment', article_id=article.id) }}"
             class="comment-input-wrap"
           >
             <div class="form-block w-form">

@@ -267,7 +267,7 @@ def article(article_id, article_category):
     # Fetch comments - not critical for the page
     comments = []
     comments_response = safe_api_request(
-        f"{settings.API_URL}/articles/{article_id}/comments",
+        f"{settings.API_URL}/comments/{article_id}",
         headers=headers
     )
     if comments_response:
@@ -288,7 +288,7 @@ def article(article_id, article_category):
                 # Update the author data with following status
                 if 'author' in enriched_article:
                     enriched_article['author']['is_following'] = is_following
-    
+    print(comments)
     return render_template(
         'article.html', 
         article=enriched_article, 
@@ -337,7 +337,8 @@ def draft_article(article_id, article_category):
         # Parse article data from API response
         article_data = response.json()
 
-        if session.get('user_id') != article_data['author']['id']:
+        # if session.get('user_id') != article_data['author']['id']:
+        if session.get('user_id') != article_data['user_id']:
             return render_template('404.html', current_user=current_user), 404
         
 
