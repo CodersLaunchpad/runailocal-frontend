@@ -140,9 +140,9 @@ def search():
     """Full page search results view"""
     query = request.args.get('q', '')
     
-    if not query or len(query) < 2:
-        # Redirect to home if no query provided
-        return redirect(url_for('article.home'))
+    # if not query or len(query) < 2:
+    #     # Redirect to home if no query provided
+    #     return redirect(url_for('article.home'))
     
     try:
         # Set up headers for API request
@@ -159,7 +159,7 @@ def search():
         try:
             # This assumes the backend has a search endpoint
             response = requests.get(
-                f"{settings.API_URL}/articles/search?q={query}", 
+                f"{settings.API_URL}/search/articles?query={query}&skip=0", 
                 headers=headers
             )
             
@@ -177,7 +177,7 @@ def search():
             # Continue to local search if API search fails
         
         # Fallback to local search in data_store
-        search_results = data_store.search_articles(query)
+        # search_results = data_store.search_articles(query)
         
         # Enrich articles with author and category info
         enriched_results = data_store.enrich_articles(search_results)

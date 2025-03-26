@@ -1,38 +1,35 @@
-{% extends "layout/base.html" %}
-{% block title %}Search Results: {{ query }} - RunAI Local{% endblock %}
-
-{% block head %}
-{{ super() }}
-<meta name="robots" content="noindex, follow">
+{% extends "layout/base.html" %} {% block title %}Search Results: {{ query }} -
+RunAI Local{% endblock %} {% block head %} {{ super() }}
+<meta name="robots" content="noindex, follow" />
 <style>
   .search-header {
     background-color: var(--light-gray);
     padding: 40px 0 30px;
-    margin-bottom: 30px;
+    margin-bottom: -30px;
   }
-  
+
   .search-query {
     font-weight: 700;
     color: var(--blue);
   }
-  
+
   .search-form {
     margin: 25px 0;
     max-width: 600px;
   }
-  
+
   .search-count {
     color: var(--black-70);
     margin-bottom: 20px;
   }
-  
+
   .filter-options {
     display: flex;
     gap: 15px;
     margin-bottom: 20px;
     flex-wrap: wrap;
   }
-  
+
   .filter-button {
     background-color: white;
     border: 1px solid #ddd;
@@ -42,26 +39,27 @@
     cursor: pointer;
     transition: all 0.2s;
   }
-  
-  .filter-button:hover, .filter-button.active {
+
+  .filter-button:hover,
+  .filter-button.active {
     background-color: var(--blue);
     color: white;
     border-color: var(--blue);
   }
-  
+
   .search-results-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 25px;
     margin-bottom: 40px;
   }
-  
+
   @media (max-width: 767px) {
     .search-results-grid {
       grid-template-columns: 1fr;
     }
   }
-  
+
   .search-result-card {
     background-color: white;
     border-radius: 16px;
@@ -72,32 +70,32 @@
     flex-direction: column;
     height: 100%;
   }
-  
+
   .search-result-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   }
-  
+
   .search-result-image {
     width: 100%;
     height: 180px;
     object-fit: cover;
   }
-  
+
   .search-result-content {
     padding: 20px;
     flex: 1;
     display: flex;
     flex-direction: column;
   }
-  
+
   .search-result-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
   }
-  
+
   .search-result-category {
     display: inline-block;
     padding: 3px 10px;
@@ -105,7 +103,7 @@
     font-size: 12px;
     font-weight: 500;
   }
-  
+
   .search-result-title {
     font-size: 18px;
     font-weight: 600;
@@ -116,7 +114,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  
+
   .search-result-excerpt {
     color: var(--black-70);
     font-size: 14px;
@@ -128,7 +126,7 @@
     overflow: hidden;
     flex: 1;
   }
-  
+
   .search-result-footer {
     display: flex;
     justify-content: space-between;
@@ -137,20 +135,20 @@
     font-size: 13px;
     color: var(--black-50);
   }
-  
+
   .search-result-author {
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  
+
   .author-image {
     width: 24px;
     height: 24px;
     border-radius: 50%;
     object-fit: cover;
   }
-  
+
   .empty-results {
     text-align: center;
     padding: 50px 20px;
@@ -158,18 +156,18 @@
     border-radius: 16px;
     margin: 30px 0;
   }
-  
+
   .empty-results h3 {
     font-size: 24px;
     margin-bottom: 15px;
     color: var(--dark-blue);
   }
-  
+
   .empty-results p {
     color: var(--black-70);
     margin-bottom: 25px;
   }
-  
+
   .suggested-searches {
     display: flex;
     flex-wrap: wrap;
@@ -177,7 +175,7 @@
     gap: 10px;
     margin-top: 20px;
   }
-  
+
   .suggested-search {
     background-color: #f5f5f5;
     padding: 5px 15px;
@@ -186,11 +184,11 @@
     color: var(--dark-blue);
     text-decoration: none;
   }
-  
+
   .suggested-search:hover {
     background-color: #e5e5e5;
   }
-  
+
   .load-more-btn {
     display: block;
     width: 200px;
@@ -204,76 +202,93 @@
     cursor: pointer;
     transition: all 0.2s;
   }
-  
+
   .load-more-btn:hover {
     background-color: var(--blue);
     color: white;
     border-color: var(--blue);
   }
-  
+
   .load-more-btn.loading {
     pointer-events: none;
     opacity: 0.7;
   }
-  
+
   .spinner {
     display: inline-block;
     width: 20px;
     height: 20px;
-    border: 2px solid rgba(255,255,255,0.3);
+    border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 50%;
     border-top-color: white;
     animation: spin 1s ease-in-out infinite;
     margin-right: 8px;
     vertical-align: middle;
   }
-  
+
   @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <div class="search-header">
   <div class="container">
     <h1>Search Results</h1>
     <h2>Results for: <span class="search-query">"{{ query }}"</span></h2>
-    
+
     <!-- Search form for refined searching -->
     <div class="search-form">
       <form action="{{ url_for('article.search') }}" method="get">
         <div class="search-bar">
-          <img src="{{url_for('static', filename='icons/search.svg')}}" loading="lazy" width="24" height="24" alt="search" />
-          <input class="text-field w-input" name="q" placeholder="Refine your search" type="text" value="{{ query }}" />
+          <img
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="search"
+          />
+          <input
+            class="text-field w-input"
+            name="q"
+            placeholder="Refine your search"
+            type="text"
+            value="{{ query }}"
+          />
           <button type="submit" class="icon-button primary">
-            <img src="{{url_for('static', filename='icons/right-arrow-white.svg')}}" loading="lazy" width="24" height="24" alt="search" />
+            <img
+              src="{{url_for('static', filename='icons/right-arrow-white.svg')}}"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="search"
+            />
           </button>
         </div>
       </form>
     </div>
-    
+
     <!-- Results count -->
     <div class="search-count">
-      Found <strong>{{ articles|length }}</strong> article{{ 's' if articles|length != 1 else '' }}
+      Found <strong>{{ articles|length }}</strong> article{{ 's' if
+      articles|length != 1 else '' }}
     </div>
-    
+
     <!-- Filter options (optional feature) -->
     <div class="filter-options">
       <button class="filter-button active" data-filter="all">All</button>
-      
+
       <!-- Generate buttons for common categories in results -->
-      {% set categories = [] %}
-      {% for article in articles %}
-        {% if article.category and article.category.name not in categories %}
-          {% set _ = categories.append(article.category.name) %}
-        {% endif %}
+      {% set categories = [] %} {% for article in articles %} {% if
+      article.category and article.category.name not in categories %} {% set _ =
+      categories.append(article.category.name) %} {% endif %} {% endfor %} {%
+      for category in categories[:5] %}
+      <button class="filter-button" data-filter="{{ category|lower }}">
+        {{ category }}
+      </button>
       {% endfor %}
-      
-      {% for category in categories[:5] %}
-        <button class="filter-button" data-filter="{{ category|lower }}">{{ category }}</button>
-      {% endfor %}
-      
+
       <!-- Date filter options -->
       <button class="filter-button" data-filter="newest">Newest First</button>
       <button class="filter-button" data-filter="oldest">Oldest First</button>
@@ -283,150 +298,189 @@
 
 <div class="container">
   {% if articles %}
-    <div class="search-results-grid" id="search-results-container">
-      {% for article in articles %}
-        <div class="search-result-card" data-category="{{ article.category.name|lower if article.category else 'uncategorized' }}">
-          <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}">
-            <img 
-            src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-              alt="{{ article.title }}" 
-              class="search-result-image"
+  <div class="search-results-grid" id="search-results-container">
+    {% for article in articles.articles %}
+    <div
+      class="search-result-card"
+      data-category="{{ article.category.name|lower if article.category else 'uncategorized' }}"
+    >
+      <a
+        href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+      >
+        <img
+          src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+          alt="{{ article.name }}"
+          class="search-result-image"
+        />
+      </a>
+      <div class="search-result-content">
+        <div class="search-result-header">
+          <div
+            class="search-result-category"
+            style="background-color: {{ article.category.color if article.category and article.category.color else '#515250' }}; color: white;"
+          >
+            {{ article.category.name|default('General') if article.category else
+            'General' }}
+          </div>
+          <button
+            class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+            data-article-id="{{ article._id }}"
+            onclick="bookmarkArticle('{{ article._id }}')"
+            title="Add to bookmark"
+          >
+            <img
+              src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+              loading="lazy"
+              alt="add to bookmark"
+            />
+          </button>
+        </div>
+
+        <a
+          href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
+          class="search-result-title-link"
+        >
+          <h3 class="search-result-title">{{ article.name }}</h3>
+        </a>
+
+        <p class="search-result-excerpt">{{ article.excerpt }}</p>
+
+        <div class="search-result-footer">
+          <div class="search-result-author">
+            <img
+              src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+              alt="{{ article.author.username|default('Author') if article.author else 'Author' }}"
+              class="author-image"
+            />
+            <span
+              >{{ article.author.username|default('Unknown') if article.author
+              else 'Unknown' }}</span
             >
-          </a>
-          <div class="search-result-content">
-            <div class="search-result-header">
-              <div 
-                class="search-result-category" 
-                style="background-color: {{ article.category.color|default('#b8e986') if article.category else '#b8e986' }}; color: white;"
-              >
-                {{ article.category.name|default('General') if article.category else 'General' }}
-              </div>
-              <button 
-                class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked|default(False) else '' }}" 
-                data-article-id="{{ article.id }}" 
-                onclick="bookmarkArticle('{{ article.id }}')"
-              >
-                <img 
-                  src="{{ url_for('static', filename='icons/saved.svg') if article.is_bookmarked|default(False) else url_for('static', filename='icons/save.svg') }}" 
-                  loading="lazy" 
-                  alt="bookmark"
-                >
-              </button>
-            </div>
-            
-            <a href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}" class="search-result-title-link">
-              <h3 class="search-result-title">{{ article.title }}</h3>
-            </a>
-            
-            <p class="search-result-excerpt">{{ article.excerpt }}</p>
-            
-            <div class="search-result-footer">
-              <div class="search-result-author">
-                <img 
-                src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-                  alt="{{ article.author.username|default('Author') if article.author else 'Author' }}" 
-                  class="author-image"
-                >
-                <span>{{ article.author.username|default('Unknown') if article.author else 'Unknown' }}</span>
-              </div>
-              <div class="search-result-date">
-                {{ article.date|load_datetime|strftime("%b %d, %Y") if article.date else 'Date unavailable' }}
-              </div>
-            </div>
+          </div>
+          <div class="search-result-date">
+            {{ article.created_at|load_datetime|strftime("%b %d, %Y") if
+            article.created_at else 'Date unavailable' }}
           </div>
         </div>
-      {% endfor %}
-    </div>
-    
-    <!-- Load more button (for pagination if needed) -->
-    {% if articles|length > 10 %}
-      <button id="load-more-btn" class="load-more-btn">
-        Load More Results
-      </button>
-    {% endif %}
-    
-  {% else %}
-    <!-- Empty state -->
-    <div class="empty-results">
-      <h3>No results found for "{{ query }}"</h3>
-      <p>Try checking your spelling or using more general terms.</p>
-
-      <div class="suggested-searches">
-        <strong>Try searching for:</strong>
-        <a href="{{ url_for('article.search', q='AI models') }}" class="suggested-search">AI models</a>
-        <a href="{{ url_for('article.search', q='machine learning') }}" class="suggested-search">Machine Learning</a>
-        <a href="{{ url_for('article.search', q='artificial intelligence') }}" class="suggested-search">Artificial Intelligence</a>
-        <a href="{{ url_for('article.search', q='deep learning') }}" class="suggested-search">Deep Learning</a>
-        <a href="{{ url_for('article.search', q='local AI') }}" class="suggested-search">Local AI</a>
       </div>
     </div>
+    {% endfor %}
+  </div>
+
+  <!-- Load more button (for pagination if needed) -->
+  {% if articles|length > 10 %}
+  <button id="load-more-btn" class="load-more-btn">Load More Results</button>
+  {% endif %} {% else %}
+  <!-- Empty state -->
+  <div class="empty-results">
+    <h3>No results found for "{{ query }}"</h3>
+    <p>Try checking your spelling or using more general terms.</p>
+
+    <div class="suggested-searches">
+      <strong>Try searching for:</strong>
+      <a
+        href="{{ url_for('article.search', q='AI models') }}"
+        class="suggested-search"
+        >AI models</a
+      >
+      <a
+        href="{{ url_for('article.search', q='machine learning') }}"
+        class="suggested-search"
+        >Machine Learning</a
+      >
+      <a
+        href="{{ url_for('article.search', q='artificial intelligence') }}"
+        class="suggested-search"
+        >Artificial Intelligence</a
+      >
+      <a
+        href="{{ url_for('article.search', q='deep learning') }}"
+        class="suggested-search"
+        >Deep Learning</a
+      >
+      <a
+        href="{{ url_for('article.search', q='local AI') }}"
+        class="suggested-search"
+        >Local AI</a
+      >
+    </div>
+  </div>
   {% endif %}
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener("DOMContentLoaded", function () {
     // Filtering functionality
-    const filterButtons = document.querySelectorAll('.filter-button');
-    const resultCards = document.querySelectorAll('.search-result-card');
-    
+    const filterButtons = document.querySelectorAll(".filter-button");
+    const resultCards = document.querySelectorAll(".search-result-card");
+
     // Show initial 10 results, hide rest
     const INITIAL_RESULTS = 10;
-    const loadMoreBtn = document.getElementById('load-more-btn');
+    const loadMoreBtn = document.getElementById("load-more-btn");
     let visibleResults = INITIAL_RESULTS;
-    
+
     function updateVisibility() {
       // First apply category filter
-      const activeFilter = document.querySelector('.filter-button.active').getAttribute('data-filter');
-      
+      const activeFilter = document
+        .querySelector(".filter-button.active")
+        .getAttribute("data-filter");
+
       let filteredCards = Array.from(resultCards);
-      
+
       // Apply category filter if not "all"
-      if (activeFilter !== 'all' && activeFilter !== 'newest' && activeFilter !== 'oldest') {
-        filteredCards = filteredCards.filter(card => 
-          card.getAttribute('data-category') === activeFilter
+      if (
+        activeFilter !== "all" &&
+        activeFilter !== "newest" &&
+        activeFilter !== "oldest"
+      ) {
+        filteredCards = filteredCards.filter(
+          (card) => card.getAttribute("data-category") === activeFilter
         );
       }
-      
+
       // Apply sorting (newest/oldest first)
-      if (activeFilter === 'newest' || activeFilter === 'oldest') {
+      if (activeFilter === "newest" || activeFilter === "oldest") {
         const sortedCards = Array.from(filteredCards).sort((a, b) => {
-          const dateA = new Date(a.querySelector('.search-result-date').textContent);
-          const dateB = new Date(b.querySelector('.search-result-date').textContent);
-          
-          return activeFilter === 'newest' ? dateB - dateA : dateA - dateB;
+          const dateA = new Date(
+            a.querySelector(".search-result-date").textContent
+          );
+          const dateB = new Date(
+            b.querySelector(".search-result-date").textContent
+          );
+
+          return activeFilter === "newest" ? dateB - dateA : dateA - dateB;
         });
-        
+
         // Reorder in DOM
-        const container = document.getElementById('search-results-container');
-        sortedCards.forEach(card => container.appendChild(card));
+        const container = document.getElementById("search-results-container");
+        sortedCards.forEach((card) => container.appendChild(card));
       }
-      
+
       // Apply pagination (only show the first N visible results)
       filteredCards.forEach((card, index) => {
-        card.style.display = index < visibleResults ? 'block' : 'none';
+        card.style.display = index < visibleResults ? "block" : "none";
       });
-      
+
       // Hide "Load More" button if all filtered results are visible
       if (loadMoreBtn) {
-        loadMoreBtn.style.display = filteredCards.length > visibleResults ? 'block' : 'none';
+        loadMoreBtn.style.display =
+          filteredCards.length > visibleResults ? "block" : "none";
       }
-      
+
       // Update results count
-      const countDisplay = document.querySelector('.search-count strong');
+      const countDisplay = document.querySelector(".search-count strong");
       if (countDisplay) {
         countDisplay.textContent = filteredCards.length;
       }
-      
+
       // Update button state when no results are found for a filter
       if (filteredCards.length === 0) {
         // Show a message or reset filter to 'all'
-        const emptyState = document.querySelector('.empty-results');
+        const emptyState = document.querySelector(".empty-results");
         if (!emptyState) {
-          const container = document.getElementById('search-results-container');
-          const emptyResult = document.createElement('div');
-          emptyResult.className = 'empty-results';
+          const container = document.getElementById("search-results-container");
+          const emptyResult = document.createElement("div");
+          emptyResult.className = "empty-results";
           emptyResult.innerHTML = `
             <h3>No results found for this filter</h3>
             <p>Try another filter or category.</p>
@@ -435,149 +489,152 @@
         }
       } else {
         // Remove empty state if it exists
-        const emptyState = document.querySelector('.empty-results');
+        const emptyState = document.querySelector(".empty-results");
         if (emptyState) {
           emptyState.remove();
         }
       }
     }
-    
+
     // Initialize filter buttons
-    filterButtons.forEach(button => {
-      button.addEventListener('click', function() {
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", function () {
         // Remove active class from all buttons
-        filterButtons.forEach(btn => btn.classList.remove('active'));
-        
+        filterButtons.forEach((btn) => btn.classList.remove("active"));
+
         // Add active class to clicked button
-        this.classList.add('active');
-        
+        this.classList.add("active");
+
         // Reset visible count on filter change
         visibleResults = INITIAL_RESULTS;
-        
+
         // Update visibility based on the new filter
         updateVisibility();
       });
     });
-    
+
     // Load more functionality
     if (loadMoreBtn) {
-      loadMoreBtn.addEventListener('click', function() {
+      loadMoreBtn.addEventListener("click", function () {
         // Add loading state
-        this.classList.add('loading');
+        this.classList.add("loading");
         this.innerHTML = '<span class="spinner"></span> Loading...';
-        
+
         // Simulate loading delay
         setTimeout(() => {
           // Show more results
           visibleResults += 10;
           updateVisibility();
-          
+
           // Remove loading state
-          this.classList.remove('loading');
-          this.textContent = 'Load More Results';
+          this.classList.remove("loading");
+          this.textContent = "Load More Results";
         }, 500);
       });
     }
-    
+
     // Initialize visibility
     updateVisibility();
-    
-    // Bookmark functionality (reuse the same function from home page)
-    window.bookmarkArticle = function(articleId) {
-      // Get all bookmark buttons for this article
-      const bookmarkBtns = document.querySelectorAll(
-        `.bookmark-btn[data-article-id="${articleId}"]`
-      );
+  });
 
-      // Check if any button has the active class
-      const isBookmarked = bookmarkBtns[0]?.classList.contains("active") || false;
+  function bookmarkArticle(articleId) {
+    // Get all bookmark buttons for this article (there might be multiple on the page)
+    const bookmarkBtns = document.querySelectorAll(
+      `.icon-button.bookmark-btn[data-article-id="${articleId}"]`
+    );
 
-      // Use different endpoints for adding vs removing bookmarks
-      const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
+    // Check if any button has the active class - since we're using NodeList, we need to check individual elements
+    const firstButton = bookmarkBtns.length > 0 ? bookmarkBtns[0] : null;
+    const isBookmarked = firstButton
+      ? firstButton.classList.contains("active")
+      : false;
 
-      // Show loading state on the buttons
-      bookmarkBtns.forEach((btn) => {
-        // Store original image for later
-        const originalImg = btn.querySelector("img").src;
-        btn.setAttribute("data-original-img", originalImg);
+    // Use different endpoints for adding vs removing bookmarks
+    const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
 
-        // Add loading state
-        btn.classList.add("loading");
+    // Show loading state on the buttons
+    bookmarkBtns.forEach((btn) => {
+      // Store original image for later
+      const originalImg = btn.querySelector("img").src;
+      btn.setAttribute("data-original-img", originalImg);
 
-        // Disable the button during the request
-        btn.disabled = true;
-      });
+      // Add loading state
+      btn.classList.add("loading");
 
-      fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ article_id: articleId }),
+      // Disable the button during the request
+      btn.disabled = true;
+    });
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to bookmark article");
+          });
+        }
+        return response.json();
       })
-        .then((response) => {
-          if (!response.ok) {
-            return response.json().then((data) => {
-              throw new Error(data.message || "Failed to bookmark article");
-            });
-          }
-          return response.json();
-        })
-        .then((data) => {
-          if (data.success) {
-            // Update UI based on bookmark status
-            bookmarkBtns.forEach((btn) => {
-              const imgElement = btn.querySelector("img");
-
-              if (data.action === "added") {
-                // Update to saved/filled icon
-                btn.classList.add("active");
-                imgElement.src = "/static/icons/saved.svg";
-
-                // Show a brief feedback message if the function exists
-                if (typeof showToast === "function") {
-                  showToast("Article saved to bookmarks");
-                }
-              } else {
-                // Update to unsaved/outline icon
-                btn.classList.remove("active");
-                imgElement.src = "/static/icons/save.svg";
-
-                // Show a brief feedback message if the function exists
-                if (typeof showToast === "function") {
-                  showToast("Article removed from bookmarks");
-                }
-              }
-            });
-          } else {
-            throw new Error(data.message || "Unknown error occurred");
-          }
-        })
-        .catch((error) => {
-          console.error("Error:", error);
-
-          // Show error message to user if the function exists
-          if (typeof showToast === "function") {
-            showToast(`Error: ${error.message}`, "error");
-          }
-
-          // Restore original button state
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on bookmark status
           bookmarkBtns.forEach((btn) => {
-            if (btn.hasAttribute("data-original-img")) {
-              btn.querySelector("img").src = btn.getAttribute("data-original-img");
+            const imgElement = btn.querySelector("img");
+
+            if (data.action === "added") {
+              // Update to saved/filled icon
+              btn.classList.add("active");
+              imgElement.src = "/static/icons/saved.svg";
+
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article saved to bookmarks");
+              }
+            } else {
+              // Update to unsaved/outline icon
+              btn.classList.remove("active");
+              imgElement.src = "/static/icons/save.svg";
+
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article removed from bookmarks");
+              }
             }
           });
-        })
-        .finally(() => {
-          // Remove loading state and re-enable buttons
-          bookmarkBtns.forEach((btn) => {
-            btn.classList.remove("loading");
-            btn.disabled = false;
-          });
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message to user if the function exists
+        if (typeof showToast === "function") {
+          showToast(`Error: ${error.message}`, "error");
+        }
+
+        // Restore original button state
+        bookmarkBtns.forEach((btn) => {
+          if (btn.hasAttribute("data-original-img")) {
+            btn.querySelector("img").src =
+              btn.getAttribute("data-original-img");
+          }
         });
-    };
-  });
-  
+      })
+      .finally(() => {
+        // Remove loading state and re-enable buttons
+        bookmarkBtns.forEach((btn) => {
+          btn.classList.remove("loading");
+          btn.disabled = false;
+        });
+      });
+  }
+
   // Simple toast notification function
   function showToast(message, type = "success") {
     // Create toast container if it doesn't exist
@@ -591,7 +648,7 @@
       toastContainer.style.zIndex = "9999";
       document.body.appendChild(toastContainer);
     }
-    
+
     // Create toast element
     const toast = document.createElement("div");
     toast.className = `toast ${type}`;
@@ -604,9 +661,10 @@
     toast.style.color = "white";
     toast.style.backgroundColor = type === "success" ? "#4CAF50" : "#f44336";
     toast.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.15)";
-    toast.style.animation = "toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards";
+    toast.style.animation =
+      "toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards";
     toast.textContent = message;
-    
+
     // Add animation styles if they don't exist
     if (!document.getElementById("toast-styles")) {
       const style = document.createElement("style");
@@ -623,10 +681,10 @@
       `;
       document.head.appendChild(style);
     }
-    
+
     // Add to container
     toastContainer.appendChild(toast);
-    
+
     // Remove after animation completes
     setTimeout(() => {
       toast.remove();
