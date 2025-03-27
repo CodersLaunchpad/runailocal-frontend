@@ -46,7 +46,9 @@ def create_app():
 
     # Configure upload settings
     app.config['UPLOAD_FOLDER'] = '/tmp/flask_uploads'
-    app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
+    app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max
+    app.config['MAX_CONTENT_PATH'] = None  # No path length limit
+    app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0  # Disable caching for uploads
     Session(app)  # Initialize the extension
     
     # Register all blueprints

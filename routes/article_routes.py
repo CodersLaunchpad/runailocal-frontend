@@ -420,13 +420,13 @@ def submit_article():
                 main_image = request.files['main_image']
                 files['image'] = (main_image.filename, main_image, main_image.content_type)
             
-            # Make request to backend API
+            # Make request to backend API with increased timeout
             response = requests.post(
-                # f"{settings.API_URL}/articles", # main url
-                f"{settings.API_URL}/test/submit-article", #url test
+                f"{settings.API_URL}/test/submit-article",
                 data=form_data,
                 files=files,
-                headers=headers
+                headers=headers,
+                timeout=300  # 5 minutes timeout for large uploads
             )
             
             # Handle the response
@@ -439,7 +439,7 @@ def submit_article():
                     'article': response.json()
                 }), 200
             else:
-                error_data = response.json()
+                error_data = response.json() if response.content else {'detail': 'Unknown error'}
                 error_message = error_data.get('detail', 'Unknown error')
                 flash(f"Error saving article: {error_message}", "error")
                 print(f"Error saving article: {error_message}", "error")
@@ -448,6 +448,14 @@ def submit_article():
                     'message': f"Error saving article: {error_message}"
                 }), response.status_code
                 
+        except requests.exceptions.Timeout:
+            error_message = "Request timed out while uploading the file. Please try again."
+            flash(error_message, "error")
+            print(error_message, "error")
+            return jsonify({
+                'success': False,
+                'message': error_message
+            }), 504
         except requests.exceptions.RequestException as e:
             error_message = f"Error connecting to API service: {str(e)}"
             flash(error_message, "error")

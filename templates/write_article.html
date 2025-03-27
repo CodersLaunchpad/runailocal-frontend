@@ -924,129 +924,108 @@ Local{% endblock %} {% block head %} {{ super() }}
       // btnText.textContent = 'Saving...';
       // submitBtn.disabled = true;
 
-      // Convert the main image to base64 if it exists
-      const mainImageInput = document.getElementById("main_image");
-      let imagePromise = Promise.resolve(null);
+      // Create a FormData object
+      const formData = new FormData(articleForm);
 
-      if (mainImageInput.files && mainImageInput.files[0]) {
-        imagePromise = new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (e) => resolve(e.target.result);
-          reader.readAsDataURL(mainImageInput.files[0]);
-        });
-      }
-
-      // Once the image is converted (if applicable), proceed with the submission
-      imagePromise.then((imageBase64) => {
-        // Create a FormData object
-        const formData = new FormData(articleForm);
-
-        // If we have a base64 image, replace the file with the base64 string
-        if (imageBase64) {
-          // formData.delete('main_image'); // Remove the file
-          formData.append("main_image_base64", imageBase64); // Add base64 string
-        }
-
-        // Send the data using fetch
-        fetch("/save_article", {
-          method: "POST",
-          body: formData,
+      // Send the data using fetch
+      fetch("/save_article", {
+        method: "POST",
+        body: formData,
+      })
+        .then((response) => {
+          if (!response.ok) {
+            return response.json().then((data) => {
+              throw new Error(data.message || "Error saving article");
+            });
+          }
+          return response.json();
         })
-          .then((response) => {
-            if (!response.ok) {
-              return response.json().then((data) => {
-                throw new Error(data.message || "Error saving article");
-              });
-            }
-            return response.json();
-          })
-          .then((data) => {
-            // Success!
-            console.log("Success:", data);
-            // Clear the draft from local storage
-            localStorage.removeItem("article_draft");
+        .then((data) => {
+          // Success!
+          console.log("Success:", data);
+          // Clear the draft from local storage
+          localStorage.removeItem("article_draft");
 
-            // Add debug logging to see the full response structure
-            console.log("Response structure:", JSON.stringify(data, null, 2));
+          // Add debug logging to see the full response structure
+          console.log("Response structure:", JSON.stringify(data, null, 2));
 
-            // Handle the double-nested article structure
-            let articleData = null;
+          // Handle the double-nested article structure
+          let articleData = null;
 
-            // Try different possible nestings to find the actual article data
-            if (
-              data.article &&
-              data.article.article &&
-              typeof data.article.article === "object"
-            ) {
-              // Double nested case: data.article.article
-              articleData = data.article.article;
-              console.log("Found double-nested article:", articleData);
-            } else if (
-              data.article &&
-              typeof data.article === "object" &&
-              data.article.category_id
-            ) {
-              // Single nested case: data.article has the properties directly
-              articleData = data.article;
-              console.log("Found single-nested article:", articleData);
-            }
+          // Try different possible nestings to find the actual article data
+          if (
+            data.article &&
+            data.article.article &&
+            typeof data.article.article === "object"
+          ) {
+            // Double nested case: data.article.article
+            articleData = data.article.article;
+            console.log("Found double-nested article:", articleData);
+          } else if (
+            data.article &&
+            typeof data.article === "object" &&
+            data.article.category_id
+          ) {
+            // Single nested case: data.article has the properties directly
+            articleData = data.article;
+            console.log("Found single-nested article:", articleData);
+          }
 
-            // Now check if we found the article data with the properties we need
-            if (articleData && articleData.category_id && articleData.slug) {
-              console.log(
-                `Redirecting to: /draft/${articleData.category_id}/${articleData.slug}`
-              );
-              window.location.href = `/draft/${articleData.category_id}/${articleData.slug}`;
-            } else {
-              // Fallback - redirect to profile if we can't construct the proper URL
-              console.error(
-                "Missing category_id or slug for redirection. Article data:",
-                articleData
-              );
-              alert("Article saved successfully! Redirecting to your profile.");
-              window.location.href = "/profile";
-            }
-          })
-          .catch((error) => {
-            // Handle error
-            console.error("Error:", error);
+          // Now check if we found the article data with the properties we need
+          if (articleData && articleData.category_id && articleData.slug) {
+            console.log(
+              `Redirecting to: /draft/${articleData.category_id}/${articleData.slug}`
+            );
+            window.location.href = `/draft/${articleData.category_id}/${articleData.slug}`;
+          } else {
+            // Fallback - redirect to profile if we can't construct the proper URL
+            console.error(
+              "Missing category_id or slug for redirection. Article data:",
+              articleData
+            );
+            alert("Article saved successfully! Redirecting to your profile.");
+            window.location.href = "/profile";
+          }
+        })
+        .catch((error) => {
+          // Handle error
+          console.error("Error:", error);
 
-            // Show error message
-            const errorMessage = document.createElement("div");
-            errorMessage.className = "alert alert-danger";
-            errorMessage.style.padding = "15px";
-            errorMessage.style.marginBottom = "20px";
-            errorMessage.style.backgroundColor = "#f8d7da";
-            errorMessage.style.color = "#721c24";
-            errorMessage.style.borderRadius = "4px";
-            errorMessage.style.border = "1px solid #f5c6cb";
-            errorMessage.textContent =
-              error.message || "Error saving article. Please try again.";
+          // Show error message
+          const errorMessage = document.createElement("div");
+          errorMessage.className = "alert alert-danger";
+          errorMessage.style.padding = "15px";
+          errorMessage.style.marginBottom = "20px";
+          errorMessage.style.backgroundColor = "#f8d7da";
+          errorMessage.style.color = "#721c24";
+          errorMessage.style.borderRadius = "4px";
+          errorMessage.style.border = "1px solid #f5c6cb";
+          errorMessage.textContent =
+            error.message || "Error saving article. Please try again.";
 
-            // Insert the message before the form
-            articleForm.parentNode.insertBefore(errorMessage, articleForm);
+          // Insert the message before the form
+          articleForm.parentNode.insertBefore(errorMessage, articleForm);
 
-            // Scroll to the error message
-            errorMessage.scrollIntoView({ behavior: "smooth" });
+          // Scroll to the error message
+          errorMessage.scrollIntoView({ behavior: "smooth" });
 
-            // Hide message after 5 seconds
+          // Hide message after 5 seconds
+          setTimeout(() => {
+            errorMessage.style.opacity = "0";
+            errorMessage.style.transition = "opacity 1s";
+
+            // Remove after fade out
             setTimeout(() => {
-              errorMessage.style.opacity = "0";
-              errorMessage.style.transition = "opacity 1s";
+              errorMessage.remove();
+            }, 1000);
+          }, 5000);
 
-              // Remove after fade out
-              setTimeout(() => {
-                errorMessage.remove();
-              }, 1000);
-            }, 5000);
-
-            // Reset button state
-            submitBtn.classList.remove("btn-loading");
-            spinner.style.display = "none";
-            btnText.textContent = "Save Article";
-            submitBtn.disabled = false;
-          });
-      });
+          // Reset button state
+          submitBtn.classList.remove("btn-loading");
+          spinner.style.display = "none";
+          btnText.textContent = "Save Article";
+          submitBtn.disabled = false;
+        });
     });
 
     // Make sure the content is saved regularly
