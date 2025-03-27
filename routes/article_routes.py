@@ -337,8 +337,8 @@ def draft_article(article_id, article_category):
         # Parse article data from API response
         article_data = response.json()
 
-        # if session.get('user_id') != article_data['author']['id']:
-        if session.get('user_id') != article_data['user_id']:
+        if session.get('user_id') != article_data['author']['id']:
+        # if session.get('user_id') != article_data['user_id']:
             return render_template('404.html', current_user=current_user), 404
         
 
