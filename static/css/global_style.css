@@ -3986,13 +3986,13 @@ html {
   }
   
   .sub-comment-block {
-    grid-column-gap: 12px;
+    /* grid-column-gap: 12px; */
     grid-row-gap: 12px;
     background-color: var(--white);
     border-radius: 24px;
     flex-flow: row;
     margin-bottom: 0;
-    padding: 16px 16px 16px 24px;
+    padding: 16px 16px 16px;
     display: flex;
   }
   

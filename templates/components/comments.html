@@ -1,5 +1,5 @@
 {% macro render_comment(comment, article) %}
-<div class="comment-block">
+<div class="comment-block" id="comment-{{ comment.id }}">
   <div class="flex sp-between">
     <div class="flex y-center">
       <img
@@ -32,15 +32,18 @@
       </div>
     </div>
     <button
-      class="button display-in-flex"
-      onclick="showReplyForm('{{ comment.id }}')"
+      class="button display-in-flex reply-button"
+      data-comment-id="{{ comment.id }}"
+      data-username="{{ comment.author.username if comment.author.username else 'Anonymous' }}"
+      data-text="{{ comment.text }}"
+      onclick="toggleReplyForm(this)"
     >
       <img
         src="{{url_for('static', filename='icons/reply.svg')}}"
         loading="lazy"
         alt=""
       />
-      <div>Reply</div>
+      <div class="button-text">Reply</div>
     </button>
   </div>
   <p class="dy-comment-text">{{ comment.text }}</p>
@@ -52,37 +55,6 @@
     {{ render_comment(child, article) }}
   </div>
   {% endfor %} {% endif %}
-
-  <div
-    id="reply-form-{{ comment.id }}"
-    class="reply-form"
-    style="display: none"
-  >
-    <form
-      method="post"
-      action="{{ url_for('article.post_comment', article_id=article.id) }}"
-      class="comment-input-wrap"
-    >
-      <input type="hidden" name="parent_comment_id" value="{{ comment.id }}" />
-      <div class="form-block w-form">
-        <input
-          class="comment-input w-input"
-          maxlength="256"
-          name="reply_content"
-          placeholder="Write a reply..."
-          type="text"
-          required
-        />
-      </div>
-      <button type="submit" class="icon-button primary">
-        <img
-          src="{{url_for('static', filename='icons/send.svg')}}"
-          loading="lazy"
-          alt=""
-        />
-      </button>
-    </form>
-  </div>
 </div>
 {% endmacro %} {% macro comments_section(comments, article, current_user) %}
 <div class="comments-section">
@@ -102,14 +74,23 @@
       method="post"
       action="{{ url_for('article.post_comment', article_id=article.id) }}"
       class="comment-input-wrap"
+      id="comment-form"
     >
+      <input type="hidden" name="parent_id" id="parent_id" value="" />
+      <input
+        type="hidden"
+        name="article_category"
+        value="{{ article.category.slug }}"
+      />
       <div class="form-block w-form">
         <input
           class="comment-input w-input"
           maxlength="256"
           name="comment_content"
+          id="comment-input"
           placeholder="Write a comment..."
           type="text"
+          autocomplete="off"
           required
         />
       </div>
@@ -136,4 +117,99 @@
     class="body-bg"
   />
 </div>
+
+<script>
+  function toggleReplyForm(button) {
+    const commentId = button.dataset.commentId;
+    const usernameAndText = `${button.dataset.username}: ${button.dataset.text}`;
+    const buttonText = button.querySelector(".button-text");
+    const buttonImg = button.querySelector("img");
+
+    // If button is already in reply mode (showing Cancel)
+    if (button.classList.contains("active")) {
+      // Reset everything
+      button.classList.remove("active");
+      buttonText.textContent = "Reply";
+      buttonImg.src = "{{url_for('static', filename='icons/reply.svg')}}";
+
+      // Remove highlight from comment
+      const commentBlock = document.getElementById(`comment-${commentId}`);
+      commentBlock.classList.remove("highlighted");
+
+      // Reset form
+      const form = document.getElementById("comment-form");
+      const input = document.getElementById("comment-input");
+      const parentIdInput = document.getElementById("parent_id");
+
+      parentIdInput.value = "";
+      input.placeholder = "Write a comment...";
+
+      return;
+    }
+
+    // Remove highlight from any previously highlighted comment
+    document.querySelectorAll(".comment-block.highlighted").forEach((el) => {
+      el.classList.remove("highlighted");
+    });
+
+    // Highlight the replied-to comment
+    const commentBlock = document.getElementById(`comment-${commentId}`);
+    commentBlock.classList.add("highlighted");
+
+    // Update form for reply
+    const form = document.getElementById("comment-form");
+    const input = document.getElementById("comment-input");
+    const parentIdInput = document.getElementById("parent_id");
+
+    // Set the parent ID and update placeholder
+    parentIdInput.value = commentId;
+    input.placeholder = `Reply to ${usernameAndText}...`;
+
+    // Update button state
+    button.classList.add("active");
+    buttonText.textContent = "Cancel";
+    buttonImg.src = "{{url_for('static', filename='icons/x.svg')}}";
+
+    // Scroll the input into view
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    // Focus the input
+    input.focus();
+
+    // Add event listener to reset form when submitted
+    form.addEventListener("submit", function resetForm() {
+      setTimeout(() => {
+        parentIdInput.value = "";
+        input.placeholder = "Write a comment...";
+        commentBlock.classList.remove("highlighted");
+        button.classList.remove("active");
+        buttonText.textContent = "Reply";
+        buttonImg.src = "{{url_for('static', filename='icons/reply.svg')}}";
+        form.removeEventListener("submit", resetForm);
+      }, 100);
+    });
+  }
+</script>
+
+<style>
+  .comment-block.highlighted {
+    filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.1));
+    transition: background-color 0.3s ease;
+    background-color: var(--blue);
+  }
+  .comment-block.highlighted .dy-commenter-name,
+  .comment-block.highlighted .dy-comment-text,
+  .comment-block.highlighted .dy-comment-date {
+    color: var(--white);
+  }
+  .comment-block.highlighted .button.display-in-flex {
+    color: var(--white);
+  }
+  .button.display-in-flex.active {
+    background-color: var(--red);
+  }
+  .button.display-in-flex.active:hover {
+    background-color: var(--red-dark);
+  }
+</style>
 {% endmacro %}

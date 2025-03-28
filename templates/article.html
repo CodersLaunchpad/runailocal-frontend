@@ -163,93 +163,7 @@ Local{% endblock %} {% block head %} {{ super() }}
   type="image/svg+xml"
 />
 
-{% macro render_comment(comment, article) %}
-<div class="comment-block">
-  <div class="flex sp-between">
-    <div class="flex y-center">
-      <img
-        src="{{ comment.author.profile_file.slug and '/images/' + comment.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-        loading="lazy"
-        width="48"
-        height="48"
-        alt="{{ comment.author.username if comment.author.username else 'Anonymous' }}"
-        class="dy-author-img"
-      />
-      <div>
-        <h3 class="dy-commenter-name">
-          {{ comment.author.username if comment.author.username else 'Anonymous'
-          }}
-        </h3>
-        <div class="flex">
-          <img
-            src="{{url_for('static', filename='icons/calendar.svg')}}"
-            loading="lazy"
-            width="16"
-            height="16"
-            alt=""
-          />
-          <div class="text-block">
-            <span class="dy-comment-date">
-              {{ comment.created_at|load_datetime|strftime("%B %d, %Y") }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <button
-      class="button display-in-flex"
-      onclick="showReplyForm('{{ comment.id }}')"
-    >
-      <img
-        src="{{url_for('static', filename='icons/reply.svg')}}"
-        loading="lazy"
-        alt=""
-      />
-      <div>Reply</div>
-    </button>
-  </div>
-  <p class="dy-comment-text">{{ comment.text }}</p>
-
-  {% if comment.children and comment.children|length > 0 %} {% for child in
-  comment.children %}
-  <div class="sub-comment-block">
-    <div class="comment-line"></div>
-    {{ render_comment(child, article) }}
-  </div>
-  {% endfor %} {% endif %}
-
-  <div
-    id="reply-form-{{ comment.id }}"
-    class="reply-form"
-    style="display: none"
-  >
-    <form
-      method="post"
-      action="{{ url_for('article.post_comment', article_id=article.id) }}"
-      class="comment-input-wrap"
-    >
-      <input type="hidden" name="parent_comment_id" value="{{ comment.id }}" />
-      <div class="form-block w-form">
-        <input
-          class="comment-input w-input"
-          maxlength="256"
-          name="reply_content"
-          placeholder="Write a reply..."
-          type="text"
-          required
-        />
-      </div>
-      <button type="submit" class="icon-button primary">
-        <img
-          src="{{url_for('static', filename='icons/send.svg')}}"
-          loading="lazy"
-          alt=""
-        />
-      </button>
-    </form>
-  </div>
-</div>
-{% endmacro %} {% endblock %} {% block content %}
+{% endblock %} {% block content %}
 <div class="post-header-section">
   <div
     class="dark-blue-hue"
@@ -821,16 +735,6 @@ related_articles|length > 0 %}
         console.error("Error:", error);
         alert("Failed to update follow status. Please try again.");
       });
-  }
-  function showReplyForm(commentId) {
-    const replyForm = document.getElementById(`reply-form-${commentId}`);
-    if (replyForm) {
-      if (replyForm.style.display === "none") {
-        replyForm.style.display = "block";
-      } else {
-        replyForm.style.display = "none";
-      }
-    }
   }
 
   // Share functionality for articles
