@@ -1,0 +1,139 @@
+{% macro render_comment(comment, article) %}
+<div class="comment-block">
+  <div class="flex sp-between">
+    <div class="flex y-center">
+      <img
+        src="{{ comment.author.profile_file.slug and '/images/' + comment.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+        loading="lazy"
+        width="48"
+        height="48"
+        alt="{{ comment.author.username if comment.author.username else 'Anonymous' }}"
+        class="dy-author-img"
+      />
+      <div>
+        <h3 class="dy-commenter-name">
+          {{ comment.author.username if comment.author.username else 'Anonymous'
+          }}
+        </h3>
+        <div class="flex">
+          <img
+            src="{{url_for('static', filename='icons/calendar.svg')}}"
+            loading="lazy"
+            width="16"
+            height="16"
+            alt=""
+          />
+          <div class="text-block">
+            <span class="dy-comment-date">
+              {{ comment.created_at|load_datetime|strftime("%B %d, %Y") }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button
+      class="button display-in-flex"
+      onclick="showReplyForm('{{ comment.id }}')"
+    >
+      <img
+        src="{{url_for('static', filename='icons/reply.svg')}}"
+        loading="lazy"
+        alt=""
+      />
+      <div>Reply</div>
+    </button>
+  </div>
+  <p class="dy-comment-text">{{ comment.text }}</p>
+
+  {% if comment.children and comment.children|length > 0 %} {% for child in
+  comment.children %}
+  <div class="sub-comment-block">
+    <div class="comment-line"></div>
+    {{ render_comment(child, article) }}
+  </div>
+  {% endfor %} {% endif %}
+
+  <div
+    id="reply-form-{{ comment.id }}"
+    class="reply-form"
+    style="display: none"
+  >
+    <form
+      method="post"
+      action="{{ url_for('article.post_comment', article_id=article.id) }}"
+      class="comment-input-wrap"
+    >
+      <input type="hidden" name="parent_comment_id" value="{{ comment.id }}" />
+      <div class="form-block w-form">
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="reply_content"
+          placeholder="Write a reply..."
+          type="text"
+          required
+        />
+      </div>
+      <button type="submit" class="icon-button primary">
+        <img
+          src="{{url_for('static', filename='icons/send.svg')}}"
+          loading="lazy"
+          alt=""
+        />
+      </button>
+    </form>
+  </div>
+</div>
+{% endmacro %} {% macro comments_section(comments, article, current_user) %}
+<div class="comments-section">
+  <div class="container">
+    <h2>Comments ({{ comments|length }})</h2>
+    <div class="comments-list-wrap">
+      {% if comments %} {% for comment in comments %} {{ render_comment(comment,
+      article) }} {% endfor %} {% else %}
+      <div class="empty-state">
+        <p>No comments yet. Be the first to share your thoughts!</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if current_user %}
+    <form
+      method="post"
+      action="{{ url_for('article.post_comment', article_id=article.id) }}"
+      class="comment-input-wrap"
+    >
+      <div class="form-block w-form">
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="comment_content"
+          placeholder="Write a comment..."
+          type="text"
+          required
+        />
+      </div>
+      <button type="submit" class="icon-button primary">
+        <img
+          src="{{url_for('static', filename='icons/send.svg')}}"
+          loading="lazy"
+          alt=""
+        />
+      </button>
+    </form>
+    {% else %}
+    <div class="login-prompt">
+      <p>
+        Please <a href="{{ url_for('static.login') }}">log in</a> to comment.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+  <img
+    src="{{url_for('static', filename='images/bg-circle.svg')}}"
+    loading="lazy"
+    alt=""
+    class="body-bg"
+  />
+</div>
+{% endmacro %}

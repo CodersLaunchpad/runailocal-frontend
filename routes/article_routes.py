@@ -267,7 +267,7 @@ def article(article_id, article_category):
     # Fetch comments - not critical for the page
     comments = []
     comments_response = safe_api_request(
-        f"{settings.API_URL}/comments/{article_id}",
+        f"{settings.API_URL}/comments/{article_id}?as_tree=true",
         headers=headers
     )
     if comments_response:
