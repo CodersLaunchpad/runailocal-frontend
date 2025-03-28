@@ -7,6 +7,7 @@ from routes.dummy_routes import dummy_blueprint
 from routes.static_routes import static_blueprint
 from routes.admin_routes import admin_blueprint
 from routes.file_route import file_blueprint
+from routes.comments_routes import comment_blueprint
 
 __all__ = [
     'article_blueprint',
@@ -17,5 +18,6 @@ __all__ = [
     'dummy_blueprint',
     'static_blueprint',
     'admin_blueprint',
-    'file_blueprint'
+    'file_blueprint',
+    'comment_blueprint'
 ]
