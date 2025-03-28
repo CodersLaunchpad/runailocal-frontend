@@ -127,4 +127,49 @@ def update_comment(article_category, article_slug, comment_id):
 
     return redirect(url_for('article.article', article_id=article_slug, article_category=article_category))
 
+@comment_blueprint.route('/delete-comment/<article_category>/<article_slug>/<comment_id>', methods=['POST'])
+@token_required
+def delete_comment(article_category, article_slug, comment_id):
+    """API endpoint to delete a comment"""
+    try:
+        # Get the access token from session
+        access_token = session.get('access_token')
+        
+        if not access_token:
+            flash('Your session has expired. Please log in again.', 'error')
+            return redirect(url_for('article.article', article_id=article_slug, article_category=article_category))
+
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }     
+
+        # Make request to backend API
+        response = requests.delete(
+            f"{settings.API_URL}/comments/{article_slug}/{comment_id}",
+            headers=headers
+        )   
+
+        # Check response from backend - consider both 200 and 204 as success
+        if response.status_code in [200, 204]:
+            flash('Comment deleted successfully!', 'success')
+        else:
+            # Handle API error response 
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            error_message = error_data.get('detail', 'Failed to delete comment')
+            print(f"API Error Response: {error_data}")  # Add logging for debugging
+            flash(f"Error deleting comment: {error_message}", 'error')
+
+    except requests.RequestException as e:  
+        # Handle network or request errors
+        print(f"Network Error: {str(e)}")  # Add logging for debugging
+        flash(f'Network error: {str(e)}', 'error')
+    except Exception as e:
+        # Handle any other unexpected errors
+        print(f"Unexpected Error: {str(e)}")  # Add logging for debugging
+        flash(f'Unexpected error: {str(e)}', 'error')
+
+    return redirect(url_for('article.article', article_id=article_slug, article_category=article_category))
+
 

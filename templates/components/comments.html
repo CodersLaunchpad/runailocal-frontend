@@ -342,7 +342,7 @@
     }
 
     try {
-      const response = await fetch(`/comment/${commentId}/delete`, {
+      const response = await fetch(`/delete-comment/{{ article.category.slug }}/{{ article.slug }}/${commentId}`, {
         method: "POST",
       });
 
