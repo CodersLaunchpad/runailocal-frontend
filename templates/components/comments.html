@@ -1,0 +1,505 @@
+{% macro render_comment(comment, article, current_user) %}
+<div class="comment-block" id="comment-{{ comment.id }}">
+  <div class="flex sp-between">
+    <div class="flex y-center">
+      <img
+        src="{{ comment.author.profile_file.slug and '/images/' + comment.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+        loading="lazy"
+        width="48"
+        height="48"
+        alt="{{ comment.author.username if comment.author.username else 'Anonymous' }}"
+        class="dy-author-img"
+      />
+      <div>
+        <h3 class="dy-commenter-name">
+          {{ comment.author.username if comment.author.username else 'Anonymous'
+          }}
+        </h3>
+        <div class="flex">
+          <img
+            src="{{url_for('static', filename='icons/calendar.svg')}}"
+            loading="lazy"
+            width="16"
+            height="16"
+            alt=""
+          />
+          <div class="text-block">
+            <span class="dy-comment-date">
+              {{ comment.created_at|load_datetime|strftime("%B %d, %Y") }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex y-center gap-12">
+      <button
+        class="button display-in-flex reply-button"
+        data-comment-id="{{ comment.id }}"
+        data-username="{{ comment.author.username if comment.author.username else 'Anonymous' }}"
+        data-text="{{ comment.text }}"
+        onclick="toggleReplyForm(this)"
+      >
+        <img
+          src="{{url_for('static', filename='icons/reply.svg')}}"
+          loading="lazy"
+          alt=""
+        />
+        <div class="button-text">Reply</div>
+      </button>
+      {% if current_user and current_user.username == comment.author.username %}
+      <div class="comment-actions">
+        <button
+          class="icon-button more-button"
+          onclick="toggleCommentActions(this)"
+        >
+          <img
+            src="{{url_for('static', filename='icons/more.svg')}}"
+            loading="lazy"
+            alt="More options"
+          />
+        </button>
+        <div class="comment-actions-dropdown">
+          <button
+            class="action-button edit-button"
+            data-comment-id="{{ comment.id }}"
+            data-comment-text="{{ comment.text|replace('"', '&quot;')|replace("'", "&#39;") }}"
+          >
+            <img
+              src="{{url_for('static', filename='icons/edit.svg')}}"
+              loading="lazy"
+              alt="Edit"
+            />
+            <span>Edit</span>
+          </button>
+          <button
+            class="action-button delete-button"
+            onclick="deleteComment('{{ comment.id }}')"
+          >
+            <img
+              src="{{url_for('static', filename='icons/bin.svg')}}"
+              loading="lazy"
+              alt="Delete"
+            />
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <p class="dy-comment-text">{{ comment.text }}</p>
+
+  {% if comment.children and comment.children|length > 0 %} {% for child in
+  comment.children %}
+  <div class="sub-comment-block">
+    <div class="comment-line"></div>
+    {{ render_comment(child, article, current_user) }}
+  </div>
+  {% endfor %} {% endif %}
+</div>
+{% endmacro %} {% macro comments_section(comments, article, current_user) %}
+<div class="comments-section">
+  <div class="container">
+    <h2>Comments ({{ comments|length }})</h2>
+    <div class="comments-list-wrap">
+      {% if comments %} {% for comment in comments %} {{ render_comment(comment,
+      article, current_user) }} {% endfor %} {% else %}
+      <div class="empty-state">
+        <p>No comments yet. Be the first to share your thoughts!</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if current_user %}
+    <form
+      method="post"
+      action="{{ url_for('comment.post_comment', article_id=article.id) }}"
+      class="comment-input-wrap"
+      id="comment-form"
+    >
+      <input type="hidden" name="parent_id" id="parent_id" value="" />
+      <input
+        type="hidden"
+        name="article_category"
+        value="{{ article.category.slug }}"
+      />
+      <div class="form-block w-form">
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="comment_content"
+          id="comment-input"
+          placeholder="Write a comment..."
+          type="text"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <button type="submit" class="icon-button primary">
+        <img
+          src="{{url_for('static', filename='icons/send.svg')}}"
+          loading="lazy"
+          alt=""
+        />
+      </button>
+    </form>
+    {% else %}
+    <div class="login-prompt">
+      <p>
+        Please <a href="{{ url_for('static.login') }}">log in</a> to comment.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+  <img
+    src="{{url_for('static', filename='images/bg-circle.svg')}}"
+    loading="lazy"
+    alt=""
+    class="body-bg"
+  />
+</div>
+
+<script>
+  function toggleReplyForm(button) {
+    const commentId = button.dataset.commentId;
+    const usernameAndText = `${button.dataset.username}: ${button.dataset.text}`;
+    const buttonText = button.querySelector(".button-text");
+    const buttonImg = button.querySelector("img");
+
+    // If button is already in reply mode (showing Cancel)
+    if (button.classList.contains("active")) {
+      // Reset everything
+      button.classList.remove("active");
+      buttonText.textContent = "Reply";
+      buttonImg.src = "{{url_for('static', filename='icons/reply.svg')}}";
+
+      // Remove highlight from comment
+      const commentBlock = document.getElementById(`comment-${commentId}`);
+      commentBlock.classList.remove("highlighted");
+
+      // Reset form
+      const form = document.getElementById("comment-form");
+      const input = document.getElementById("comment-input");
+      const parentIdInput = document.getElementById("parent_id");
+
+      parentIdInput.value = "";
+      input.placeholder = "Write a comment...";
+
+      return;
+    }
+
+    // Remove highlight from any previously highlighted comment
+    document.querySelectorAll(".comment-block.highlighted").forEach((el) => {
+      el.classList.remove("highlighted");
+    });
+
+    // Highlight the replied-to comment
+    const commentBlock = document.getElementById(`comment-${commentId}`);
+    commentBlock.classList.add("highlighted");
+
+    // Update form for reply
+    const form = document.getElementById("comment-form");
+    const input = document.getElementById("comment-input");
+    const parentIdInput = document.getElementById("parent_id");
+
+    // Set the parent ID and update placeholder
+    parentIdInput.value = commentId;
+    input.placeholder = `Reply to ${usernameAndText}...`;
+
+    // Update button state
+    button.classList.add("active");
+    buttonText.textContent = "Cancel";
+    buttonImg.src = "{{url_for('static', filename='icons/x.svg')}}";
+
+    // Scroll the input into view
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    // Focus the input
+    input.focus();
+
+    // Add event listener to reset form when submitted
+    form.addEventListener("submit", function resetForm() {
+      setTimeout(() => {
+        parentIdInput.value = "";
+        input.placeholder = "Write a comment...";
+        commentBlock.classList.remove("highlighted");
+        button.classList.remove("active");
+        buttonText.textContent = "Reply";
+        buttonImg.src = "{{url_for('static', filename='icons/reply.svg')}}";
+        form.removeEventListener("submit", resetForm);
+      }, 100);
+    });
+  }
+
+  function toggleCommentActions(button) {
+    // Close all other dropdowns first
+    document
+      .querySelectorAll(".comment-actions-dropdown")
+      .forEach((dropdown) => {
+        if (dropdown !== button.nextElementSibling) {
+          dropdown.classList.remove("active");
+        }
+      });
+
+    // Toggle current dropdown
+    const dropdown = button.nextElementSibling;
+    dropdown.classList.toggle("active");
+  }
+
+  function editComment(commentId, commentText) {
+    // Close the dropdown
+    const dropdown = document.querySelector(
+      `#comment-${commentId} .comment-actions-dropdown`
+    );
+    dropdown.classList.remove("active");
+
+    // Get the comment text element
+    const commentTextElement = document.querySelector(
+      `#comment-${commentId} .dy-comment-text`
+    );
+
+    // Create and show edit form
+    const editForm = document.createElement("form");
+    editForm.className = "comment-input-wrap";
+    editForm.method = "post";
+    editForm.action = `/update-comment/{{ article.category.slug }}/{{ article.slug }}/${commentId}`;
+    editForm.innerHTML = `
+      <div class="form-block w-form">
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="text"
+          value="${commentText}"
+          type="text"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <button type="submit" class="icon-button primary">
+        <img src="{{url_for('static', filename='icons/send.svg')}}" loading="lazy" alt="" />
+      </button>
+      <button type="button" class="icon-button" onclick="cancelEdit('${commentId}')">
+        <img src="{{url_for('static', filename='icons/x.svg')}}" loading="lazy" alt="" />
+      </button>
+    `;
+
+    // Replace text with form
+    commentTextElement.style.display = "none";
+    commentTextElement.parentNode.insertBefore(editForm, commentTextElement);
+
+    // Focus the input
+    editForm.querySelector("input").focus();
+
+    // Handle form submission
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newText = editForm.querySelector("input").value;
+
+      try {
+        const response = await fetch(editForm.action, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ text: newText }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to edit comment");
+        }
+
+        // Update the comment text
+        commentTextElement.textContent = newText;
+        commentTextElement.style.display = "block";
+        editForm.remove();
+
+        // Show success message
+        if (typeof showToast === "function") {
+          showToast("Comment updated successfully");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        if (typeof showToast === "function") {
+          showToast("Failed to update comment", "error");
+        }
+      }
+    });
+  }
+
+  function cancelEdit(commentId) {
+    const commentTextElement = document.querySelector(
+      `#comment-${commentId} .dy-comment-text`
+    );
+    const editForm = commentTextElement.previousElementSibling;
+
+    commentTextElement.style.display = "block";
+    editForm.remove();
+  }
+
+  async function deleteComment(commentId) {
+    if (!confirm("Are you sure you want to delete this comment?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/delete-comment/{{ article.category.slug }}/{{ article.slug }}/${commentId}`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete comment");
+      }
+
+      // Remove the comment element
+      const commentElement = document.getElementById(`comment-${commentId}`);
+      commentElement.remove();
+
+      // Update comment count
+      const commentCount = document.querySelector(".comments-section h2");
+      const currentCount = parseInt(commentCount.textContent.match(/\d+/)[0]);
+      commentCount.textContent = `Comments (${currentCount - 1})`;
+
+      // Show success message
+      if (typeof showToast === "function") {
+        showToast("Comment deleted successfully");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      if (typeof showToast === "function") {
+        showToast("Failed to delete comment", "error");
+      }
+    }
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".comment-actions")) {
+      document
+        .querySelectorAll(".comment-actions-dropdown")
+        .forEach((dropdown) => {
+          dropdown.classList.remove("active");
+        });
+    }
+  });
+
+  // Add event listeners for edit buttons
+  document.addEventListener("click", (e) => {
+    const editButton = e.target.closest(".edit-button");
+    if (editButton) {
+      const commentId = editButton.dataset.commentId;
+      const commentText = editButton.dataset.commentText;
+      console.log("Comment text:", commentText); // Debug log
+      editComment(commentId, commentText);
+    }
+  });
+</script>
+
+<style>
+  .comment-block.highlighted {
+    filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.1));
+    transition: background-color 0.3s ease;
+    background-color: var(--blue);
+  }
+  .comment-block.highlighted .dy-commenter-name,
+  .comment-block.highlighted .dy-comment-text,
+  .comment-block.highlighted .dy-comment-date {
+    color: var(--white);
+  }
+  .comment-block.highlighted .button.display-in-flex {
+    color: var(--white);
+  }
+  .button.display-in-flex.active {
+    background-color: var(--red);
+  }
+  .button.display-in-flex.active:hover {
+    background-color: var(--red-dark);
+  }
+
+  /* Comment actions styles */
+  .comment-actions {
+    position: relative;
+  }
+
+  .comment-actions-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    min-width: 150px;
+    margin-top: 8px;
+  }
+
+  .comment-actions-dropdown.active {
+    display: block;
+  }
+
+  .action-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 16px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--text-color);
+    transition: background-color 0.2s;
+  }
+
+  .action-button:hover {
+    background-color: var(--gray-light);
+  }
+
+  .action-button img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .action-button.delete-button {
+    color: var(--red);
+  }
+
+  .action-button.delete-button:hover {
+    background-color: var(--red-light);
+  }
+
+  /* Edit form styles */
+  .edit-comment-form {
+    margin-top: 8px;
+  }
+
+  .edit-comment-form .comment-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--gray);
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  .edit-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .edit-actions .button {
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .edit-actions .button.secondary {
+    background: var(--gray-light);
+    color: var(--text-color);
+  }
+
+  .edit-actions .button.primary {
+    background: var(--blue);
+    color: white;
+  }
+</style>
+{% endmacro %}

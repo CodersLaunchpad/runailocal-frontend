@@ -267,7 +267,7 @@ def article(article_id, article_category):
     # Fetch comments - not critical for the page
     comments = []
     comments_response = safe_api_request(
-        f"{settings.API_URL}/comments/{article_id}",
+        f"{settings.API_URL}/comments/{article_id}?as_tree=true",
         headers=headers
     )
     if comments_response:
@@ -337,8 +337,8 @@ def draft_article(article_id, article_category):
         # Parse article data from API response
         article_data = response.json()
 
-        # if session.get('user_id') != article_data['author']['id']:
-        if session.get('user_id') != article_data['user_id']:
+        if session.get('user_id') != article_data['author']['id']:
+        # if session.get('user_id') != article_data['user_id']:
             return render_template('404.html', current_user=current_user), 404
         
 
@@ -420,13 +420,13 @@ def submit_article():
                 main_image = request.files['main_image']
                 files['image'] = (main_image.filename, main_image, main_image.content_type)
             
-            # Make request to backend API
+            # Make request to backend API with increased timeout
             response = requests.post(
-                # f"{settings.API_URL}/articles", # main url
-                f"{settings.API_URL}/test/submit-article", #url test
+                f"{settings.API_URL}/test/submit-article",
                 data=form_data,
                 files=files,
-                headers=headers
+                headers=headers,
+                timeout=300  # 5 minutes timeout for large uploads
             )
             
             # Handle the response
@@ -439,7 +439,7 @@ def submit_article():
                     'article': response.json()
                 }), 200
             else:
-                error_data = response.json()
+                error_data = response.json() if response.content else {'detail': 'Unknown error'}
                 error_message = error_data.get('detail', 'Unknown error')
                 flash(f"Error saving article: {error_message}", "error")
                 print(f"Error saving article: {error_message}", "error")
@@ -448,6 +448,14 @@ def submit_article():
                     'message': f"Error saving article: {error_message}"
                 }), response.status_code
                 
+        except requests.exceptions.Timeout:
+            error_message = "Request timed out while uploading the file. Please try again."
+            flash(error_message, "error")
+            print(error_message, "error")
+            return jsonify({
+                'success': False,
+                'message': error_message
+            }), 504
         except requests.exceptions.RequestException as e:
             error_message = f"Error connecting to API service: {str(e)}"
             flash(error_message, "error")
@@ -900,29 +908,7 @@ def unfollow_author(author_id):
             'message': f'Unexpected error: {str(e)}'
         }), 500
 
-@article_blueprint.route('/post_comment/<article_id>', methods=['POST'])
-@token_required
-def post_comment(article_id):
-    
-    content = request.form.get('comment_content')
-    if content:
-        # Add comment to data store
-        new_comment_id = max([c["id"] for c in data_store.comments]) + 1 if data_store.comments else 1
-        data_store.comments.append({
-            "id": new_comment_id,
-            "content": content,
-            "date_posted": datetime.now(),
-            "user_id": session['user_id'],
-            "article_id": article_id,
-            "parent_id": None  # Top-level comment
-        })
-        
-        # Update comment count on article
-        article = data_store.get_article_by_id(article_id)
-        if article:
-            article["comments"] += 1
-    
-    return redirect(url_for('article.article', article_id=article_id))
+
 
 
 def get_comment_by_id(comment_id):

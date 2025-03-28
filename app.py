@@ -16,7 +16,8 @@ from routes import (
     dummy_blueprint,
     static_blueprint,
     admin_blueprint,
-    file_blueprint
+    file_blueprint,
+    comment_blueprint
 )
 
 def page_not_found(e):
@@ -46,7 +47,9 @@ def create_app():
 
     # Configure upload settings
     app.config['UPLOAD_FOLDER'] = '/tmp/flask_uploads'
-    app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
+    app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max
+    app.config['MAX_CONTENT_PATH'] = None  # No path length limit
+    app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0  # Disable caching for uploads
     Session(app)  # Initialize the extension
     
     # Register all blueprints
@@ -59,7 +62,8 @@ def create_app():
     app.register_blueprint(static_blueprint, url_prefix='')
     app.register_blueprint(admin_blueprint, url_prefix='')
     app.register_blueprint(file_blueprint, url_prefix='')
-    
+    app.register_blueprint(comment_blueprint, url_prefix='')
+
     # Register error handlers
     app.register_error_handler(404, page_not_found)
     app.register_error_handler(500, server_error)
