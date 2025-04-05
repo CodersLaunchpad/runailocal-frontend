@@ -488,14 +488,14 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     <div class="tab-menu">
       <button
         data-category="all"
-        class="tab w-inline-block category-tab {{ 'active' if selected_category == 'all' else '' }}"
+        class="tab w-inline-block filter-button {{ 'active' if selected_category == 'all' else '' }}"
       >
         <div>All</div>
       </button>
       {% for category in all_articles.by_category %}
       <button
         data-category="{{ category|lower|replace(' ', '-') }}"
-        class="tab w-inline-block category-tab {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
+        class="tab w-inline-block filter-button {{ 'active' if selected_category == category|lower|replace(' ', '-') else '' }}"
       >
         <div>{{ category }}</div>
       </button>
@@ -898,7 +898,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     const allArticles = Array.from(
       articlesGrid.querySelectorAll(".article-card")
     );
-    const categoryTabs = document.querySelectorAll(".category-tab");
+    const categoryTabs = document.querySelectorAll(".filter-button");
     // Pre-compute article categories for faster filtering
     const articlesByCategory = {};
     allArticles.forEach((article) => {
@@ -1073,7 +1073,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
     const urlCategory = getUrlParameter("category");
     if (urlCategory) {
       const matchingTab = document.querySelector(
-        `.category-tab[data-category="${urlCategory}"]`
+        `.filter-button[data-category="${urlCategory}"]`
       );
       if (matchingTab) {
         matchingTab.click();

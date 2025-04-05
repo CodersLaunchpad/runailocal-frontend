@@ -3593,7 +3593,7 @@ html {
   }
   
   .tab-menu {
-    border-bottom: 1px solid var(--dark-blue-70);
+    /* border-bottom: 1px solid var(--dark-blue-70); */
     margin-bottom: 24px;
     display: inline-block;
   }
@@ -4956,3 +4956,5 @@ html {
   margin-bottom: 10px;
   border-radius: 4px;
 }
+
+.filter-button {background-color: white;border: 1px solid #ddd;border-radius: 20px;padding: 6px 15px;font-size: 14px;cursor: pointer;transition: all 0.2s;}.filter-button:hover,.filter-button.active {background-color: var(--blue);color: white;border-color: var(--blue);}
