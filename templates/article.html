@@ -219,7 +219,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <div class="article-small-info-wrap">
               <button
                 title="like Article"
-                class="icon-button like-btn"
+                class="icon-button like-btn {{'active' if article.is_liked else ''}}"
                 style="width: max-content; gap: 4px"
                 onclick="likeArticle('{{ article.id }}')"
               >
