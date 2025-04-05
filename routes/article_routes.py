@@ -137,8 +137,13 @@ def category_page(category_slug):
 
 @article_blueprint.route('/search')
 def search():
-    """Full page search results view"""
+    """Full page search results view with filter parameters"""
+    # Get search query and filters from request parameters
     query = request.args.get('q', '')
+    category = request.args.get('category', '')
+    author = request.args.get('author', '')
+    start_date = request.args.get('start_date', '')
+    end_date = request.args.get('end_date', '')
     
     # if not query or len(query) < 2:
     #     # Redirect to home if no query provided
@@ -155,13 +160,22 @@ def search():
         if 'access_token' in session:
             headers['Authorization'] = f"Bearer {session['access_token']}"
         
+        # Build API request URL with parameters
+        api_url = f"{settings.API_URL}/search/articles?query={query}&skip=0"
+        
+        # Add optional filter parameters if they exist
+        if category:
+            api_url += f"&category={category}"
+        if author:
+            api_url += f"&author={author}"
+        if start_date:
+            api_url += f"&start_date={start_date}"
+        if end_date:
+            api_url += f"&end_date={end_date}"
+        
         # Try to use backend API for search if available
         try:
-            # This assumes the backend has a search endpoint
-            response = requests.get(
-                f"{settings.API_URL}/search/articles?query={query}&skip=0", 
-                headers=headers
-            )
+            response = requests.get(api_url, headers=headers)
             
             if response.status_code == 200:
                 search_results = response.json()
@@ -169,34 +183,19 @@ def search():
                     'search_results.html',
                     query=query,
                     articles=search_results,
-                    current_user=get_current_user()
+                    current_user=get_current_user(),
+                    # Pass filter parameters to template for UI updates
+                    filters={
+                        'category': category,
+                        'author': author,
+                        'start_date': start_date,
+                        'end_date': end_date
+                    }
                 )
                 
         except Exception as e:
             print(f"API search failed, falling back to local search: {str(e)}")
             # Continue to local search if API search fails
-        
-        # Fallback to local search in data_store
-        # search_results = data_store.search_articles(query)
-        
-        # Enrich articles with author and category info
-        enriched_results = data_store.enrich_articles(search_results)
-        
-        # Check if user has bookmarked these articles
-        if is_logged_in():
-            user_id = session.get('user_id')
-            bookmarked_articles = data_store.get_bookmarks_by_user(user_id)
-            bookmarked_ids = [a.get('id') for a in bookmarked_articles]
-            
-            for article in enriched_results:
-                article['is_bookmarked'] = article.get('id') in bookmarked_ids
-        
-        return render_template(
-            'search_results.html',
-            query=query,
-            articles=enriched_results,
-            current_user=get_current_user()
-        )
         
     except Exception as e:
         print(f"Error during search: {str(e)}")
@@ -205,7 +204,13 @@ def search():
             'search_results.html',
             query=query,
             articles=[],
-            current_user=get_current_user()
+            current_user=get_current_user(),
+            filters={
+                'category': category,
+                'author': author,
+                'start_date': start_date,
+                'end_date': end_date
+            }
         )
     
 

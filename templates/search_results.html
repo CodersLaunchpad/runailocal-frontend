@@ -231,6 +231,171 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
       transform: rotate(360deg);
     }
   }
+
+  .filter-dropdown {
+    position: relative;
+    display: inline-block;
+    margin-left: 15px;
+  }
+
+  .filter-dropdown-button {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 6px 15px 6px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .filter-dropdown-button:hover {
+    background-color: #f5f5f5;
+    border-color: #ccc;
+  }
+
+  .filter-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .filter-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 5px;
+    background-color: white;
+    min-width: 300px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    z-index: 100;
+    display: none;
+  }
+
+  .filter-dropdown-menu.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .filter-group {
+    margin-bottom: 15px;
+  }
+
+  .filter-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+    font-size: 14px;
+    color: var(--dark-blue);
+  }
+
+  .filter-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--black-70);
+    background-color: #fafafa;
+  }
+
+  .filter-date {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--black-70);
+    background-color: #fafafa;
+  }
+
+  .filter-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+
+  .filter-reset {
+    background: none;
+    border: none;
+    color: var(--black-50);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+
+  .filter-reset:hover {
+    background-color: #f5f5f5;
+    color: var(--black-70);
+  }
+
+  .filter-apply {
+    background-color: var(--blue);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .filter-apply:hover {
+    background-color: #0056b3;
+  }
+
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  .active-filter {
+    background-color: #e9f0ff;
+    color: var(--blue);
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-remove {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #cfe0ff;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .filter-remove:hover {
+    background-color: var(--blue);
+    color: white;
+  }
 </style>
 {% endblock %} {% block content %}
 <div class="search-header">
@@ -278,20 +443,84 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
     <!-- Filter options (optional feature) -->
     <div class="filter-options">
       <button class="filter-button active" data-filter="all">All</button>
-
+    
       <!-- Generate buttons for common categories in results -->
-      {% set categories = [] %} {% for article in articles %} {% if
-      article.category and article.category.name not in categories %} {% set _ =
-      categories.append(article.category.name) %} {% endif %} {% endfor %} {%
-      for category in categories[:5] %}
-      <button class="filter-button" data-filter="{{ category|lower }}">
-        {{ category }}
-      </button>
+      {% set categories = [] %} 
+      {% for article in articles %} 
+        {% if article.category and article.category.name not in categories %} 
+          {% set _ = categories.append(article.category.name) %} 
+        {% endif %} 
+      {% endfor %} 
+      
+      {% for category in categories[:5] %}
+        <button class="filter-button" data-filter="{{ category|lower }}">
+          {{ category }}
+        </button>
       {% endfor %}
-
+    
       <!-- Date filter options -->
       <button class="filter-button" data-filter="newest">Newest First</button>
       <button class="filter-button" data-filter="oldest">Oldest First</button>
+      
+      <!-- Add the dropdown filter button here -->
+      <div class="filter-dropdown">
+        <button class="filter-dropdown-button" id="filter-dropdown-toggle">
+          <img src="{{url_for('static', filename='icons/filter.svg')}}" loading="lazy" alt="filter" class="filter-icon">
+          Advanced Filters
+        </button>
+        <div class="filter-dropdown-menu" id="filter-dropdown-menu">
+          <form id="advanced-filter-form" action="{{ url_for('article.search') }}" method="get">
+            <!-- Hidden query field to maintain search query -->
+            <input type="hidden" name="q" value="{{ query }}">
+            
+            <div class="filter-group">
+              <label class="filter-label" for="category-filter">Category</label>
+              <select class="filter-select" id="category-filter" name="category">
+                <option value="">All Categories</option>
+                {% if filters and filters.category %}
+                  <option value="{{ filters.category }}" selected>{{ filters.category }}</option>
+                {% endif %}
+                <!-- This will be populated by JS function fetchCategories() -->
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label" for="author-filter">Author</label>
+              <select class="filter-select" id="author-filter" name="author">
+                <option value="">All Authors</option>
+                {% if filters and filters.author %}
+                  <option value="{{ filters.author }}" selected>{{ filters.author }}</option>
+                {% endif %}
+                {% set authors = [] %}
+                {% for article in articles.articles %}
+                  {% if article.author and article.author.username and article.author.username not in authors %}
+                    {% set _ = authors.append(article.author.username) %}
+                    <option value="{{ article.author.username }}">{{ article.author.username }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label" for="start-date">From Date</label>
+              <input type="date" class="filter-date" id="start-date" name="start_date" value="{{ filters.start_date if filters }}">
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label" for="end-date">To Date</label>
+              <input type="date" class="filter-date" id="end-date" name="end_date" value="{{ filters.end_date if filters }}">
+            </div>
+            
+            <div class="filter-actions">
+              <button type="button" class="filter-reset" id="reset-filters">Reset Filters</button>
+              <button type="submit" class="filter-apply">Apply Filters</button>
+            </div>
+          </form>
+          
+          <!-- Active filters section -->
+          <div class="active-filters" id="active-filters"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -690,5 +919,156 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
       toast.remove();
     }, 3000);
   }
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Dropdown functionality
+    const filterDropdownButton = document.getElementById('filter-dropdown-toggle');
+    const filterDropdownMenu = document.getElementById('filter-dropdown-menu');
+    const resetFiltersButton = document.getElementById('reset-filters');
+    const advancedFilterForm = document.getElementById('advanced-filter-form');
+    const activeFiltersContainer = document.getElementById('active-filters');
+    
+    // Fetch all categories for dropdown
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch("/categories/list");
+        if (!response.ok) throw new Error("Failed to fetch categories");
+
+        const categories = await response.json();
+        const categorySelect = document.getElementById("category-filter");
+        console.log("categories: ", categories);
+
+        // Clear existing options except the first placeholder
+        while (categorySelect.options.length > 1) {
+          categorySelect.remove(1);
+        }
+
+        // Add new options
+        categories.forEach((category) => {
+          const option = new Option(category.name, category.slug);
+          categorySelect.add(option);
+        });
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+    
+    // Call the function to fetch categories
+    fetchCategories();
+    
+    // Toggle dropdown visibility
+    filterDropdownButton.addEventListener('click', function(e) {
+      e.stopPropagation();
+      filterDropdownMenu.classList.toggle('show');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!filterDropdownMenu.contains(e.target) && e.target !== filterDropdownButton) {
+        filterDropdownMenu.classList.remove('show');
+      }
+    });
+    
+    // Reset filters
+    resetFiltersButton.addEventListener('click', function() {
+      const selects = advancedFilterForm.querySelectorAll('select');
+      const dateInputs = advancedFilterForm.querySelectorAll('input[type="date"]');
+      
+      selects.forEach(select => select.value = '');
+      dateInputs.forEach(input => input.value = '');
+      
+      // Clear active filters display
+      activeFiltersContainer.innerHTML = '';
+    });
+    
+    // Display active filters based on current URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (urlParams.has('category')) {
+      addActiveFilter('Category', urlParams.get('category'));
+    }
+    
+    if (urlParams.has('author')) {
+      addActiveFilter('Author', urlParams.get('author'));
+    }
+    
+    if (urlParams.has('start_date')) {
+      addActiveFilter('From', formatDate(urlParams.get('start_date')));
+    }
+    
+    if (urlParams.has('end_date')) {
+      addActiveFilter('To', formatDate(urlParams.get('end_date')));
+    }
+    
+    // Show the active filters section if we have any filters
+    if (activeFiltersContainer.children.length > 0) {
+      activeFiltersContainer.style.display = 'flex';
+    } else {
+      activeFiltersContainer.style.display = 'none';
+    }
+    
+    // Function to add active filter tag
+    function addActiveFilter(label, value) {
+      if (!value) return;
+      
+      const filterTag = document.createElement('div');
+      filterTag.className = 'active-filter';
+      filterTag.innerHTML = `
+        <span>${label}: ${value}</span>
+        <span class="filter-remove" data-filter="${label.toLowerCase()}">&times;</span>
+      `;
+      
+      activeFiltersContainer.appendChild(filterTag);
+      
+      // Add remove functionality
+      const removeButton = filterTag.querySelector('.filter-remove');
+      removeButton.addEventListener('click', function() {
+        const filterType = this.getAttribute('data-filter');
+        
+        // Clear the corresponding form field
+        switch(filterType) {
+          case 'category':
+            document.getElementById('category-filter').value = '';
+            break;
+          case 'author':
+            document.getElementById('author-filter').value = '';
+            break;
+          case 'from':
+            document.getElementById('start-date').value = '';
+            break;
+          case 'to':
+            document.getElementById('end-date').value = '';
+            break;
+        }
+        
+        // Remove the tag
+        filterTag.remove();
+      });
+    }
+    
+    // Helper function to format date
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+    
+    // Update active filters when form is submitted
+    advancedFilterForm.addEventListener('submit', function() {
+      // Form submission is handled by the browser, redirecting with parameters
+      // But we can do validation here if needed
+      
+      // Make sure we preserve the original search query
+      const searchQuery = urlParams.get('q');
+      if (searchQuery) {
+        const queryInput = document.querySelector('input[name="q"]');
+        queryInput.value = searchQuery;
+      }
+    });
+  });
 </script>
 {% endblock %}
