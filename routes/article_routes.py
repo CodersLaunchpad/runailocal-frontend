@@ -214,7 +214,6 @@ def search():
 def article(article_id, article_category):
     """Render the article page with data fetched from the API."""
     current_user = get_current_user()
-    is_bookmarked = False
     is_following = False
     
     # Set up headers for API request
@@ -243,16 +242,6 @@ def article(article_id, article_category):
     # Parse article data from API response
     article_data = response.json()
     enriched_article = article_data
-    
-    # If the user is logged in, check if they've bookmarked this article
-    if is_logged_in():
-        bookmark_response = safe_api_request(
-            f"{settings.API_URL}/users/bookmarks/check/{article_id}",
-            headers=headers
-        )
-        if bookmark_response:
-            bookmark_data = bookmark_response.json()
-            is_bookmarked = bookmark_data.get('is_bookmarked', False)
     
     # Fetch related articles - not critical for the page
     category_id = article_data.get("category", {}).get("id")
@@ -293,7 +282,6 @@ def article(article_id, article_category):
         'article.html', 
         article=enriched_article, 
         related_articles=related_articles,
-        is_bookmarked=is_bookmarked,
         comments=comments,
         is_following=is_following,
         current_user=current_user
