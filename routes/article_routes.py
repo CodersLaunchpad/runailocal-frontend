@@ -907,3 +907,59 @@ def get_comment_by_id(comment_id):
         if isinstance(comment, dict) and "id" in comment and comment["id"] == comment_id:
             return comment
     return None
+
+
+@article_blueprint.route('/publish-article/<article_id>', methods=['POST'])
+@token_required
+def publish_article(article_id):
+    """Endpoint to request publishing of an article"""
+    
+    try:
+        # Get access token from session
+        access_token = session.get('access_token')
+        
+        if not access_token:
+            return jsonify({'success': False, 'message': 'Invalid session'}), 401
+        
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to backend API
+        response = requests.post(
+            f"{settings.API_URL}/articles/{article_id}/request-publish", 
+            headers=headers
+        )
+        
+        # Check response from backend
+        if response.status_code == 200:
+            result = response.json()
+            print('publishing article: ', result)
+            return jsonify({
+                'success': True,
+                'message': result.get('message', 'Article has been submitted for review'),
+                'status': result.get('status', 'pending')
+            })
+        else:
+            # Handle API error response
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', 'Failed to submit article for review')
+            }), response.status_code
+    
+    except requests.RequestException as e:
+        # Handle network or request errors
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
+    
+    except Exception as e:
+        # Handle any other unexpected errors
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
+        }), 500
