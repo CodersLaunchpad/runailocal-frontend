@@ -114,6 +114,10 @@ def category_page(category_slug):
             'Content-Type': 'application/json',
             'Accept': 'application/json'
         }
+        access_token = session.get('access_token')
+        if access_token:
+            headers['Authorization'] = f'Bearer {access_token}'
+            
         current_user = get_current_user()
         all_articles_url = f"{settings.API_URL}/articles/?category={category_slug}&article_status=published"
         related_response = requests.get(all_articles_url, headers=headers)
@@ -967,4 +971,182 @@ def publish_article(article_id):
         return jsonify({
             'success': False,
             'message': f'Unexpected error: {str(e)}'
+        }), 500
+    
+@article_blueprint.route('/update/<article_id>', methods=['GET', 'POST'])
+@token_required
+def update_article(article_id):
+    """Page to view and update an article"""
+    try:
+        # Access token for authorization
+        access_token = session.get('access_token')
+        if not access_token:
+            flash('Your session has expired. Please log in again.', 'error')
+            return redirect(url_for('static.login'))
+        
+        headers = {
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Get article data from API
+        article_response = requests.get(
+            f"{settings.API_URL}/articles/{article_id}",
+            headers=headers
+        )
+        
+        if article_response.status_code != 200:
+            flash('Article not found or you do not have permission to edit it.', 'error')
+            return redirect(url_for('article.home'))
+            
+        article = article_response.json()
+        
+        # Get categories for the form
+        categories_response = requests.get(
+            f"{settings.API_URL}/categories",
+            headers=headers
+        )
+        categories = categories_response.json() if categories_response.status_code == 200 else []
+        
+        # Handle form submission
+        if request.method == 'POST':
+            # Collect form data
+            updated_article = {
+                'name': request.form.get('title', article.get('name')),
+                'excerpt': request.form.get('excerpt', article.get('excerpt')),
+                'content': request.form.get('content', article.get('content')),
+                'read_time': int(request.form.get('read_time', article.get('read_time', 0))),
+                'category_id': request.form.get('category_id', article.get('category_id'))
+            }
+            
+            # Check user role for additional permissions
+            user_role = session.get('user_role', 'user')
+            if user_role == 'admin':
+                # Admin-only fields
+                updated_article['status'] = request.form.get('status', article.get('status'))
+                updated_article['is_spotlight'] = 'is_spotlight' in request.form
+                updated_article['is_popular'] = 'is_popular' in request.form
+                
+                # Only update slug if provided and changed
+                new_slug = request.form.get('slug')
+                if new_slug and new_slug != article.get('slug'):
+                    updated_article['slug'] = new_slug
+            
+            # Prepare files dict if image is uploaded
+            files = {}
+            if 'main_image' in request.files and request.files['main_image'].filename:
+                main_image = request.files['main_image']
+                files['image'] = (main_image.filename, main_image, main_image.content_type)
+            
+            # Make API request to update article
+            if files:
+                # Multipart request for file upload
+                update_response = requests.put(
+                    f"{settings.API_URL}/articles/{article_id}",
+                    data=updated_article,
+                    files=files,
+                    headers=headers,
+                    timeout=300  # 5 minutes timeout for large uploads
+                )
+            else:
+                # JSON request for data only
+                update_response = requests.put(
+                    f"{settings.API_URL}/articles/{article_id}",
+                    json=updated_article,
+                    headers=headers,
+                    timeout=60
+                )
+            
+            # Handle response
+            if update_response.status_code in [200, 201]:
+                flash('Article updated successfully', 'success')
+                
+                # Get the category slug for the redirect
+                category_slug = article.get('category', {}).get('slug', 'uncategorized')
+                article_slug = update_response.json().get('slug', article.get('slug'))
+                
+                # Redirect to the updated article
+                return redirect(url_for('article.article', 
+                                       article_category=category_slug, 
+                                       article_id=article_slug))
+            else:
+                error_data = update_response.json() if update_response.content else {'detail': 'Unknown error'}
+                error_message = error_data.get('detail', 'Unknown error')
+                flash(f"Error updating article: {error_message}", "error")
+        
+        # Render the update form template
+        return render_template(
+            'article_update.html',
+            article=article,
+            categories=categories,
+            current_user = get_current_user(),
+            is_admin=(session.get('user_role') == 'admin')
+        )
+        
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'error')
+        return redirect(url_for('article.home'))
+    
+
+@article_blueprint.route('/archive/<article_id>', methods=['POST'])
+@token_required
+def archive_article(article_id):
+    """Archive an article by updating its status to 'archived'"""
+    try:
+        # Access token for authorization
+        access_token = session.get('access_token')
+        if not access_token:
+            return jsonify({
+                'success': False,
+                'message': 'Session expired'
+            }), 401
+        
+        try:
+            # Prepare headers with authorization
+            headers = {
+                'Authorization': f'Bearer {access_token}'
+            }
+            
+            # For archiving, we're just updating the status
+            data = {
+                'status': 'archived'
+            }
+            
+            # Make request to backend API
+            response = requests.put(
+                f"{settings.API_URL}/articles/{article_id}",
+                json=data,
+                headers=headers,
+                timeout=60
+            )
+            
+            # Handle the response
+            if response.status_code in [200, 201]:
+                print("Article successfully archived!")
+                return jsonify({
+                    'success': True,
+                    'message': 'Article successfully archived!'
+                }), 200
+            else:
+                error_data = response.json() if response.content else {'detail': 'Unknown error'}
+                error_message = error_data.get('detail', 'Unknown error')
+                print(f"Error archiving article: {error_message}")
+                return jsonify({
+                    'success': False,
+                    'message': f"Error archiving article: {error_message}"
+                }), response.status_code
+                
+        except requests.exceptions.RequestException as e:
+            error_message = f"Error connecting to API service: {str(e)}"
+            print(error_message)
+            return jsonify({
+                'success': False,
+                'message': error_message
+            }), 500
+        
+    except Exception as e:
+        error_message = f'Error archiving article: {str(e)}'
+        print(error_message)
+        return jsonify({
+            'success': False,
+            'message': error_message
         }), 500
