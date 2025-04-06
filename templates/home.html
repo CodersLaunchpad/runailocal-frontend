@@ -527,8 +527,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               </div>
               <button
                 class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-                data-article-id="{{ article._id }}"
-                onclick="bookmarkArticle('{{ article._id }}')"
+                data-article-id="{{ article.id }}"
+                onclick="bookmarkArticle('{{ article.id }}')"
                 title="Add to bookmark"
               >
                 <img
