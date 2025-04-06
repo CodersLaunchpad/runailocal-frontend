@@ -127,16 +127,17 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
               <div class="dy-category">{{ article.category.name }}</div>
             </div>
             <button
-              class="icon-button bookmark-btn"
-              data-article-id="{{ article.id }}"
-              onclick="bookmarkArticle('{{ article.id }}')"
-            >
-              <img
-                src="{{url_for('static', filename='icons/Save.svg')}}"
-                loading="lazy"
-                alt="add to bookmark"
-              />
-            </button>
+                          class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+                          data-article-id="{{ article.id }}"
+                          onclick="bookmarkArticle('{{ article.id }}')"
+                          title="Add to bookmark"
+                        >
+                          <img
+                            src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                            loading="lazy"
+                            alt="add to bookmark"
+                          />
+                        </button>
           </div>
           <a
             href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
@@ -217,4 +218,105 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
     class="body-bg"
   />
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  function bookmarkArticle(articleId) {
+    // Get all bookmark buttons for this article (there might be multiple on the page)
+    const bookmarkBtns = document.querySelectorAll(
+      `.icon-button.bookmark-btn[data-article-id="${articleId}"]`
+    );
+
+    // Check if any button has the active class - since we're using NodeList, we need to check individual elements
+    const firstButton = bookmarkBtns.length > 0 ? bookmarkBtns[0] : null;
+    const isBookmarked = firstButton
+      ? firstButton.classList.contains("active")
+      : false;
+
+    // Use different endpoints for adding vs removing bookmarks
+    const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
+
+    // Show loading state on the buttons
+    bookmarkBtns.forEach((btn) => {
+      // Store original image for later
+      const originalImg = btn.querySelector("img").src;
+      btn.setAttribute("data-original-img", originalImg);
+
+      // Add loading state
+      btn.classList.add("loading");
+
+      // Disable the button during the request
+      btn.disabled = true;
+    });
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ article_id: articleId }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to bookmark article");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Update UI based on bookmark status
+          bookmarkBtns.forEach((btn) => {
+            const imgElement = btn.querySelector("img");
+
+            if (data.action === "added") {
+              // Update to saved/filled icon
+              btn.classList.add("active");
+              imgElement.src = "/static/icons/saved.svg";
+
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article saved to bookmarks");
+              }
+            } else {
+              // Update to unsaved/outline icon
+              btn.classList.remove("active");
+              imgElement.src = "/static/icons/save.svg";
+
+              // Show a brief feedback message if the function exists
+              if (typeof showToast === "function") {
+                showToast("Article removed from bookmarks");
+              }
+            }
+          });
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message to user if the function exists
+        if (typeof showToast === "function") {
+          showToast(`Error: ${error.message}`, "error");
+        }
+
+        // Restore original button state
+        bookmarkBtns.forEach((btn) => {
+          if (btn.hasAttribute("data-original-img")) {
+            btn.querySelector("img").src =
+              btn.getAttribute("data-original-img");
+          }
+        });
+      })
+      .finally(() => {
+        // Remove loading state and re-enable buttons
+        bookmarkBtns.forEach((btn) => {
+          btn.classList.remove("loading");
+          btn.disabled = false;
+        });
+      });
+  }
+</script>
 {% endblock %}
