@@ -202,8 +202,67 @@ def settings_page():
 
 @user_blueprint.route('/update_settings', methods=['POST'])
 def update_settings():
-    # This route is handled by the settings route, but we're adding it
-    # for consistency with the form action in the template
+    # Get form data
+    form_data = request.form
+    
+    # Initialize an empty data dictionary for the API request
+    update_data = {}
+    
+    # Add non-empty fields to the update_data
+    if form_data.get('username'):
+        update_data['username'] = form_data.get('username')
+    
+    if form_data.get('email'):
+        update_data['email'] = form_data.get('email')
+    
+    if form_data.get('first_name'):
+        update_data['first_name'] = form_data.get('first_name')
+    
+    if form_data.get('last_name'):
+        update_data['last_name'] = form_data.get('last_name')
+    
+    # Handle user_details if needed (this will depend on your form structure)
+    # Example: If you have fields like user_details_field1, user_details_field2
+    user_details = {}
+    for key, value in form_data.items():
+        if key.startswith('user_details_') and value:
+            detail_key = key.replace('user_details_', '')
+            user_details[detail_key] = value
+    
+    if user_details:
+        update_data['user_details'] = user_details
+    
+    # Only make the API call if there's data to update
+    if update_data:
+        try:
+            # Get the user's access token (depends on how you store it)
+            access_token = session.get('access_token')
+            
+            if not access_token:
+                flash('You must be logged in to update settings', 'error')
+                return redirect(url_for('user.settings_page'))
+            
+            # Make API request
+            headers = {
+                'Authorization': f'Bearer {access_token}',
+                'Content-Type': 'application/json'
+            }
+            
+            response = requests.put(
+                f"{settings.API_URL}/users/me",
+                headers=headers,
+                json=update_data
+            )
+            
+            if response.status_code == 200:
+                flash('Settings updated successfully', 'success')
+            else:
+                error_detail = response.json().get('detail', 'Unknown error')
+                flash(f'Failed to update settings: {error_detail}', 'error')
+        
+        except Exception as e:
+            flash(f'An error occurred: {str(e)}', 'error')
+    
     return redirect(url_for('user.settings_page'))
 
 @user_blueprint.route('/writers')

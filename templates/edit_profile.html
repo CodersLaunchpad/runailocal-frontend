@@ -1,9 +1,9 @@
 {% extends "layout/base.html" %} {% block title %}Account Settings - RunAI
 Local{% endblock %} {% block head %} {{ super() }}
 <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
-    />
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
+/>
 <style>
   /* Custom styles for image upload and cropper */
   .image-upload-container {
@@ -161,7 +161,7 @@ Local{% endblock %} {% block head %} {{ super() }}
               <input
                 class="comment-input w-input"
                 maxlength="256"
-                name="First-Name"
+                name="first_name"
                 data-name="First Name"
                 placeholder="First Name"
                 type="text"
@@ -178,7 +178,7 @@ Local{% endblock %} {% block head %} {{ super() }}
               <input
                 class="comment-input w-input"
                 maxlength="256"
-                name="Last-Name"
+                name="last_name"
                 data-name="Last Name"
                 placeholder="Last Name"
                 type="text"
@@ -198,7 +198,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <input
               class="comment-input w-input"
               maxlength="256"
-              name="Username"
+              name="username"
               data-name="Username"
               placeholder="Username"
               type="text"
@@ -208,7 +208,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <!-- This span will show the username availability status -->
             <span
               id="username-status"
-              style="font-size: 0.9em; margin-left: 8px; white-space: nowrap;"
+              style="font-size: 0.9em; margin-left: 8px; white-space: nowrap"
             ></span>
           </div>
 
@@ -223,7 +223,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <input
               class="comment-input w-input"
               maxlength="256"
-              name="Email"
+              name="email"
               data-name="Email"
               placeholder="Email"
               type="email"
@@ -233,7 +233,7 @@ Local{% endblock %} {% block head %} {{ super() }}
             <!-- This span will show the email availability status -->
             <span
               id="email-status"
-              style="font-size: 0.9em; margin-left: 8px; white-space: nowrap;"
+              style="font-size: 0.9em; margin-left: 8px; white-space: nowrap"
             ></span>
           </div>
 
@@ -451,24 +451,24 @@ Local{% endblock %} {% block head %} {{ super() }}
 </script>
 <script>
   function toggleButtonState(button, isLoading, loadingText) {
-        if (isLoading) {
-          button.disabled = true;
-          button.dataset.originalText = button.value;
-          button.value = loadingText || "Please wait...";
-        } else {
-          button.disabled = false;
-          button.value = button.dataset.originalText || "Register";
-        }
-      }
+    if (isLoading) {
+      button.disabled = true;
+      button.dataset.originalText = button.value;
+      button.value = loadingText || "Please wait...";
+    } else {
+      button.disabled = false;
+      button.value = button.dataset.originalText || "Register";
+    }
+  }
 
-      // Debounce function to limit the rate of API calls on keyup events
-      function debounce(func, wait) {
-        let timeout;
-        return function (...args) {
-          clearTimeout(timeout);
-          timeout = setTimeout(() => func.apply(this, args), wait);
-        };
-      }
+  // Debounce function to limit the rate of API calls on keyup events
+  function debounce(func, wait) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+  }
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("settings-form");
     if (!form) return;
@@ -624,14 +624,13 @@ Local{% endblock %} {% block head %} {{ super() }}
         .then((response) => response.json())
         .then((data) => {
           if (checkType === "username" && value != "{{user.username}}") {
-          statusElem.textContent = data.message;
-          statusElem.style.color = data.available ? "green" : "red";
-          }
-          else if (checkType === "useremail" && value != "{{user.email}}") {
-          statusElem.textContent = data.message;
-          statusElem.style.color = data.available ? "green" : "red";
+            statusElem.textContent = data.message;
+            statusElem.style.color = data.available ? "green" : "red";
+          } else if (checkType === "useremail" && value != "{{user.email}}") {
+            statusElem.textContent = data.message;
+            statusElem.style.color = data.available ? "green" : "red";
           } else {
-            statusElem.textContent = '';
+            statusElem.textContent = "";
           }
         })
         .catch((err) => {
