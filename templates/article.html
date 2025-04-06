@@ -200,7 +200,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         <div class="dy-category">{{ article.category.name }}</div>
       </a>
       <h2 class="featured-post-title">
-        {{ article.name|default('') }} {{ article.name|default('') }}
+        {{ article.name|default('') }}
       </h2>
       <div class="flex sp-between">
         <div class="flex y-center gap-12">
@@ -257,6 +257,41 @@ Local{% endblock %} {% block head %} {{ super() }}
                 alt="Share the article"
               />
             </button>
+            {% if current_user and current_user.id == article.author.id %}
+            <div class="comment-actions">
+              <button class="icon-button more-button" onclick="toggleArticleActions(this)">
+                <img
+                  src="{{url_for('static', filename='icons/more.svg')}}"
+                  loading="lazy"
+                  alt="More options"
+                />
+              </button>
+              <div class="comment-actions-dropdown">
+                <a
+                  href="{{ url_for('article.update_article', article_id=article.id) }}"
+                  class="action-button edit-button"
+                >
+                  <img
+                    src="{{url_for('static', filename='icons/edit.svg')}}"
+                    loading="lazy"
+                    alt="Edit"
+                  />
+                  <span>Update Article</span>
+                </a>
+                <button
+                  class="action-button delete-button"
+                  onclick="archiveArticle('{{ article.id }}')"
+                >
+                  <img
+                    src="{{url_for('static', filename='icons/bin.svg')}}"
+                    loading="lazy"
+                    alt="Archive"
+                  />
+                  <span>Archive Article</span>
+                </button>
+              </div>
+            </div>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -331,8 +366,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     </div>
   </div>
 </section>
-
-{% from "components/comments.html" import comments_section %} {{
+ {%from "components/article/comments.html" import comments_section%} {{
 comments_section(comments, article, current_user) }} {% if related_articles and
 related_articles|length > 0 %}
 <div class="similar-article-section">
@@ -676,6 +710,83 @@ related_articles|length > 0 %}
         likeBtn.disabled = false;
       });
   }
+
+  // Add this to your existing scripts section
+
+  function toggleArticleActions(button) {
+    // Close all other dropdowns first
+    document
+      .querySelectorAll(".comment-actions-dropdown")
+      .forEach((dropdown) => {
+        if (dropdown !== button.nextElementSibling) {
+          dropdown.classList.remove("active");
+        }
+      });
+
+    // Toggle current dropdown
+    const dropdown = button.nextElementSibling;
+    dropdown.classList.toggle("active");
+  }
+
+  function archiveArticle(articleId) {
+    if (
+      !confirm(
+        "Are you sure you want to archive this article? It will no longer be visible to readers."
+      )
+    ) {
+      return;
+    }
+
+    fetch(`/article/archive/${articleId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to archive article");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Show success message
+          if (typeof showToast === "function") {
+            showToast("Article archived successfully");
+          }
+
+          // Redirect to author's dashboard or articles list
+          window.location.href = "/dashboard/articles";
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message
+        if (typeof showToast === "function") {
+          showToast(`Error: ${error.message}`, "error");
+        } else {
+          alert(`Error: ${error.message}`);
+        }
+      });
+  }
+
+  // Include in the document click event handler that's already used for comments
+  // If you don't have this already, add the following:
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".comment-actions")) {
+      document
+        .querySelectorAll(".comment-actions-dropdown")
+        .forEach((dropdown) => {
+          dropdown.classList.remove("active");
+        });
+    }
+  });
 
   function toggleFollow(authorId) {
     // Get the follow button for this author
