@@ -1035,26 +1035,16 @@ def update_article(article_id):
             files = {}
             if 'main_image' in request.files and request.files['main_image'].filename:
                 main_image = request.files['main_image']
-                files['image'] = (main_image.filename, main_image, main_image.content_type)
+                files['image_file'] = (main_image.filename, main_image, main_image.content_type)
+            print("files['image_file'] ", files['image_file'])
             
-            # Make API request to update article
-            if files:
-                # Multipart request for file upload
-                update_response = requests.put(
-                    f"{settings.API_URL}/articles/{article_id}",
-                    data=updated_article,
-                    files=files,
-                    headers=headers,
-                    timeout=300  # 5 minutes timeout for large uploads
-                )
-            else:
-                # JSON request for data only
-                update_response = requests.put(
-                    f"{settings.API_URL}/articles/{article_id}",
-                    json=updated_article,
-                    headers=headers,
-                    timeout=60
-                )
+            update_response = requests.put(
+                f"{settings.API_URL}/articles/{article_id}",
+                data=updated_article,
+                files=files,  # This will be an empty dict if no files
+                headers=headers,
+                timeout=300  # 5 minutes timeout for large uploads
+            )
             
             # Handle response
             if update_response.status_code in [200, 201]:
@@ -1085,7 +1075,6 @@ def update_article(article_id):
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
         return redirect(url_for('article.home'))
-    
 
 @article_blueprint.route('/archive/<article_id>', methods=['POST'])
 @token_required
