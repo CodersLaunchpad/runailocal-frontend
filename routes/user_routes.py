@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash, current_app
 from .auth_routes import token_required
 from models import data_store
 from utils import is_logged_in, get_current_user
@@ -104,7 +104,7 @@ def author(author_id):
         
         # Make second API call to get author's published articles
         articles_response = requests.get(
-            f"{settings.API_URL}/articles/?author={author_id}&published_only=true", 
+            f"{settings.API_URL}/articles/?author={author_id}&article_status=published", 
             headers=headers
         )
         
@@ -265,13 +265,119 @@ def update_settings():
     
     return redirect(url_for('user.settings_page'))
 
+
 @user_blueprint.route('/writers')
 def writers():
-    # Get users who have written articles
-    # Since we're not relying on data_store for user info, we'll just use a default list
-    try:
-        writers = data_store.users
-    except (AttributeError, TypeError):
-        writers = []
+    # Get search query from URL parameter
+    query = request.args.get('q', '')
     
-    return render_template('writers.html', writers=writers, current_user=get_current_user())
+    # Pagination parameters
+    skip = int(request.args.get('skip', 0))
+    limit = int(request.args.get('limit', 10))
+    
+    # Initialize users and filters
+    users = []
+    suggested_users = []
+    trending_users = []
+    filters = {}
+    
+    # Process filters from request arguments
+    if 'location' in request.args and request.args.get('location'):
+        filters['location'] = request.args.get('location')
+    
+    if 'expertise' in request.args and request.args.get('expertise'):
+        filters['expertise'] = request.args.get('expertise')
+    
+    if 'verified' in request.args:
+        filters['verified'] = True
+    
+    if 'contributors' in request.args:
+        filters['contributors'] = True
+    
+    if 'researchers' in request.args:
+        filters['researchers'] = True
+    
+    
+    # Get access token if user is logged in
+    access_token = session.get('access_token')
+    
+    # Prepare headers with access token if available
+    headers = {}
+    if access_token:
+        headers['Authorization'] = f'Bearer {access_token}'
+    
+    # If there's a search query, fetch matching users from API
+    if query:
+        try:
+            # Build parameters for API request
+            params = {
+                'query': query,
+                'skip': skip,
+                'limit': limit
+            }
+            
+            # Add filters to params if any
+            for key, value in filters.items():
+                params[key] = value
+            
+            # Make API request with headers
+            print('query: ', query)
+            response = requests.get(
+                f"{settings.API_URL}/search/users?query={query}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                response_data = response.json()
+                users = response_data.get('users', [])
+                total_users = response_data.get('total', 0)
+                
+                # Get suggested users from API
+                suggested_response = requests.get(
+                    f"{settings.API_URL}/search/users/suggested",
+                    params={'limit': 8},
+                    headers=headers
+                )
+                
+                if suggested_response.status_code == 200:
+                    suggested_users = suggested_response.json().get('users', [])
+            else:
+                # Handle API error
+                users = []
+                suggested_users = []
+                total_users = 0
+                
+        except requests.RequestException:
+            # Handle request exception
+            users = []
+            suggested_users = []
+            total_users = 0
+    else:
+        # If no query, fetch trending users from API
+        try:
+            trending_response = requests.get(
+                f"{settings.API_URL}/users/trending",
+                params={'limit': 12},
+                headers=headers
+            )
+            
+            if trending_response.status_code == 200:
+                trending_users = trending_response.json().get('users', [])
+            else:
+                trending_users = []
+                
+        except requests.RequestException:
+            trending_users = []
+    
+    # Get current user
+    current_user = get_current_user()
+    print('users:\n', users)
+    return render_template(
+        'user_search.html', 
+        query=query,
+        users=users, 
+        suggested_users=suggested_users,
+        trending_users=trending_users,
+        filters=filters,
+        current_user=current_user
+    )

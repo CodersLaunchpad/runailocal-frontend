@@ -1,0 +1,1291 @@
+{% extends "layout/base.html" %} {% block title %}Search Users: {{ query }} -
+RunAI Local{% endblock %} {% block head %} {{ super() }}
+<meta name="robots" content="noindex, follow" />
+<style>
+  .search-header {
+    background-color: var(--light-gray);
+    padding: 40px 0 30px;
+    margin-bottom: -30px;
+  }
+
+  .search-query {
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .search-form {
+    margin: 25px 0;
+    max-width: 600px;
+  }
+
+  .search-count {
+    color: var(--black-70);
+    margin-bottom: 20px;
+  }
+
+  .filter-options {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-button {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 6px 15px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-button:hover,
+  .filter-button.active {
+    background-color: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+
+  .user-results-container {
+    margin: 30px 0;
+  }
+
+  .user-result-card {
+    background-color: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    padding: 20px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .user-result-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .user-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 20px;
+    background-color: var(--light-gray);
+  }
+
+  .user-info {
+    flex: 1;
+  }
+
+  .user-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .user-name {
+    font-weight: 600;
+    font-size: 18px;
+    margin-bottom: 5px;
+    color: var(--dark-blue);
+  }
+
+  .user-username {
+    color: var(--black-70);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .user-bio {
+    color: var(--black-70);
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .user-meta {
+    display: flex;
+    gap: 15px;
+    font-size: 13px;
+    color: var(--black-50);
+  }
+
+  .user-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .user-meta-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+  }
+
+  .follow-btn {
+    background-color: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    min-width: 100px;
+    text-align: center;
+  }
+
+  .follow-btn.following {
+    background-color: #f5f5f5;
+    color: var(--black-70);
+    border: 1px solid #ddd;
+  }
+
+  .follow-btn:hover {
+    background-color: var(--dark-blue);
+  }
+
+  .follow-btn.following:hover {
+    background-color: #ffebee;
+    color: #f44336;
+    border-color: #ffcdd2;
+  }
+
+  .suggested-users {
+    margin-top: 30px;
+    margin-bottom: 40px;
+  }
+
+  .suggested-users-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: var(--dark-blue);
+  }
+
+  .suggested-users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+  }
+
+  .suggested-user-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .suggested-user-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 12px;
+  }
+
+  .suggested-user-name {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 3px;
+    color: var(--dark-blue);
+  }
+
+  .suggested-user-username {
+    color: var(--black-70);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .suggested-user-meta {
+    font-size: 13px;
+    color: var(--black-50);
+    margin-bottom: 12px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .empty-results {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: white;
+    border-radius: 16px;
+    margin: 30px 0;
+  }
+
+  .empty-results h3 {
+    font-size: 24px;
+    margin-bottom: 15px;
+    color: var(--dark-blue);
+  }
+
+  .empty-results p {
+    color: var(--black-70);
+    margin-bottom: 25px;
+  }
+
+  .suggested-searches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .suggested-search {
+    background-color: #f5f5f5;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: var(--dark-blue);
+    text-decoration: none;
+  }
+
+  .suggested-search:hover {
+    background-color: #e5e5e5;
+  }
+
+  .load-more-btn {
+    display: block;
+    width: 200px;
+    margin: 0 auto 50px;
+    padding: 12px 0;
+    text-align: center;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .load-more-btn:hover {
+    background-color: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+
+  .load-more-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .filter-dropdown {
+    position: relative;
+    display: inline-block;
+    margin-left: 15px;
+  }
+
+  .filter-dropdown-button {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 6px 15px 6px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .filter-dropdown-button:hover {
+    background-color: #f5f5f5;
+    border-color: #ccc;
+  }
+
+  .filter-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .filter-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 5px;
+    background-color: white;
+    min-width: 250px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    z-index: 100;
+    display: none;
+  }
+
+  .filter-dropdown-menu.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .filter-group {
+    margin-bottom: 15px;
+  }
+
+  .filter-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+    font-size: 14px;
+    color: var(--dark-blue);
+  }
+
+  .filter-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--black-70);
+    background-color: #fafafa;
+  }
+
+  .filter-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+
+  .filter-reset {
+    background: none;
+    border: none;
+    color: var(--black-50);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+
+  .filter-reset:hover {
+    background-color: #f5f5f5;
+    color: var(--black-70);
+  }
+
+  .filter-apply {
+    background-color: var(--blue);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .filter-apply:hover {
+    background-color: #0056b3;
+  }
+
+  .filter-checkbox-group {
+    margin-top: 5px;
+  }
+
+  .filter-checkbox-label {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: var(--black-70);
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .filter-checkbox {
+    margin-right: 8px;
+  }
+
+  .recent-searches {
+    background-color: white;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    padding: 15px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .recent-searches-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--dark-blue);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .clear-all {
+    font-size: 13px;
+    color: var(--blue);
+    cursor: pointer;
+    font-weight: normal;
+  }
+
+  .recent-searches-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .recent-search-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #f5f5f5;
+    padding: 5px 10px 5px 5px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--black-70);
+  }
+
+  .recent-search-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .recent-search-remove {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #eee;
+    color: var(--black-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+    margin-left: 3px;
+  }
+
+  .recent-search-remove:hover {
+    background-color: #ddd;
+    color: var(--black-70);
+  }
+
+  /* User badges for special accounts */
+  .verified-badge {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    background-color: var(--blue);
+    border-radius: 50%;
+    color: white;
+    font-size: 10px;
+    align-items: center;
+    justify-content: center;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  .expertise-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    background-color: #e1f5fe;
+    color: #0288d1;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="search-header">
+  <div class="container">
+    <h1>Search Users</h1>
+    {% if query %}
+    <h2>Results for: <span class="search-query">"{{ query }}"</span></h2>
+    {% endif %}
+
+    <!-- Search form -->
+    <div class="search-form">
+      <form action="{{ url_for('user.writers') }}" method="get">
+        <div class="search-bar">
+          <img
+            src="{{url_for('static', filename='icons/search.svg')}}"
+            loading="lazy"
+            width="24"
+            height="24"
+            alt="search"
+          />
+          <input
+            class="text-field w-input"
+            name="q"
+            placeholder="Search for users by name, username, or interests"
+            type="text"
+            value="{{ query }}"
+            autocomplete="off"
+          />
+          <button type="submit" class="icon-button primary">
+            <img
+              src="{{url_for('static', filename='icons/right-arrow-white.svg')}}"
+              loading="lazy"
+              width="24"
+              height="24"
+              alt="search"
+            />
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {% if query %}
+    <!-- Results count -->
+    <div class="search-count">
+      Found <strong>{{ users|length }}</strong> user{{ 's' if users|length != 1
+      else '' }}
+    </div>
+
+    <!-- Filter options -->
+    <div class="filter-options">
+      <button class="filter-button active" data-filter="all">All</button>
+      <button class="filter-button" data-filter="following">Following</button>
+      <button class="filter-button" data-filter="followers">Followers</button>
+      <button class="filter-button" data-filter="verified">Verified</button>
+      <button class="filter-button" data-filter="recent">Recently Joined</button>
+
+      <!-- Add advanced filter dropdown -->
+      <div class="filter-dropdown">
+        <button class="filter-dropdown-button" id="filter-dropdown-toggle">
+          <img
+            src="{{url_for('static', filename='icons/filter.svg')}}"
+            loading="lazy"
+            alt="filter"
+            class="filter-icon"
+          />
+          More Filters
+        </button>
+        <div class="filter-dropdown-menu" id="filter-dropdown-menu">
+          <form
+            id="advanced-filter-form"
+            action="{{ url_for('user.writers') }}"
+            method="get"
+          >
+            <!-- Hidden query field to maintain search query -->
+            <input type="hidden" name="q" value="{{ query }}" />
+
+            <div class="filter-group">
+              <label class="filter-label" for="location-filter">Location</label>
+              <select class="filter-select" id="location-filter" name="location">
+                <option value="">Any Location</option>
+                {% if filters and filters.location %}
+                <option value="{{ filters.location }}" selected>
+                  {{ filters.location }}
+                </option>
+                {% endif %}
+                <option value="united-states">United States</option>
+                <option value="canada">Canada</option>
+                <option value="united-kingdom">United Kingdom</option>
+                <option value="australia">Australia</option>
+                <option value="india">India</option>
+                <option value="germany">Germany</option>
+                <!-- Additional locations would be dynamically populated -->
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="expertise-filter"
+                >Expertise</label
+              >
+              <select
+                class="filter-select"
+                id="expertise-filter"
+                name="expertise"
+              >
+                <option value="">Any Expertise</option>
+                {% if filters and filters.expertise %}
+                <option value="{{ filters.expertise }}" selected>
+                  {{ filters.expertise }}
+                </option>
+                {% endif %}
+                <option value="ai-research">AI Research</option>
+                <option value="machine-learning">Machine Learning</option>
+                <option value="data-science">Data Science</option>
+                <option value="computer-vision">Computer Vision</option>
+                <option value="nlp">Natural Language Processing</option>
+                <option value="robotics">Robotics</option>
+                <!-- Additional expertise areas would be dynamically populated -->
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Account Type</label>
+              <div class="filter-checkbox-group">
+                <label class="filter-checkbox-label">
+                  <input
+                    type="checkbox"
+                    class="filter-checkbox"
+                    name="verified"
+                    value="1"
+                    {% if filters and filters.verified %}checked{% endif %}
+                  />
+                  Verified Accounts
+                </label>
+                <label class="filter-checkbox-label">
+                  <input
+                    type="checkbox"
+                    class="filter-checkbox"
+                    name="contributors"
+                    value="1"
+                    {% if filters and filters.contributors %}checked{% endif %}
+                  />
+                  Contributors
+                </label>
+                <label class="filter-checkbox-label">
+                  <input
+                    type="checkbox"
+                    class="filter-checkbox"
+                    name="researchers"
+                    value="1"
+                    {% if filters and filters.researchers %}checked{% endif %}
+                  />
+                  Researchers
+                </label>
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <button type="button" class="filter-reset" id="reset-filters">
+                Reset
+              </button>
+              <button type="submit" class="filter-apply">Apply Filters</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- Recent searches - shown only when no query is active -->
+    <div class="recent-searches">
+      <div class="recent-searches-title">
+        Recent Searches
+        <span class="clear-all" id="clear-all-searches">Clear All</span>
+      </div>
+      <div class="recent-searches-list" id="recent-searches-list">
+        <!-- This list will be populated by JavaScript -->
+        <div class="recent-search-item">
+          <img
+            src="{{url_for('static', filename='images/default-avatar.png')}}"
+            alt="User"
+            class="recent-search-avatar"
+          />
+          <span>johndoe</span>
+          <span class="recent-search-remove">&times;</span>
+        </div>
+        <div class="recent-search-item">
+          <img
+            src="{{url_for('static', filename='images/default-avatar.png')}}"
+            alt="User"
+            class="recent-search-avatar"
+          />
+          <span>ai_researcher</span>
+          <span class="recent-search-remove">&times;</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container">
+    {% if query %}
+      {% if users and users|length > 0 %}
+      <div class="user-results-container" id="user-results-container">
+        {% for user in users %}
+        <a href="/user/{{user.username}}" class="user-result-card" data-user-type="{{ user.role|default('standard') }}" 
+             data-following="{{ user.is_following|default(false)|lower }}"
+             data-follower="{{ user.is_follower|default(false)|lower }}">
+          <img
+            src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+            alt="{{ user.username }}"
+            class="user-avatar"
+          />
+          <div class="user-info">
+            <div class="user-info-header">
+              <div>
+                <div class="user-name">
+                  {{ user.first_name + ' ' + user.last_name }}
+                  {% if user.is_verified %}
+                  <span class="verified-badge" title="Verified Account">✓</span>
+                  {% endif %}
+                  {% if user.expertise %}
+                  <span class="expertise-tag">{{ user.expertise }}</span>
+                  {% endif %}
+                </div>
+                <div class="user-username">@{{ user.username }}</div>
+              </div>
+              <button
+                class="follow-btn {{ 'following' if user.is_following else '' }}"
+                data-user-id="{{ user.id }}"
+                onclick="toggleFollow('{{ user.id }}', this)"
+              >
+                {{ 'Following' if user.is_following else 'Follow' }}
+              </button>
+            </div>
+            {% if user.bio %}
+            <div class="user-bio">
+              {{ user.bio }}
+            </div>
+            {% endif %}
+            <div class="user-meta">
+              <!-- <div class="user-meta-item">
+                <img
+                  src="{{url_for('static', filename='icons/users.svg')}}"
+                  alt="Followers"
+                  class="user-meta-icon"
+                />
+                <span>{{ user.followers_count|default(0) }} Followers</span>
+              </div>
+              <div class="user-meta-item">
+                <img
+                  src="{{url_for('static', filename='icons/document.svg')}}"
+                  alt="Articles"
+                  class="user-meta-icon"
+                />
+                <span>{{ user.articles_count|default(0) }} Articles</span>
+              </div> -->
+              {% if user.location %}
+              <div class="user-meta-item">
+                <img
+                  src="{{url_for('static', filename='icons/location.svg')}}"
+                  alt="Location"
+                  class="user-meta-icon"
+                />
+                <span>{{ user.location }}</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+  
+      <!-- Load more button (for pagination if needed) -->
+      {% if total and total > users|length %}
+      <button id="load-more-btn" class="load-more-btn">Load More Users</button>
+      {% endif %}
+  
+      {% else %}
+      <!-- Empty state when no results found -->
+      <div class="empty-results">
+        <h3>No users found for "{{ query }}"</h3>
+        <p>Try checking your spelling or using different keywords.</p>
+  
+        <div class="suggested-searches">
+          <strong>Popular searches:</strong>
+          <a href="{{ url_for('user.writers', q='data scientist') }}" class="suggested-search">Data Scientists</a>
+          <a href="{{ url_for('user.writers', q='researcher') }}" class="suggested-search">Researchers</a>
+          <a href="{{ url_for('user.writers', q='ai engineer') }}" class="suggested-search">AI Engineers</a>
+          <a href="{{ url_for('user.writers', q='developer') }}" class="suggested-search">Developers</a>
+        </div>
+      </div>
+      {% endif %}
+  
+      <!-- Suggested users section (shown even when no results are found) -->
+      {% if suggested_users %} 
+      <div class="suggested-users">
+        <h3 class="suggested-users-title">Suggested Users</h3>
+        <div class="suggested-users-grid">
+          {% for user in suggested_users %}
+          <div class="suggested-user-card">
+            <img
+              src="{{ url_for('static', filename='images/' + user.profile_file.slug) if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
+              alt="{{ user.username }}"
+              class="suggested-user-avatar"
+            />
+            <div class="suggested-user-name">
+              {{ user.first_name + ' ' + user.last_name }}
+              {% if user.is_verified %}
+              <span class="verified-badge" title="Verified Account">✓</span>
+              {% endif %}
+            </div>
+            <div class="suggested-user-username">@{{ user.username }}</div>
+            <div class="suggested-user-meta">
+              <span>{{ user.followers_count|default(0) }} Followers</span>
+            </div>
+            <button
+              class="follow-btn {{ 'following' if user.is_following else '' }}"
+              data-user-id="{{ user.id }}"
+              onclick="toggleFollow('{{ user.id }}', this)"
+            >
+              {{ 'Following' if user.is_following else 'Follow' }}
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+  
+    {% else %}
+      <!-- If no search query, show trending users -->
+      <div class="suggested-users">
+        <h3 class="suggested-users-title">Trending Users</h3>
+        <div class="suggested-users-grid">
+          {% for user in trending_users %}
+          <div class="suggested-user-card">
+            <img
+              src="{{ url_for('static', filename='images/' + user.profile_file.slug) if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
+              alt="{{ user.username }}"
+              class="suggested-user-avatar"
+            />
+            <div class="suggested-user-name">
+              {{ user.first_name + ' ' + user.last_name }}
+              {% if user.is_verified %}
+              <span class="verified-badge" title="Verified Account">✓</span>
+              {% endif %}
+            </div>
+            <div class="suggested-user-username">@{{ user.username }}</div>
+            <div class="suggested-user-meta">
+              <span>{{ user.followers_count|default(0) }} Followers</span>
+            </div>
+            <button
+              class="follow-btn {{ 'following' if user.is_following else '' }}"
+              data-user-id="{{ user.id }}"
+              onclick="toggleFollow('{{ user.id }}', this)"
+            >
+              {{ 'Following' if user.is_following else 'Follow' }}
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Filter functionality
+    const filterButtons = document.querySelectorAll(".filter-button");
+    const userCards = document.querySelectorAll(".user-result-card");
+
+    // Show initial 10 results, hide rest
+    const INITIAL_RESULTS = 10;
+    const loadMoreBtn = document.getElementById("load-more-btn");
+    let visibleResults = INITIAL_RESULTS;
+
+    function updateVisibility() {
+      const activeFilter = document
+        .querySelector(".filter-button.active")
+        .getAttribute("data-filter");
+
+      let filteredCards = Array.from(userCards);
+
+      // Apply specific filters
+      if (activeFilter !== "all") {
+        switch (activeFilter) {
+          case "following":
+            filteredCards = filteredCards.filter(
+              (card) => card.getAttribute("data-following") === "true"
+            );
+            break;
+          case "followers":
+            filteredCards = filteredCards.filter(
+              (card) => card.getAttribute("data-follower") === "true"
+            );
+            break;
+          case "verified":
+            filteredCards = filteredCards.filter((card) =>
+              card.querySelector(".verified-badge")
+            );
+            break;
+          case "recent":
+            // Sort by join date - this would need actual data to work properly
+            // For demo purposes, we'll just use the existing order
+            break;
+        }
+      }
+
+      // Apply pagination
+      filteredCards.forEach((card, index) => {
+        card.style.display = index < visibleResults ? "flex" : "none";
+      });
+
+      // Hide "Load More" button if all filtered results are visible
+      if (loadMoreBtn) {
+        loadMoreBtn.style.display =
+          filteredCards.length > visibleResults ? "block" : "none";
+      }
+
+      // Update results count
+      const countDisplay = document.querySelector(".search-count strong");
+      if (countDisplay) {
+        countDisplay.textContent = filteredCards.length;
+      }
+
+      // Show empty state if no results after filtering
+      const resultsContainer = document.getElementById("user-results-container");
+      const emptyState = document.querySelector(".empty-results");
+
+      if (filteredCards.length === 0 && !emptyState) {
+        if (resultsContainer) {
+          const emptyResult = document.createElement("div");
+          emptyResult.className = "empty-results";
+          emptyResult.innerHTML = `
+            <h3>No users found for this filter</h3>
+            <p>Try another filter or search term.</p>
+          `;
+          resultsContainer.parentNode.insertBefore(
+            emptyResult,
+            resultsContainer.nextSibling
+          );
+        }
+      } else if (filteredCards.length > 0 && emptyState) {
+        emptyState.remove();
+      }
+    }
+
+    // Initialize filter buttons
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", function () {
+        // Remove active class from all buttons
+        filterButtons.forEach((btn) => btn.classList.remove("active"));
+
+        // Add active class to clicked button
+        this.classList.add("active");
+
+        // Reset visible count on filter change
+        visibleResults = INITIAL_RESULTS;
+
+        // Update visibility based on the new filter
+        updateVisibility();
+      });
+    });
+
+    // Load more functionality
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", function () {
+        // Add loading state
+        this.classList.add("loading");
+        this.innerHTML = '<span class="spinner"></span> Loading...';
+
+        // Simulate loading delay
+        setTimeout(() => {
+          // Show more results
+          visibleResults += 10;
+          updateVisibility();
+
+          // Remove loading state
+          this.classList.remove("loading");
+          this.textContent = "Load More Users";
+        }, 500);
+      });
+    }
+
+    // Initialize visibility
+    updateVisibility();
+
+    // Advanced filter dropdown
+    const filterDropdownButton = document.getElementById("filter-dropdown-toggle");
+    const filterDropdownMenu = document.getElementById("filter-dropdown-menu");
+    const resetFiltersButton = document.getElementById("reset-filters");
+    const advancedFilterForm = document.getElementById("advanced-filter-form");
+
+    // Toggle dropdown visibility
+    if (filterDropdownButton && filterDropdownMenu) {
+      filterDropdownButton.addEventListener("click", function (e) {
+        e.stopPropagation();
+        filterDropdownMenu.classList.toggle("show");
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", function (e) {
+        if (
+          filterDropdownMenu &&
+          !filterDropdownMenu.contains(e.target) &&
+          e.target !== filterDropdownButton
+        ) {
+          filterDropdownMenu.classList.remove("show");
+        }
+      });
+    }
+
+    // Reset filters
+    if (resetFiltersButton && advancedFilterForm) {
+      resetFiltersButton.addEventListener("click", function () {
+        const selects = advancedFilterForm.querySelectorAll("select");
+        const checkboxes = advancedFilterForm.querySelectorAll(
+          'input[type="checkbox"]'
+        );
+
+        selects.forEach((select) => (select.value = ""));
+        checkboxes.forEach((checkbox) => (checkbox.checked = false));
+      });
+    }
+
+    // Recent searches functionality
+    const recentSearchesList = document.getElementById("recent-searches-list");
+    const clearAllSearchesBtn = document.getElementById("clear-all-searches");
+
+    // Get recent searches from localStorage
+    function getRecentSearches() {
+      const searches = localStorage.getItem("recentUserSearches");
+      return searches ? JSON.parse(searches) : [];
+    }
+
+    // Save a search to localStorage
+    function saveSearch(search) {
+      let searches = getRecentSearches();
+      
+      // Check if search already exists (prevent duplicates)
+      const existingIndex = searches.findIndex(s => s.username === search.username);
+      if (existingIndex !== -1) {
+        // Remove existing entry
+        searches.splice(existingIndex, 1);
+      }
+      
+      // Add to beginning of array (most recent first)
+      searches.unshift(search);
+      
+      // Limit to 10 recent searches
+      searches = searches.slice(0, 10);
+      
+      localStorage.setItem("recentUserSearches", JSON.stringify(searches));
+    }
+
+    // Remove a search from localStorage
+    function removeSearch(username) {
+      let searches = getRecentSearches();
+      searches = searches.filter((search) => search.username !== username);
+      localStorage.setItem("recentUserSearches", JSON.stringify(searches));
+    }
+
+    // Clear all searches
+    function clearAllSearches() {
+      localStorage.removeItem("recentUserSearches");
+      renderRecentSearches();
+    }
+
+    // Render recent searches in the UI
+    function renderRecentSearches() {
+      if (!recentSearchesList) return;
+
+      const searches = getRecentSearches();
+      recentSearchesList.innerHTML = "";
+
+      if (searches.length === 0) {
+        recentSearchesList.innerHTML =
+          "<p>No recent searches</p>";
+        return;
+      }
+
+      searches.forEach((search) => {
+        const searchItem = document.createElement("div");
+        searchItem.className = "recent-search-item";
+        searchItem.innerHTML = `
+          <img src="${search.avatar || "/static/images/default-avatar.png"}" alt="${
+          search.username
+        }" class="recent-search-avatar">
+          <span>${search.username}</span>
+          <span class="recent-search-remove" data-username="${
+            search.username
+          }">&times;</span>
+        `;
+
+        // Make the item clickable to repeat the search
+        searchItem.addEventListener("click", function (e) {
+          // Don't trigger if clicking the remove button
+          if (!e.target.classList.contains("recent-search-remove")) {
+            window.location.href = `/user/search?q=${search.username}`;
+          }
+        });
+
+        recentSearchesList.appendChild(searchItem);
+      });
+
+      // Add remove handlers
+      document.querySelectorAll(".recent-search-remove").forEach((btn) => {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const username = this.getAttribute("data-username");
+          removeSearch(username);
+          renderRecentSearches();
+        });
+      });
+    }
+
+    // Clear all searches handler
+    if (clearAllSearchesBtn) {
+      clearAllSearchesBtn.addEventListener("click", clearAllSearches);
+    }
+
+    // Initial render of recent searches
+    renderRecentSearches();
+
+    // Auto-save current search to recent searches
+    const currentQuery = new URLSearchParams(window.location.search).get("q");
+    if (currentQuery) {
+      // Only save if there are results
+      const userResults = document.querySelectorAll(".user-result-card");
+      if (userResults.length > 0) {
+        // Get first user's details for the avatar
+        const firstUser = userResults[0];
+        const avatar = firstUser.querySelector(".user-avatar").src;
+        const username = firstUser.querySelector(".user-username").textContent.trim().substring(1); // Remove @ symbol
+        
+        saveSearch({
+          username: currentQuery,
+          avatar: avatar
+        });
+      }
+    }
+  });
+
+  // Follow/unfollow functionality
+  function toggleFollow(userId, button) {
+  // Add loading state
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = button.classList.contains("following") ? "Unfollowing..." : "Following...";
+
+  // Determine if user is currently following the author
+  const isFollowing = button.classList.contains("following");
+
+  // Choose the appropriate endpoint based on current follow status
+  const endpoint = isFollowing ? `/unfollow/${userId}` : `/follow/${userId}`;
+
+  fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "same-origin" // Include cookies for session-based auth
+  })
+    .then((response) => {
+      if (!response.ok) {
+        return response.json().then(data => {
+          throw new Error(data.message || "Failed to update follow status");
+        });
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (data.success) {
+        // Toggle button state
+        button.classList.toggle("following");
+        button.textContent = button.classList.contains("following") ? "Following" : "Follow";
+        
+        // Update follower count if displayed
+        const userCard = button.closest(".user-result-card") || button.closest(".suggested-user-card");
+        if (userCard) {
+          const followerCountEl = userCard.querySelector(".user-meta-item:first-child span");
+          if (followerCountEl && data.followers !== undefined) {
+            followerCountEl.textContent = `${data.followers} Followers`;
+          }
+        }
+        
+        // Show success message
+        showToast(`Successfully ${data.action} user`);
+      } else {
+        throw new Error(data.message || "Unknown error occurred");
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      // Revert button text to original state
+      button.textContent = originalText;
+      showToast(`Error: ${error.message}`, "error");
+    })
+    .finally(() => {
+      button.disabled = false;
+    });
+}
+
+  // Simple toast notification function
+  function showToast(message, type = "success") {
+    // Create toast container if it doesn't exist
+    let toastContainer = document.querySelector(".toast-container");
+    if (!toastContainer) {
+      toastContainer = document.createElement("div");
+      toastContainer.className = "toast-container";
+      toastContainer.style.position = "fixed";
+      toastContainer.style.bottom = "20px";
+      toastContainer.style.right = "20px";
+      toastContainer.style.zIndex = "9999";
+      document.body.appendChild(toastContainer);
+    }
+
+    // Create toast element
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.style.minWidth = "250px";
+    toast.style.marginTop = "10px";
+    toast.style.padding = "12px 16px";
+    toast.style.borderRadius = "8px";
+    toast.style.fontSize = "14px";
+    toast.style.fontWeight = "500";
+    toast.style.color = "white";
+    toast.style.backgroundColor = type === "success" ? "#4CAF50" : "#f44336";
+    toast.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.15)";
+    toast.style.animation = "toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards";
+    toast.textContent = message;
+
+    // Add animation styles if they don't exist
+    if (!document.getElementById("toast-styles")) {
+      const style = document.createElement("style");
+      style.id = "toast-styles";
+      style.textContent = `
+        @keyframes toast-in {
+          from { transform: translateY(100%); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes toast-out {
+          from { transform: translateY(0); opacity: 1; }
+          to { transform: translateY(20px); opacity: 0; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    // Add to container
+    toastContainer.appendChild(toast);
+
+    // Remove after animation completes
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  }
+</script>
+{% endblock %}
