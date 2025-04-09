@@ -1,7 +1,7 @@
 {% extends "layout/base.html" %} {% block title %}{{ article.name }} - RunAI
 Local{% endblock %} {% block head %} {{ super() }}
 <!-- Primary Meta Tags -->
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow" />
 <meta name="title" content="Draft - {{ article.name }} - RunAI Local" />
 
 <style>
@@ -11,7 +11,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     top: 0;
     left: 0;
     right: 0;
-    background-color: #000B36;
+    background-color: #000b36;
     color: #fff;
     padding: 16px;
     display: flex;
@@ -20,19 +20,19 @@ Local{% endblock %} {% block head %} {{ super() }}
     z-index: 1000;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   }
-  
+
   .publish-toast-content {
     display: flex;
     align-items: center;
     gap: 12px;
   }
-  
+
   .publish-toast-message {
     font-weight: 500;
   }
-  
+
   .publish-btn {
-    background-color: #05F;
+    background-color: #05f;
     color: white;
     border: none;
     border-radius: 8px;
@@ -41,20 +41,20 @@ Local{% endblock %} {% block head %} {{ super() }}
     cursor: pointer;
     transition: background-color 0.2s;
   }
-  
+
   .publish-btn:hover {
     background-color: #0047cc;
   }
-  
+
   .publish-btn.loading {
     opacity: 0.7;
     cursor: not-allowed;
   }
-  
+
   .publish-btn.loading:after {
     content: "...";
   }
-  
+
   .close-toast {
     background: none;
     border: none;
@@ -63,10 +63,67 @@ Local{% endblock %} {% block head %} {{ super() }}
     cursor: pointer;
     padding: 0 8px;
   }
-  
+
   /* Push content down when toast is visible */
   body.has-publish-toast .post-header-section {
     margin-top: 60px;
+  }
+
+  /* More button and dropdown styles */
+  .comment-actions {
+    position: relative;
+  }
+
+  .comment-actions-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    min-width: 200px;
+    z-index: 1000;
+    margin-top: 8px;
+  }
+
+  .comment-actions-dropdown.active {
+    display: block;
+  }
+
+  .action-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    gap: 8px;
+    color: #333;
+    transition: background-color 0.2s;
+  }
+
+  .action-button:hover {
+    background-color: #f5f5f5;
+  }
+
+  .action-button img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .action-button span {
+    font-size: 14px;
+  }
+
+  .delete-button {
+    color: #dc3545;
+  }
+
+  .delete-button:hover {
+    background-color: #fff5f5;
   }
 </style>
 
@@ -81,10 +138,18 @@ Local{% endblock %} {% block head %} {{ super() }}
       height="24"
       alt="Alert"
     />
-    <div class="publish-toast-message">Ready to share your article with the world?</div>
+    <div class="publish-toast-message">
+      Ready to share your article with the world?
+    </div>
   </div>
   <div class="publish-actions">
-    <button id="publish-btn" class="publish-btn" onclick="publishArticle('{{ article.id }}')">Publish Article</button>
+    <button
+      id="publish-btn"
+      class="publish-btn"
+      onclick="publishArticle('{{ article.id }}')"
+    >
+      Publish Article
+    </button>
     <button class="close-toast" onclick="closePublishToast()">&times;</button>
   </div>
 </div>
@@ -160,16 +225,16 @@ Local{% endblock %} {% block head %} {{ super() }}
             </div>
 
             <button
-            class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-            data-article-id="{{ article.id }}"
-            title="Save to bookmark"
-          >
-            <img
-              src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
-              loading="lazy"
-              alt="add to bookmark"
-            />
-          </button>
+              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+              data-article-id="{{ article.id }}"
+              title="Save to bookmark"
+            >
+              <img
+                src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
             <button
               class="icon-button"
               data-article-slug="{{ article.slug }}"
@@ -182,6 +247,44 @@ Local{% endblock %} {% block head %} {{ super() }}
                 alt="Share the article"
               />
             </button>
+            {% if current_user and current_user.id == article.author.id %}
+            <div class="comment-actions">
+              <button
+                class="icon-button more-button"
+                onclick="toggleArticleActions(this)"
+              >
+                <img
+                  src="{{url_for('static', filename='icons/more.svg')}}"
+                  loading="lazy"
+                  alt="More options"
+                />
+              </button>
+              <div class="comment-actions-dropdown">
+                <a
+                  href="{{ url_for('article.update_article', article_id=article.id) }}"
+                  class="action-button edit-button"
+                >
+                  <img
+                    src="{{url_for('static', filename='icons/edit.svg')}}"
+                    loading="lazy"
+                    alt="Edit"
+                  />
+                  <span>Update Article</span>
+                </a>
+                <button
+                  class="action-button delete-button"
+                  onclick="archiveArticle('{{ article.id }}')"
+                >
+                  <img
+                    src="{{url_for('static', filename='icons/bin.svg')}}"
+                    loading="lazy"
+                    alt="Archive"
+                  />
+                  <span>Archive Article</span>
+                </button>
+              </div>
+            </div>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -223,12 +326,7 @@ Local{% endblock %} {% block head %} {{ super() }}
           </div>
         </div>
       </a>
-      <button
-        class="primary-btn follow-btn"
-        disabled
-      >
-        Follow
-      </button>
+      <button class="primary-btn follow-btn" disabled>Follow</button>
     </div>
   </div>
 </div>
@@ -238,103 +336,107 @@ Local{% endblock %} {% block head %} {{ super() }}
     <div class="article-body w-richtext">{{ article.content|safe }}</div>
   </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
   // Add the "has-publish-toast" class to the body when the page loads
-  document.addEventListener("DOMContentLoaded", function() {
-    document.body.classList.add('has-publish-toast');
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.classList.add("has-publish-toast");
   });
-  
+
   // Function to close the publish toast
   function closePublishToast() {
-    const toast = document.getElementById('publish-toast');
-    toast.style.display = 'none';
-    document.body.classList.remove('has-publish-toast');
+    const toast = document.getElementById("publish-toast");
+    toast.style.display = "none";
+    document.body.classList.remove("has-publish-toast");
   }
-  
+
   // Function to publish the article
   function publishArticle(articleId) {
     // Show loading state
-    const publishBtn = document.getElementById('publish-btn');
-    publishBtn.classList.add('loading');
+    const publishBtn = document.getElementById("publish-btn");
+    publishBtn.classList.add("loading");
     publishBtn.disabled = true;
-    publishBtn.textContent = 'Publishing';
-    
+    publishBtn.textContent = "Publishing";
+
     // Make request to the publish endpoint
     fetch(`/publish-article/${articleId}`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
-      }
+        "Content-Type": "application/json",
+      },
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        // Show success message
-        showNotification(data.message, 'success');
-        
-        // Update UI to reflect published state
-        setTimeout(() => {
-          closePublishToast();
-          
-          // Optionally redirect to the published article or user profile
-          window.location.href = '/profile'; // Redirect to profile page
-        }, 2000);
-      } else {
-        // Show error message
-        showNotification(`Error: ${data.message}`, 'error');
-        
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Show success message
+          showNotification(data.message, "success");
+
+          // Update UI to reflect published state
+          setTimeout(() => {
+            closePublishToast();
+
+            // Optionally redirect to the published article or user profile
+            window.location.href = "/profile"; // Redirect to profile page
+          }, 2000);
+        } else {
+          // Show error message
+          showNotification(`Error: ${data.message}`, "error");
+
+          // Reset button state
+          publishBtn.classList.remove("loading");
+          publishBtn.disabled = false;
+          publishBtn.textContent = "Publish Article";
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        showNotification(
+          "Failed to submit article for publishing. Please try again.",
+          "error"
+        );
+
         // Reset button state
-        publishBtn.classList.remove('loading');
+        publishBtn.classList.remove("loading");
         publishBtn.disabled = false;
-        publishBtn.textContent = 'Publish Article';
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      showNotification('Failed to submit article for publishing. Please try again.', 'error');
-      
-      // Reset button state
-      publishBtn.classList.remove('loading');
-      publishBtn.disabled = false;
-      publishBtn.textContent = 'Publish Article';
-    });
+        publishBtn.textContent = "Publish Article";
+      });
   }
-  
+
   // Function to show notification
-  function showNotification(message, type = 'success') {
+  function showNotification(message, type = "success") {
     // Check if notification container exists, if not create it
-    let notificationContainer = document.querySelector('.notification-container');
-    
+    let notificationContainer = document.querySelector(
+      ".notification-container"
+    );
+
     if (!notificationContainer) {
-      notificationContainer = document.createElement('div');
-      notificationContainer.className = 'notification-container';
-      notificationContainer.style.position = 'fixed';
-      notificationContainer.style.top = '80px'; // Below the publish toast
-      notificationContainer.style.right = '20px';
-      notificationContainer.style.zIndex = '9999';
+      notificationContainer = document.createElement("div");
+      notificationContainer.className = "notification-container";
+      notificationContainer.style.position = "fixed";
+      notificationContainer.style.top = "80px"; // Below the publish toast
+      notificationContainer.style.right = "20px";
+      notificationContainer.style.zIndex = "9999";
       document.body.appendChild(notificationContainer);
     }
-    
+
     // Create notification element
-    const notification = document.createElement('div');
+    const notification = document.createElement("div");
     notification.className = `notification ${type}`;
-    notification.style.backgroundColor = type === 'success' ? '#4CAF50' : '#f44336';
-    notification.style.color = 'white';
-    notification.style.padding = '12px 16px';
-    notification.style.marginBottom = '10px';
-    notification.style.borderRadius = '8px';
-    notification.style.boxShadow = '0 2px 5px rgba(0,0,0,0.2)';
-    notification.style.minWidth = '250px';
-    notification.style.animation = 'fadeIn 0.3s, fadeOut 0.3s 2.7s forwards';
+    notification.style.backgroundColor =
+      type === "success" ? "#4CAF50" : "#f44336";
+    notification.style.color = "white";
+    notification.style.padding = "12px 16px";
+    notification.style.marginBottom = "10px";
+    notification.style.borderRadius = "8px";
+    notification.style.boxShadow = "0 2px 5px rgba(0,0,0,0.2)";
+    notification.style.minWidth = "250px";
+    notification.style.animation = "fadeIn 0.3s, fadeOut 0.3s 2.7s forwards";
     notification.textContent = message;
-    
+
     // Add animation styles if not already added
-    if (!document.getElementById('notification-styles')) {
-      const style = document.createElement('style');
-      style.id = 'notification-styles';
+    if (!document.getElementById("notification-styles")) {
+      const style = document.createElement("style");
+      style.id = "notification-styles";
       style.textContent = `
         @keyframes fadeIn {
           from { opacity: 0; transform: translateY(20px); }
@@ -347,14 +449,90 @@ Local{% endblock %} {% block head %} {{ super() }}
       `;
       document.head.appendChild(style);
     }
-    
+
     // Add to container
     notificationContainer.appendChild(notification);
-    
+
     // Remove after animation completes
     setTimeout(() => {
       notification.remove();
     }, 3000);
   }
+
+  // Function to toggle article actions dropdown
+  function toggleArticleActions(button) {
+    // Close all other dropdowns first
+    document
+      .querySelectorAll(".comment-actions-dropdown")
+      .forEach((dropdown) => {
+        if (dropdown !== button.nextElementSibling) {
+          dropdown.classList.remove("active");
+        }
+      });
+
+    // Toggle current dropdown
+    const dropdown = button.nextElementSibling;
+    dropdown.classList.toggle("active");
+  }
+
+  // Function to archive article
+  function archiveArticle(articleId) {
+    if (
+      !confirm(
+        "Are you sure you want to archive this article? It will no longer be visible to readers."
+      )
+    ) {
+      return;
+    }
+
+    fetch(`/article/archive/${articleId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to archive article");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Show success message
+          if (typeof showNotification === "function") {
+            showNotification("Article archived successfully");
+          }
+
+          // Redirect to author's dashboard or articles list
+          window.location.href = "/dashboard/articles";
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+
+        // Show error message
+        if (typeof showNotification === "function") {
+          showNotification(`Error: ${error.message}`, "error");
+        } else {
+          alert(`Error: ${error.message}`);
+        }
+      });
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".comment-actions")) {
+      document
+        .querySelectorAll(".comment-actions-dropdown")
+        .forEach((dropdown) => {
+          dropdown.classList.remove("active");
+        });
+    }
+  });
 </script>
 {% endblock %}

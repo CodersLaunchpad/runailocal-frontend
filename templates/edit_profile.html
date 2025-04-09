@@ -238,6 +238,43 @@ Local{% endblock %} {% block head %} {{ super() }}
             ></span>
           </div>
 
+          <!-- Bio field -->
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/user.svg') }}"
+              loading="lazy"
+              alt=""
+            />
+            <textarea
+              class="comment-input w-input"
+              name="bio"
+              data-name="Bio"
+              placeholder="Bio"
+              id="Bio"
+              style="min-height: 100px; resize: vertical"
+            >
+{{ user.bio or '' }}</textarea
+            >
+          </div>
+
+          <!-- Date of Birth field -->
+          <div class="general-input-wrap">
+            <img
+              src="{{ url_for('static', filename='icons/calendar.svg') }}"
+              loading="lazy"
+              alt=""
+            />
+            <input
+              class="comment-input w-input"
+              name="date_of_birth"
+              data-name="Date of Birth"
+              placeholder="Date of Birth"
+              type="date"
+              id="date_of_birth"
+              value="{{ user.date_of_birth or '' }}"
+            />
+          </div>
+
           <!-- Profile picture and crop -->
           <!-- Profile Picture Upload and Crop Section -->
           <div class="image-upload-container">
