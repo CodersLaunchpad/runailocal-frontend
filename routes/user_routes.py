@@ -202,68 +202,77 @@ def settings_page():
 
 @user_blueprint.route('/update_settings', methods=['POST'])
 def update_settings():
-    # Get form data
-    form_data = request.form
-    
-    # Initialize an empty data dictionary for the API request
-    update_data = {}
-    
-    # Add non-empty fields to the update_data
-    if form_data.get('username'):
-        update_data['username'] = form_data.get('username')
-    
-    if form_data.get('email'):
-        update_data['email'] = form_data.get('email')
-    
-    if form_data.get('first_name'):
-        update_data['first_name'] = form_data.get('first_name')
-    
-    if form_data.get('last_name'):
-        update_data['last_name'] = form_data.get('last_name')
-    
-    # Handle user_details if needed (this will depend on your form structure)
-    # Example: If you have fields like user_details_field1, user_details_field2
-    user_details = {}
-    for key, value in form_data.items():
-        if key.startswith('user_details_') and value:
-            detail_key = key.replace('user_details_', '')
-            user_details[detail_key] = value
-    
-    if user_details:
-        update_data['user_details'] = user_details
-    
-    # Only make the API call if there's data to update
-    if update_data:
-        try:
-            # Get the user's access token (depends on how you store it)
-            access_token = session.get('access_token')
+    try:
+        # Access token for authorization
+        access_token = session.get('access_token')
+        if not access_token:
+            flash('Your session has expired. Please log in again.', 'error')
+            return redirect(url_for('user.settings_page'))
+        
+        headers = {
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Initialize empty dict for updated fields
+        update_data = {}
+        
+        # Check each field and only add if it's provided
+        username = request.form.get('username')
+        if username:
+            update_data['username'] = username
             
-            if not access_token:
-                flash('You must be logged in to update settings', 'error')
-                return redirect(url_for('user.settings_page'))
+        email = request.form.get('email')
+        if email:
+            update_data['email'] = email
             
-            # Make API request
-            headers = {
-                'Authorization': f'Bearer {access_token}',
-                'Content-Type': 'application/json'
-            }
+        first_name = request.form.get('first_name')
+        if first_name:
+            update_data['first_name'] = first_name
             
-            response = requests.put(
+        last_name = request.form.get('last_name')
+        if last_name:
+            update_data['last_name'] = last_name
+            
+        bio = request.form.get('bio')
+        if bio:
+            update_data['bio'] = bio
+            
+        date_of_birth = request.form.get('date_of_birth')
+        if date_of_birth:
+            update_data['date_of_birth'] = date_of_birth
+        
+        # Prepare files dict only if profile picture is uploaded
+        files = {}
+        if 'profile_picture' in request.files and request.files['profile_picture'].filename:
+            profile_picture = request.files['profile_picture']
+            files['profile_picture'] = (profile_picture.filename, profile_picture, profile_picture.content_type)
+        
+        # Only make the API call if there are changes
+        if update_data or files:
+            update_response = requests.put(
                 f"{settings.API_URL}/users/me",
+                data=update_data,
+                files=files if files else None,  # Only include files if they exist
                 headers=headers,
-                json=update_data
+                timeout=300  # 5 minutes timeout for large uploads
             )
             
-            if response.status_code == 200:
-                flash('Settings updated successfully', 'success')
+            # Handle response
+            if update_response.status_code in [200, 201]:
+                flash('Profile updated successfully', 'success')
             else:
-                error_detail = response.json().get('detail', 'Unknown error')
-                flash(f'Failed to update settings: {error_detail}', 'error')
+                error_data = update_response.json() if update_response.content else {'detail': 'Unknown error'}
+                error_message = error_data.get('detail', 'Unknown error')
+                flash(f"Error updating profile: {error_message}", "error")
+        else:
+            flash('No changes were made to your profile', 'info')
         
-        except Exception as e:
-            flash(f'An error occurred: {str(e)}', 'error')
-    
-    return redirect(url_for('user.settings_page'))
+        return redirect(url_for('user.settings_page'))
+        
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'error')
+        print(f'Error: {str(e)}', 'error')
+        return redirect(url_for('user.settings_page'))
 
 
 @user_blueprint.route('/writers')
