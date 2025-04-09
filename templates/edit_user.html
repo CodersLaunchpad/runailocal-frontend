@@ -1,77 +1,564 @@
-{% extends "layout/base.html" %}
-{% block title %}Edit User - Admin Dashboard{% endblock %}
+{% extends "layout/base.html" %} {% block title %}Edit User - Admin Dashboard{%
+endblock %} {% from 'components/profile_image.html' import render_profile_image
+%} {% block head %} {{ super() }}
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"
+/>
+<style>
+  /* Custom styles for image upload and cropper */
+  .image-upload-container {
+    margin-bottom: 20px;
+  }
 
-{% block content %}
-<div class="container profile" style="margin-top: 20px; margin-bottom: 40px;">
-    <h1 class="section-heading">Edit User</h1>
-    
-    <div class="edit-user-form">
-        <form method="post" action="{{ url_for('admin.edit_user', user_id=user.id) }}">
-            <div class="form-section">
-                <h3>User Information</h3>
-                
-                <div class="user-header">
-                    <img src="{{ user.profile_picture }}" alt="{{ user.username }}" class="edit-user-avatar">
-                    <div class="user-meta">
-                        <h2>{{ user.username }}</h2>
-                        <p>User ID: {{ user.id }}</p>
-                    </div>
-                </div>
-                
-                <div class="general-input-wrap">
-                    <img src="{{url_for('static', filename='icons/Profile.svg')}}" loading="lazy" width="24" height="24" alt="" />
-                    <input class="text-field w-input" maxlength="256" name="username" placeholder="Username" type="text" id="username" value="{{ user.username }}" required>
-                </div>
-                
-                <div class="general-input-wrap">
-                    <img src="{{url_for('static', filename='icons/Message.svg')}}" loading="lazy" width="24" height="24" alt="" />
-                    <input class="text-field w-input" maxlength="256" name="email" placeholder="Email" type="email" id="email" value="{{ user.email }}" required>
-                </div>
-                
-                <div class="form-row">
-                    <div class="general-input-wrap">
-                        <img src="{{url_for('static', filename='icons/user.svg')}}" loading="lazy" width="24" height="24" alt="" />
-                        <input class="text-field w-input" maxlength="256" name="first_name" placeholder="First Name" type="text" id="first_name" value="{{ user.first_name }}">
-                    </div>
-                    
-                    <div class="general-input-wrap">
-                        <img src="{{url_for('static', filename='icons/user.svg')}}" loading="lazy" width="24" height="24" alt="" />
-                        <input class="text-field w-input" maxlength="256" name="last_name" placeholder="Last Name" type="text" id="last_name" value="{{ user.last_name }}">
-                    </div>
-                </div>
-                
-                <div class="general-input-wrap">
-                    <img src="{{url_for('static', filename='icons/Image.svg')}}" loading="lazy" width="24" height="24" alt="" />
-                    <input class="text-field w-input" maxlength="256" name="profile_picture" placeholder="Profile Picture URL" type="text" id="profile_picture" value="{{ user.profile_picture }}">
-                </div>
-                
-                <div class="general-input-wrap">
-                    <img src="{{url_for('static', filename='icons/user-check.svg')}}" loading="lazy" width="24" height="24" alt="" />
-                    <select class="text-field w-input" name="role" id="role" required>
-                        <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
-                        <option value="writer" {% if user.role == 'writer' %}selected{% endif %}>Writer</option>
-                        <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="form-actions">
-                <a href="{{ url_for('admin.admin_dashboard') }}" class="cancel-btn">Cancel</a>
-                <button type="submit" class="auth-primary-btn">Save Changes</button>
-            </div>
-        </form>
+  .image-preview {
+    max-width: 100%;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .cropper-container {
+    margin: 15px 0;
+    max-width: 100%;
+  }
+
+  /* Make sure the cropper is visible */
+  .cropper-container,
+  .cropper-wrap-box,
+  .cropper-canvas,
+  .cropper-drag-box,
+  .cropper-crop-box,
+  .cropper-face {
+    max-height: 400px !important;
+  }
+
+  .crop-btn {
+    background-color: #4285f4;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .img-container {
+    max-width: 100%;
+    max-height: 400px;
+    margin-bottom: 10px;
+  }
+
+  .img-container img {
+    display: block;
+    max-width: 100%;
+    max-height: 400px;
+  }
+
+  .upload-label {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #f1f1f1;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 5px;
+    font-weight: 600;
+  }
+
+  .upload-label:hover {
+    background-color: #e0e0e0;
+  }
+
+  .cropped-preview {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #4285f4;
+    display: none;
+    margin-top: 10px;
+  }
+
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 95%;
+    max-width: 800px;
+  }
+
+  .close-modal {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .close-modal:hover {
+    color: black;
+  }
+
+  .modal-buttons {
+    margin-top: 15px;
+    text-align: right;
+  }
+
+  .save-crop-btn,
+  .cancel-crop-btn {
+    padding: 8px 16px;
+    margin-left: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .save-crop-btn {
+    background-color: #05f;
+    color: white;
+  }
+
+  .cancel-crop-btn {
+    background-color: #f1f1f1;
+  }
+
+  .user-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .user-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin-right: 20px;
+    object-fit: cover;
+  }
+
+  .user-meta {
+    flex: 1;
+  }
+
+  .user-meta h2 {
+    margin: 0 0 5px 0;
+  }
+
+  .user-meta p {
+    margin: 0;
+    color: #666;
+  }
+
+  .form-section {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .form-section h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .cancel-btn {
+    padding: 10px 20px;
+    background-color: #f1f1f1;
+    color: #333;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+
+  .cancel-btn:hover {
+    background-color: #e0e0e0;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container profile" style="margin-top: 20px; margin-bottom: 40px">
+  <h1 class="section-heading">Edit User</h1>
+
+  <div class="user-header">
+    <img
+      src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+      alt="{{ user.username }}"
+      class="user-avatar"
+    />
+
+    <div class="user-meta">
+      <h2>{{ user.username }}</h2>
+      <p>User ID: {{ user.id }}</p>
+      <p>Role: {{ user.user_details.type }}</p>
     </div>
-</div>
-{% endblock %}
+  </div>
 
-{% block scripts %}
+  <form
+    id="edit-user-form"
+    method="post"
+    action="{{ url_for('admin.edit_user', user_id=user.id) }}"
+    class="w-form"
+    enctype="multipart/form-data"
+  >
+    <div class="form-section">
+      <h3>User Information</h3>
+
+      <div class="flex gap-12 wrap">
+        <div class="general-input-wrap">
+          <img
+            src="{{ url_for('static', filename='icons/user.svg') }}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="comment-input w-input"
+            maxlength="256"
+            name="first_name"
+            placeholder="First Name"
+            type="text"
+            value="{{ user.first_name }}"
+          />
+        </div>
+        <div class="general-input-wrap">
+          <img
+            src="{{ url_for('static', filename='icons/user.svg') }}"
+            width="24"
+            height="24"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="comment-input w-input"
+            maxlength="256"
+            name="last_name"
+            placeholder="Last Name"
+            type="text"
+            value="{{ user.last_name }}"
+          />
+        </div>
+      </div>
+
+      <div class="general-input-wrap">
+        <img
+          src="{{ url_for('static', filename='icons/at.svg') }}"
+          width="24"
+          height="24"
+          loading="lazy"
+          alt=""
+        />
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="username"
+          placeholder="Username"
+          type="text"
+          value="{{ user.username }}"
+          required
+        />
+      </div>
+
+      <div class="general-input-wrap">
+        <img
+          src="{{ url_for('static', filename='icons/envelope.svg') }}"
+          width="24"
+          height="24"
+          loading="lazy"
+          alt=""
+        />
+        <input
+          class="comment-input w-input"
+          maxlength="256"
+          name="email"
+          placeholder="Email"
+          type="email"
+          value="{{ user.email }}"
+          required
+        />
+      </div>
+
+      <div class="general-input-wrap">
+        <img
+          src="{{ url_for('static', filename='icons/user.svg') }}"
+          width="24"
+          height="24"
+          loading="lazy"
+          alt=""
+        />
+        <textarea
+          class="comment-input w-input"
+          name="bio"
+          placeholder="Bio"
+          style="min-height: 100px; resize: vertical"
+        >
+{{ user.bio or '' }}</textarea
+        >
+      </div>
+
+      <div class="general-input-wrap">
+        <img
+          src="{{ url_for('static', filename='icons/calendar.svg') }}"
+          width="24"
+          height="24"
+          loading="lazy"
+          alt=""
+        />
+        <input
+          class="comment-input w-input"
+          type="date"
+          name="date_of_birth"
+          value="{{ user.date_of_birth or '' }}"
+        />
+      </div>
+
+      <!-- Profile Picture Upload and Crop Section -->
+      <div class="image-upload-container">
+        <div class="general-input-wrap">
+          <img
+            src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+            loading="lazy"
+            alt="profile picture"
+            width="36"
+            height="36"
+          />
+          <label for="profile_picture" class="upload-label"
+            >Upload new Profile Picture</label
+          >
+          <input
+            type="file"
+            id="profile_picture"
+            name="profile_picture"
+            accept="image/*"
+            style="display: none"
+          />
+        </div>
+        <div class="cropped-image-container">
+          <img
+            id="cropped-preview"
+            class="cropped-preview"
+            alt="Cropped Preview"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('admin.admin_dashboard') }}" class="cancel-btn"
+        >Cancel</a
+      >
+      <button type="submit" class="auth-primary-btn">Save Changes</button>
+    </div>
+  </form>
+</div>
+
+<!-- Image Cropping Modal -->
+<div id="cropModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal">&times;</span>
+    <h3>Crop Profile Picture</h3>
+    <p>
+      Drag to position and use controls to zoom. The image will be cropped to a
+      square (1:1 ratio).
+    </p>
+    <div class="img-container">
+      <img id="image-to-crop" src="" alt="Image to crop" />
+    </div>
+    <div class="crop-controls" style="margin: 10px 0">
+      <button
+        type="button"
+        class="button"
+        id="zoom-in"
+        style="margin-right: 5px"
+      >
+        <img
+          src="{{ url_for('static', filename='icons/zoom-in.svg') }}"
+          width="24"
+          height="24"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Zoom In
+      </button>
+      <button
+        type="button"
+        class="button"
+        id="zoom-out"
+        style="margin-right: 5px"
+      >
+        <img
+          src="{{ url_for('static', filename='icons/zoom-out.svg') }}"
+          width="24"
+          height="24"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Zoom Out
+      </button>
+      <button
+        type="button"
+        class="button"
+        id="rotate-left"
+        style="margin-right: 5px"
+      >
+        <img
+          src="{{ url_for('static', filename='icons/rotate-left.svg') }}"
+          width="24"
+          height="24"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Rotate Left
+      </button>
+      <button type="button" class="button" id="rotate-right">
+        <img
+          src="{{ url_for('static', filename='icons/rotate-right.svg') }}"
+          width="24"
+          height="24"
+          alt=""
+          width="16"
+          height="16"
+        />
+        Rotate Right
+      </button>
+    </div>
+    <div class="modal-buttons">
+      <button class="cancel-crop-btn button">Cancel</button>
+      <button class="save-crop-btn auth-primary-btn small w-button">
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script>
-    // Preview image when URL changes
-    document.getElementById('profile_picture').addEventListener('input', function() {
-        const avatar = document.querySelector('.edit-user-avatar');
-        if (avatar && this.value) {
-            avatar.src = this.value;
-        }
+  document.addEventListener("DOMContentLoaded", function () {
+    // --- Image Upload and Cropping Code ---
+    const fileInput = document.getElementById("profile_picture");
+    const croppedPreview = document.getElementById("cropped-preview");
+    const cropModal = document.getElementById("cropModal");
+    const imageToCrop = document.getElementById("image-to-crop");
+    const closeModalBtn = document.querySelector(".close-modal");
+    const saveCropBtn = document.querySelector(".save-crop-btn");
+    const cancelCropBtn = document.querySelector(".cancel-crop-btn");
+
+    let cropper;
+
+    // Open the modal when an image is selected
+    fileInput.addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.match("image.*")) {
+        alert("Please select an image file");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        imageToCrop.src = e.target.result;
+        cropModal.style.display = "block";
+
+        setTimeout(function () {
+          if (cropper) {
+            cropper.destroy();
+          }
+
+          cropper = new Cropper(imageToCrop, {
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: "move",
+            autoCropArea: 0.8,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: true,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: false,
+          });
+        }, 300);
+      };
+
+      reader.readAsDataURL(file);
     });
+
+    function closeModal() {
+      cropModal.style.display = "none";
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelCropBtn.addEventListener("click", closeModal);
+
+    document.getElementById("zoom-in").addEventListener("click", function () {
+      cropper.zoom(0.1);
+    });
+
+    document.getElementById("zoom-out").addEventListener("click", function () {
+      cropper.zoom(-0.1);
+    });
+
+    document
+      .getElementById("rotate-left")
+      .addEventListener("click", function () {
+        cropper.rotate(-90);
+      });
+
+    document
+      .getElementById("rotate-right")
+      .addEventListener("click", function () {
+        cropper.rotate(90);
+      });
+
+    saveCropBtn.addEventListener("click", function () {
+      if (!cropper) return;
+
+      const canvas = cropper.getCroppedCanvas({
+        width: 300,
+        height: 300,
+        minWidth: 256,
+        minHeight: 256,
+        maxWidth: 4096,
+        maxHeight: 4096,
+        fillColor: "#fff",
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: "high",
+      });
+
+      const croppedImageData = canvas.toDataURL("image/jpeg", 0.8);
+      croppedPreview.src = croppedImageData;
+      croppedPreview.style.display = "block";
+      closeModal();
+    });
+  });
 </script>
 {% endblock %}
