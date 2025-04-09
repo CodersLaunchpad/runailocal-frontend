@@ -148,6 +148,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         method="post"
         action="{{ url_for('user.update_settings') }}"
         class="w-form"
+        enctype="multipart/form-data"
       >
         <div class="form-section">
           <h3>Profile Information</h3>
@@ -248,12 +249,13 @@ Local{% endblock %} {% block head %} {{ super() }}
                 width="36"
                 height="36"
               />
-              <label for="profile-picture" class="upload-label"
+              <label for="profile_picture" class="upload-label"
                 >Upload another Profile Picture</label
               >
               <input
                 type="file"
-                id="profile-picture"
+                id="profile_picture"
+                name="profile_picture"
                 accept="image/*"
                 style="display: none"
               />
@@ -474,7 +476,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     if (!form) return;
 
     // --- Image Upload and Cropping Code ---
-    const fileInput = document.getElementById("profile-picture");
+    const fileInput = document.getElementById("profile_picture");
     const croppedPreview = document.getElementById("cropped-preview");
     const cropModal = document.getElementById("cropModal");
     const imageToCrop = document.getElementById("image-to-crop");
