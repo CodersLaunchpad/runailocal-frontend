@@ -545,30 +545,72 @@
             input.setAttribute('type', 'file');
             input.setAttribute('accept', 'image/*');
             input.click();
-            
+
             input.onchange = async () => {
                 const file = input.files[0];
                 if (file) {
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    
+                    // Show loading indicator
+                    const range = quill.getSelection();
+                    if (range) {
+                        // Insert a placeholder
+                        quill.insertText(range.index, "Uploading image...");
+                    }
+
                     try {
-                        const response = await fetch('/upload', {
-                            method: 'POST',
-                            body: formData
+                        // Create FormData and append the file
+                        const formData = new FormData();
+                        formData.append("file", file);
+
+                        // Upload directly to the backend API
+                        const response = await fetch(`/file/upload`, {
+                            method: "POST",
+                            body: formData,
                         });
-                        
+
+                        // Check if the upload was successful
+                        if (!response.ok) {
+                            throw new Error("Upload failed");
+                        }
+
                         const result = await response.json();
-                        if (result.location) {
+
+                        // Remove the placeholder text
+                        if (range) {
+                            quill.deleteText(range.index, "Uploading image...".length);
+                        }
+
+                        // Use the location property from the response instead of url
+                        if (result.success && result.location) {
                             // Insert the image into the editor at the current cursor position
-                            const range = quill.getSelection();
-                            quill.insertEmbed(range.index, 'image', result.location);
+                            quill.insertEmbed(
+                                range ? range.index : 0,
+                                "image",
+                                result.location
+                            );
+
+                            // Move cursor after image
+                            quill.setSelection((range ? range.index : 0) + 1);
+                        } else if (result.file_data && result.file_data.url) {
+                            // Alternative: Try to use the URL from file_data if available
+                            quill.insertEmbed(
+                                range ? range.index : 0,
+                                "image",
+                                result.file_data.url
+                            );
+                            quill.setSelection((range ? range.index : 0) + 1);
                         } else {
-                            alert('Failed to upload image.');
+                            throw new Error("No image URL returned from server");
                         }
                     } catch (error) {
-                        console.error('Error uploading image:', error);
-                        alert('Error uploading image. Please try again.');
+                        console.error("Error uploading image:", error);
+
+                        // Remove the placeholder text if it was added
+                        if (range) {
+                            quill.deleteText(range.index, "Uploading image...".length);
+                        }
+
+                        // Show error message
+                        alert("Error uploading image. Please try again.");
                     }
                 }
             };
