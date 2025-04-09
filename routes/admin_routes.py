@@ -128,7 +128,6 @@ def admin_dashboard():
             print(f"Error fetching categories: {categories_response.status_code}")
     except Exception as e:
         print(f"Error fetching categories: {str(e)}")
-    
     return render_template(
         'admin.html',
         pending_articles=pending_articles,
@@ -243,34 +242,76 @@ def delete_user():
     return jsonify({'success': True, 'message': 'User deleted successfully'})
 
 @admin_blueprint.route('/admin/edit-user/<user_id>', methods=['GET', 'POST'])
+@token_required
 @check_role('admin')
 def edit_user(user_id):
     """Page to edit user details"""
-    user = data_store.get_user_by_id(user_id)
-    if not user:
-        flash('User not found', 'error')
-        return redirect(url_for('admin.admin_dashboard'))
+    # Set up headers for API requests
+    headers = {}
+    if 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
     
-    if request.method == 'POST':
-        # Update user details
-        user['username'] = request.form.get('username', user.get('username'))
-        user['email'] = request.form.get('email', user.get('email'))
-        user['first_name'] = request.form.get('first_name', user.get('first_name'))
-        user['last_name'] = request.form.get('last_name', user.get('last_name'))
-        user['role'] = request.form.get('role', user.get('role'))
+    try:
+        # Get user data from API
+        response = requests.get(f"{settings.API_URL}/users/{user_id}", headers=headers)
         
-        # Update profile picture if provided
-        if 'profile_picture' in request.form and request.form['profile_picture']:
-            user['profile_picture'] = request.form['profile_picture']
+        if response.status_code != 200:
+            flash('User not found', 'error')
+            return redirect(url_for('admin.admin_dashboard'))
+            
+        user = response.json()
         
-        flash('User updated successfully', 'success')
+        if request.method == 'POST':
+            # Prepare form data
+            form_data = {
+                "username": request.form.get('username', user.get('username')),
+                "email": request.form.get('email', user.get('email')),
+                "first_name": request.form.get('first_name', user.get('first_name')),
+                "last_name": request.form.get('last_name', user.get('last_name')),
+                "bio": request.form.get('bio', user.get('bio', '')),
+                "date_of_birth": request.form.get('date_of_birth', user.get('date_of_birth', ''))
+            }
+            
+            # Prepare files for upload
+            files = {}
+            if 'profile_picture' in request.files:
+                profile_picture = request.files['profile_picture']
+                if profile_picture.filename:
+                    files['profile_picture'] = (
+                        profile_picture.filename,
+                        profile_picture.stream,
+                        profile_picture.content_type
+                    )
+            
+            # Update user via API
+            update_response = requests.put(
+                f"{settings.API_URL}/users/{user_id}",
+                data=form_data,
+                files=files,
+                headers=headers
+            )
+            
+            if update_response.status_code == 200:
+                flash('User updated successfully', 'success')
+                return redirect(url_for('admin.admin_dashboard'))
+            else:
+                try:
+                    error_data = update_response.json()
+                    error_msg = error_data.get('detail', 'Failed to update user')
+                except:
+                    error_msg = f"Failed to update user (Status code: {update_response.status_code})"
+                    
+                flash(f'Error: {error_msg}', 'error')
+        
+        return render_template(
+            'edit_user.html',
+            user=user,
+            current_user=get_current_user()
+        )
+        
+    except Exception as e:
+        flash(f'Error: {str(e)}', 'error')
         return redirect(url_for('admin.admin_dashboard'))
-    
-    return render_template(
-        'edit_user.html',
-        user=user,
-        current_user=get_current_user()
-    )
 
 # DEPRICATED
 # @admin_blueprint.route('/admin/edit-article/<article_id>', methods=['GET', 'POST'])

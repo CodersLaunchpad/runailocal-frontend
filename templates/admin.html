@@ -174,7 +174,7 @@ content %}
           id: "{{ user.id }}",
           username: "{{ user.username }}",
           email: "{{ user.email }}",
-          profilePicture: "{{ user.profile_picture_base64 }}",
+          profile_picture: {% if user.profile_file and user.profile_file.slug %}"{{ user.profile_file.slug }}"{% else %}null{% endif %},
           postCount: {{ user.post_count }},
           pendingCount: {{ user.pending_count }},
           role: "{{ user.role }}"
@@ -283,10 +283,17 @@ content %}
 
       // Function to render a user row
       window.renderUserRow = function (user) {
+        console.log("User data:", user);
+        console.log("Profile picture:", user.profile_picture);
         return `
       <tr>
         <td>
-          <img src="${user.profilePicture}" alt="${user.username}" 
+          <img src="${
+            user.profile_picture
+              ? "/images/" + user.profile_picture
+              : "/static/images/default-avatar.png"
+          }" 
+               alt="${user.username}" 
                class="user-avatar" width="40" height="40" />
         </td>
         <td>${user.username}</td>
@@ -300,8 +307,12 @@ content %}
               <img src="/static/icons/more.svg" loading="lazy" alt="actions" />
             </button>
             <div class="action-dropdown">
-              <a href="/admin/edit-user/${user.id}" class="dropdown-item">Edit User</a>
-              <a href="#" class="dropdown-item delete-user" data-user-id="${user.id}">Delete User</a>
+              <a href="/admin/edit-user/${
+                user.id
+              }" class="dropdown-item">Edit User</a>
+              <a href="#" class="dropdown-item delete-user" data-user-id="${
+                user.id
+              }">Delete User</a>
             </div>
           </div>
         </td>
