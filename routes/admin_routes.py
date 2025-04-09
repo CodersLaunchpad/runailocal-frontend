@@ -272,52 +272,88 @@ def edit_user(user_id):
         current_user=get_current_user()
     )
 
-@admin_blueprint.route('/admin/edit-article/<article_id>', methods=['GET', 'POST'])
-@check_role('admin')
-def edit_article(article_id):
-    """Page to edit article details"""
-    article = data_store.get_article_by_id(article_id)
-    if not article:
-        flash('Article not found', 'error')
-        return redirect(url_for('admin.admin_dashboard'))
-    
-    # Enrich article with author and category info
-    enriched_article = data_store.enrich_article(article)
-    
-    if request.method == 'POST':
-        # Update article details
-        article['title'] = request.form.get('title', article.get('title'))
-        article['excerpt'] = request.form.get('excerpt', article.get('excerpt'))
-        article['content'] = request.form.get('content', article.get('content'))
-        article['read_time'] = int(request.form.get('read_time', article.get('read_time')))
-        article['featured'] = 'featured' in request.form
+# DEPRICATED
+# @admin_blueprint.route('/admin/edit-article/<article_id>', methods=['GET', 'POST'])
+# @check_role('admin')
+# def edit_article(article_id):
+#     """Page to edit article details"""
+#     try:
+#         # Set up headers for API requests
+#         headers = {'Content-Type': 'application/json'}
+#         if 'access_token' in session:
+#             headers['Authorization'] = f"Bearer {session['access_token']}"
         
-        # Update category if provided
-        category_id = request.form.get('category_id')
-        if category_id and category_id.isdigit():
-            article['category_id'] = int(category_id)
+#         # Get article data from API
+#         article_response = requests.get(
+#             f"{settings.API_URL}/articles/{article_id}",
+#             headers=headers
+#         )
         
-        # Update status if provided
-        status = request.form.get('status')
-        if status in ['pending', 'approved', 'rejected']:
-            article['status'] = status
+#         if article_response.status_code != 200:
+#             flash('Article not found', 'error')
+#             return redirect(url_for('admin.admin_dashboard'))
+            
+#         article = article_response.json()
         
-        # Update image if provided
-        if 'image' in request.form and request.form['image']:
-            article['image'] = request.form['image']
+#         # Get categories for the form
+#         categories_response = requests.get(
+#             f"{settings.API_URL}/categories",
+#             headers=headers
+#         )
+#         categories = categories_response.json() if categories_response.status_code == 200 else []
         
-        flash('Article updated successfully', 'success')
-        return redirect(url_for('admin.admin_dashboard'))
-    
-    # Get all categories for the form
-    categories = data_store.categories
-    
-    return render_template(
-        'edit_article.html',
-        article=enriched_article,
-        categories=categories,
-        current_user=get_current_user()
-    )
+#         if request.method == 'POST':
+#             # Collect form data
+#             updated_article = {
+#                 'name': request.form.get('title', article.get('name')),
+#                 'excerpt': request.form.get('excerpt', article.get('excerpt')),
+#                 'content': request.form.get('content', article.get('content')),
+#                 'read_time': int(request.form.get('read_time', article.get('read_time', 0))),
+#                 'category_id': request.form.get('category_id', article.get('category_id')),
+#                 'status': request.form.get('status', article.get('status')),
+#                 'is_spotlight': 'is_spotlight' in request.form,
+#                 'is_popular': 'is_popular' in request.form
+#             }
+            
+#             # Only update slug if provided and changed
+#             new_slug = request.form.get('slug')
+#             if new_slug and new_slug != article.get('slug'):
+#                 updated_article['slug'] = new_slug
+            
+#             # Prepare files dict if image is uploaded
+#             files = {}
+#             if 'main_image' in request.files and request.files['main_image'].filename:
+#                 main_image = request.files['main_image']
+#                 files['image_file'] = (main_image.filename, main_image, main_image.content_type)
+            
+#             # Make the update request to the API
+#             update_response = requests.put(
+#                 f"{settings.API_URL}/articles/{article_id}",
+#                 data=updated_article,
+#                 files=files,
+#                 headers=headers,
+#                 timeout=300  # 5 minutes timeout for large uploads
+#             )
+            
+#             if update_response.status_code in [200, 201]:
+#                 flash('Article updated successfully', 'success')
+#                 return redirect(url_for('admin.admin_dashboard'))
+#             else:
+#                 error_data = update_response.json() if update_response.content else {'detail': 'Unknown error'}
+#                 error_message = error_data.get('detail', 'Unknown error')
+#                 flash(f"Error updating article: {error_message}", "error")
+        
+#         return render_template(
+#             'article_update.html',
+#             article=article,
+#             categories=categories,
+#             current_user=get_current_user(),
+#             is_admin=True
+#         )
+        
+#     except Exception as e:
+#         flash(f'Error: {str(e)}', 'error')
+#         return redirect(url_for('admin.admin_dashboard'))
 
 @admin_blueprint.route('/admin/get-category/<int:category_id>')
 @check_role('admin')
