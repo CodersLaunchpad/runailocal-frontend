@@ -1034,7 +1034,7 @@ def update_article(article_id):
                 updated_article['category_id'] = category_id
             
             # Check user role for additional permissions
-            user_role = session.get('user_role', 'user')
+            user_role = session.get('role', 'user')
             if user_role == 'admin':
                 # Admin-only fields
                 status = request.form.get('status')
@@ -1088,14 +1088,14 @@ def update_article(article_id):
                     flash(f"Error updating article: {error_message}", "error")
             else:
                 flash('No changes were made to the article', 'info')
-        
+        print('user role: ', session.get('role'))
         # Render the update form template
         return render_template(
             'article_update.html',
             article=article,
             categories=categories,
             current_user = get_current_user(),
-            is_admin=(session.get('user_role') == 'admin')
+            is_admin=(session.get('role') == 'admin')
         )
         
     except Exception as e:
