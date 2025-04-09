@@ -1009,59 +1009,85 @@ def update_article(article_id):
         
         # Handle form submission
         if request.method == 'POST':
-            # Collect form data
-            updated_article = {
-                'name': request.form.get('title', article.get('name')),
-                'excerpt': request.form.get('excerpt', article.get('excerpt')),
-                'content': request.form.get('content', article.get('content')),
-                'read_time': int(request.form.get('read_time', article.get('read_time', 0))),
-                'category_id': request.form.get('category_id', article.get('category_id'))
-            }
+            # Initialize empty dict for updated fields
+            updated_article = {}
+            
+            # Check each field and only add if it's different from current value
+            title = request.form.get('title')
+            if title and title != article.get('name'):
+                updated_article['name'] = title
+                
+            excerpt = request.form.get('excerpt')
+            if excerpt and excerpt != article.get('excerpt'):
+                updated_article['excerpt'] = excerpt
+                
+            content = request.form.get('content')
+            if content and content != article.get('content'):
+                updated_article['content'] = content
+                
+            read_time = request.form.get('read_time')
+            if read_time and int(read_time) != article.get('read_time', 0):
+                updated_article['read_time'] = int(read_time)
+                
+            category_id = request.form.get('category_id')
+            if category_id and category_id != article.get('category_id'):
+                updated_article['category_id'] = category_id
             
             # Check user role for additional permissions
             user_role = session.get('user_role', 'user')
             if user_role == 'admin':
                 # Admin-only fields
-                updated_article['status'] = request.form.get('status', article.get('status'))
-                updated_article['is_spotlight'] = 'is_spotlight' in request.form
-                updated_article['is_popular'] = 'is_popular' in request.form
+                status = request.form.get('status')
+                if status and status != article.get('status'):
+                    updated_article['status'] = status
+                    
+                is_spotlight = 'is_spotlight' in request.form
+                if is_spotlight != article.get('is_spotlight', False):
+                    updated_article['is_spotlight'] = is_spotlight
+                    
+                is_popular = 'is_popular' in request.form
+                if is_popular != article.get('is_popular', False):
+                    updated_article['is_popular'] = is_popular
                 
                 # Only update slug if provided and changed
                 new_slug = request.form.get('slug')
                 if new_slug and new_slug != article.get('slug'):
                     updated_article['slug'] = new_slug
             
-            # Prepare files dict if image is uploaded
+            # Prepare files dict only if image is uploaded
             files = {}
             if 'main_image' in request.files and request.files['main_image'].filename:
                 main_image = request.files['main_image']
                 files['image_file'] = (main_image.filename, main_image, main_image.content_type)
-            print("files['image_file'] ", files['image_file'])
             
-            update_response = requests.put(
-                f"{settings.API_URL}/articles/{article_id}",
-                data=updated_article,
-                files=files,  # This will be an empty dict if no files
-                headers=headers,
-                timeout=300  # 5 minutes timeout for large uploads
-            )
-            
-            # Handle response
-            if update_response.status_code in [200, 201]:
-                flash('Article updated successfully', 'success')
+            # Only make the API call if there are changes
+            if updated_article or files:
+                update_response = requests.put(
+                    f"{settings.API_URL}/articles/{article_id}",
+                    data=updated_article,
+                    files=files if files else None,  # Only include files if they exist
+                    headers=headers,
+                    timeout=300  # 5 minutes timeout for large uploads
+                )
                 
-                # Get the category slug for the redirect
-                category_slug = article.get('category', {}).get('slug', 'uncategorized')
-                article_slug = update_response.json().get('slug', article.get('slug'))
-                
-                # Redirect to the updated article
-                return redirect(url_for('article.article', 
-                                       article_category=category_slug, 
-                                       article_id=article_slug))
+                # Handle response
+                if update_response.status_code in [200, 201]:
+                    flash('Article updated successfully', 'success')
+                    
+                    # Get the category slug for the redirect
+                    category_slug = article.get('category', {}).get('slug', 'uncategorized')
+                    article_slug = update_response.json().get('slug', article.get('slug'))
+                    
+                    # Redirect to the updated article
+                    return redirect(url_for('article.article', 
+                                           article_category=category_slug, 
+                                           article_id=article_slug))
+                else:
+                    error_data = update_response.json() if update_response.content else {'detail': 'Unknown error'}
+                    error_message = error_data.get('detail', 'Unknown error')
+                    flash(f"Error updating article: {error_message}", "error")
             else:
-                error_data = update_response.json() if update_response.content else {'detail': 'Unknown error'}
-                error_message = error_data.get('detail', 'Unknown error')
-                flash(f"Error updating article: {error_message}", "error")
+                flash('No changes were made to the article', 'info')
         
         # Render the update form template
         return render_template(
@@ -1074,6 +1100,7 @@ def update_article(article_id):
         
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
+        print(f'Error: {str(e)}', 'error')
         return redirect(url_for('article.home'))
 
 @article_blueprint.route('/archive/<article_id>', methods=['POST'])
