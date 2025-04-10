@@ -1,0 +1,287 @@
+{% extends "layout/base.html" %} {% block title %}Messages{% endblock %} {%
+block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/messages.css') }}"
+/>
+{% endblock %} {% block content %}
+<div class="messages-container">
+  <div class="messages-layout">
+    <!-- Conversations List -->
+    <div class="conversations-sidebar">
+      <div class="conversations-header">
+        <h2>Messages</h2>
+      </div>
+      <div class="conversations-list" id="conversations-list">
+        <!-- Conversations will be loaded here dynamically -->
+      </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="messages-area" id="messages-area">
+      <div class="conversation-header hidden" id="conversation-header">
+        <div class="user-avatar">
+          <span id="conversation-initials" class="initials"></span>
+        </div>
+        <div class="user-info">
+          <h3 class="user-name" id="conversation-name"></h3>
+          <p class="user-status" id="conversation-status">Online</p>
+        </div>
+      </div>
+
+      <div class="messages-list" id="messages-list">
+        <!-- Messages will be loaded here dynamically -->
+      </div>
+
+      <div class="message-input-container">
+        <form class="message-input-form" id="message-form">
+          <input
+            type="text"
+            id="message-input"
+            class="message-input"
+            placeholder="Type your message..."
+          />
+          <button type="submit" class="send-button">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="send-icon"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"
+              />
+            </svg>
+            Send
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-state-content">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="empty-state-icon"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          />
+        </svg>
+        <h3>No conversation selected</h3>
+        <p>Select a conversation or start a new one</p>
+        <div class="empty-state-actions">
+          <a href="/messages/new" class="new-conversation-button">
+            Start New Conversation
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Template for conversation item -->
+<template id="conversation-template">
+  <div class="conversation-item">
+    <div class="conversation-item-content">
+      <div class="user-avatar">
+        <span class="initials"></span>
+      </div>
+      <div class="user-info">
+        <h4 class="user-name"></h4>
+        <p class="last-message"></p>
+      </div>
+      <div class="timestamp"></div>
+    </div>
+  </div>
+</template>
+
+<!-- Template for message item -->
+<template id="message-template">
+  <div class="message-item">
+    <div class="sender-avatar">
+      <span class="initials"></span>
+    </div>
+    <div class="message-content">
+      <div class="message-bubble">
+        <p class="message-text content"></p>
+        <span class="message-timestamp timestamp"></span>
+      </div>
+    </div>
+  </div>
+</template>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const conversationsList = document.getElementById("conversations-list");
+    const messagesList = document.getElementById("messages-list");
+    const messageForm = document.getElementById("message-form");
+    const messageInput = document.getElementById("message-input");
+    const conversationHeader = document.getElementById("conversation-header");
+    const conversationName = document.getElementById("conversation-name");
+    const conversationInitials = document.getElementById(
+      "conversation-initials"
+    );
+    const emptyState = document.getElementById("empty-state");
+    const messagesArea = document.getElementById("messages-area");
+
+    let currentConversationId = null;
+    let messagePage = 0;
+    const messagesPerPage = 20;
+
+    // Load conversations
+    async function loadConversations() {
+      try {
+        const response = await fetch("/conversations");
+        const conversations = await response.json();
+
+        conversationsList.innerHTML = "";
+        conversations.forEach((conversation) => {
+          const template = document.getElementById("conversation-template");
+          const clone = template.content.cloneNode(true);
+
+          clone.querySelector(".user-name").textContent =
+            conversation.other_user.name;
+          clone.querySelector(".initials").textContent = getInitials(
+            conversation.other_user.name
+          );
+          clone.querySelector(".last-message").textContent =
+            conversation.last_message?.content || "No messages yet";
+          clone.querySelector(".timestamp").textContent = formatTimestamp(
+            conversation.last_message?.timestamp
+          );
+
+          const conversationItem = clone.querySelector(".conversation-item");
+          conversationItem.addEventListener("click", () =>
+            selectConversation(conversation)
+          );
+
+          conversationsList.appendChild(clone);
+        });
+      } catch (error) {
+        console.error("Error loading conversations:", error);
+      }
+    }
+
+    // Select conversation
+    async function selectConversation(conversation) {
+      currentConversationId = conversation.other_user.id;
+
+      // Update UI
+      conversationHeader.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      messagesArea.classList.remove("hidden");
+      conversationName.textContent = conversation.other_user.name;
+      conversationInitials.textContent = getInitials(
+        conversation.other_user.name
+      );
+
+      // Update active state
+      document.querySelectorAll(".conversation-item").forEach((item) => {
+        item.classList.remove("active");
+      });
+      event.currentTarget.classList.add("active");
+
+      // Load messages
+      await loadMessages();
+
+      // Mark messages as read
+      await fetch(`/conversations/${currentConversationId}/read`, {
+        method: "POST",
+      });
+    }
+
+    // Load messages
+    async function loadMessages() {
+      if (!currentConversationId) return;
+
+      try {
+        const response = await fetch(
+          `/conversations/${currentConversationId}/messages?skip=${
+            messagePage * messagesPerPage
+          }&limit=${messagesPerPage}`
+        );
+        const messages = await response.json();
+
+        messagesList.innerHTML = "";
+        messages.forEach((message) => {
+          const template = document.getElementById("message-template");
+          const clone = template.content.cloneNode(true);
+
+          const messageItem = clone.querySelector(".message-item");
+          if (message.sender.id === currentUser.id) {
+            messageItem.classList.add("sent");
+          }
+
+          clone.querySelector(".initials").textContent = getInitials(
+            message.sender.name
+          );
+          clone.querySelector(".content").textContent = message.content;
+          clone.querySelector(".timestamp").textContent = formatTimestamp(
+            message.timestamp
+          );
+
+          messagesList.appendChild(clone);
+        });
+
+        // Scroll to bottom
+        messagesList.scrollTop = messagesList.scrollHeight;
+      } catch (error) {
+        console.error("Error loading messages:", error);
+      }
+    }
+
+    // Send message
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentConversationId || !messageInput.value.trim()) return;
+
+      try {
+        await fetch("/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            receiver_id: currentConversationId,
+            content: messageInput.value.trim(),
+          }),
+        });
+
+        messageInput.value = "";
+        await loadMessages();
+      } catch (error) {
+        console.error("Error sending message:", error);
+      }
+    });
+
+    // Helper functions
+    function getInitials(name) {
+      return name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase();
+    }
+
+    function formatTimestamp(timestamp) {
+      if (!timestamp) return "";
+      const date = new Date(timestamp);
+      return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    // Initial load
+    loadConversations();
+  });
+</script>
+{% endblock %}
