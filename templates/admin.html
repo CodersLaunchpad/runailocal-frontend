@@ -179,8 +179,17 @@ content %}
     <div class="modal-content">
       <span class="close">&times;</span>
       <h2 id="modal-title">Add New Category</h2>
-      <form id="category-form">
-        <input type="hidden" id="category-id" name="id" />
+      <form
+        id="category-form"
+        method="POST"
+        action="{{ url_for('admin.update_category', category_id=category.id if category else 'new') }}"
+      >
+        <input
+          type="hidden"
+          id="category-id"
+          name="id"
+          value="{{ category.id if category else '' }}"
+        />
 
         <div class="general-input-wrap">
           <img
@@ -194,6 +203,7 @@ content %}
             name="name"
             id="category-name"
             placeholder="Category Name"
+            value="{{ category.name if category else '' }}"
             required
           />
         </div>
@@ -210,6 +220,7 @@ content %}
             name="slug"
             id="category-slug"
             placeholder="Category Slug (auto-generated)"
+            value="{{ category.slug if category else '' }}"
           />
         </div>
 
@@ -225,7 +236,9 @@ content %}
             id="category-description"
             placeholder="Category Description (optional)"
             rows="3"
-          ></textarea>
+          >
+{{ category.description if category else '' }}</textarea
+          >
         </div>
 
         <div class="general-input-wrap">
@@ -240,7 +253,7 @@ content %}
               id="category-color"
               name="color"
               class="color-input"
-              value="#b8e986"
+              value="{{ category.color if category else '#b8e986' }}"
             />
             <span class="color-label"
               >Select a color for the category (optional)</span
@@ -260,6 +273,7 @@ content %}
             name="icon_url"
             id="category-icon"
             placeholder="Icon URL (optional)"
+            value="{{ category.icon_url if category else '' }}"
           />
         </div>
 
@@ -810,7 +824,6 @@ content %}
       const categoryModal = document.getElementById("category-modal");
       const addCategoryBtn = document.getElementById("add-category-btn");
       const closeModalBtns = document.querySelectorAll(".close, .close-modal");
-      const categoryForm = document.getElementById("category-form");
 
       // Open modal when clicking Add New Category button
       if (addCategoryBtn) {
@@ -833,63 +846,11 @@ content %}
         }
       });
 
-      // Form submission for category
-      if (categoryForm) {
-        categoryForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-
-          // Get form data
-          const formData = new FormData(categoryForm);
-          const categoryData = Object.fromEntries(formData.entries());
-
-          // Determine if this is an edit or add operation
-          const isEdit = categoryData.id ? true : false;
-          const endpoint = isEdit
-            ? `/admin/category/${categoryData.id}`
-            : "/admin/add-category";
-
-          fetch(endpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(categoryData),
-          })
-            .then((response) => response.json())
-            .then((data) => {
-              if (data.success) {
-                // Close the modal
-                categoryModal.style.display = "none";
-
-                if (isEdit) {
-                  // Update category in array
-                  updateCategoryInArray(categoryData);
-                } else {
-                  // Add new category to array
-                  if (data.category) {
-                    addCategoryToArray(data.category);
-                  } else {
-                    // If server doesn't return the new category, just reload
-                    window.location.reload();
-                  }
-                }
-              } else {
-                alert("Error: " + data.message);
-              }
-            })
-            .catch((error) => {
-              console.error("Error:", error);
-              alert("An error occurred while saving the category");
-            });
-        });
-      }
-
       // Helper functions
-
       function addCategory() {
         const modalTitle = document.getElementById("modal-title");
         // Clear form for a new category
-        categoryForm.reset();
+        document.getElementById("category-form").reset();
         document.getElementById("category-id").value = "";
         document.getElementById("category-color").value = "#b8e986";
         modalTitle.textContent = "Add New Category";
@@ -901,6 +862,10 @@ content %}
         const category = allCategories.find((c) => c.id === categoryId);
         if (category) {
           const modalTitle = document.getElementById("modal-title");
+          const categoryForm = document.getElementById("category-form");
+
+          // Update form action for editing
+          categoryForm.action = `/admin/update-category/${categoryId}`;
 
           // Populate the form with category data
           document.getElementById("category-id").value = category.id;
@@ -1237,6 +1202,75 @@ content %}
         deleteUserModal.style.display = "none";
       }
     });
+
+    // Form submission for category
+    if (categoryForm) {
+      categoryForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        // Get form data
+        const formData = new FormData(categoryForm);
+        const categoryId = formData.get("id");
+        const isEdit = categoryId ? true : false;
+        const endpoint = isEdit
+          ? `/admin/update-category/${categoryId}`
+          : "/admin/add-category";
+
+        // Convert FormData to object for JSON requests
+        const categoryData = {};
+        formData.forEach((value, key) => {
+          categoryData[key] = value;
+        });
+
+        // Remove empty values
+        Object.keys(categoryData).forEach((key) => {
+          if (categoryData[key] === "") {
+            delete categoryData[key];
+          }
+        });
+
+        fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(categoryData),
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success) {
+              // Close the modal
+              categoryModal.style.display = "none";
+
+              if (isEdit) {
+                // Update category in array
+                updateCategoryInArray(categoryData);
+                showToast("Category updated successfully", "success");
+              } else {
+                // Add new category to array
+                if (data.category) {
+                  addCategoryToArray(data.category);
+                  showToast("Category added successfully", "success");
+                } else {
+                  // If server doesn't return the new category, just reload
+                  window.location.reload();
+                }
+              }
+            } else {
+              showToast(data.message || "Failed to save category", "error");
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            showToast("An error occurred while saving the category", "error");
+          });
+      });
+    }
   </script>
   {% endblock %}
 </div>
