@@ -12,14 +12,13 @@
 >
   <div class="nav-container">
     <div class="left-nav-wrap">
-        <div class="nav-menu-button w-nav-button" aria-label="menu"
-        role="button">
-          <img
-            src="{{url_for('static', filename='icons/hamburger menu.svg')}}"
-            alt="menu"
-          />
-        </div>
-  
+      <div class="nav-menu-button w-nav-button" aria-label="menu" role="button">
+        <img
+          src="{{url_for('static', filename='icons/hamburger menu.svg')}}"
+          alt="menu"
+        />
+      </div>
+
       <a href="{{ url_for('article.home') }}" class="brand w-nav-brand">
         <img
           src="{{url_for('static', filename='images/logo-runailocal-black.svg')}}"
@@ -38,6 +37,18 @@
     </div>
     <div class="profile-wrap">
       {% if current_user %}
+      <!-- Debug info -->
+      <script>
+        (function() {
+          const currentUser = {{ current_user|tojson|safe }};
+          console.log('Current User:', currentUser);
+          console.log('User Role:', currentUser.role);
+          console.log('User Type:', currentUser.type);
+          console.log('Is Admin:', currentUser.role === 'admin' || currentUser.type === 'admin');
+          console.log('Session Role:', '{{ session.get("role") }}');
+          console.log('Session Type:', '{{ session.get("type") }}');
+        })();
+      </script>
       <div data-hover="false" data-delay="0" class="profile-dd w-dropdown">
         <div
           class="profile-toggle w-dropdown-toggle"
@@ -64,6 +75,19 @@
           id="dropdown-list"
           aria-labelledby="dropdown-toggle"
         >
+        <a
+            href="{{ url_for('admin.admin_dashboard') }}"
+            class="w-dropdown-link"
+          >
+          </a>
+          {% if current_user.user_type == 'admin' %}
+          <a
+            href="{{ url_for('admin.admin_dashboard') }}"
+            class="w-dropdown-link"
+          >
+            Admin Dashboard
+          </a>
+          {% endif %}
           <a href="{{ url_for('user.profile') }}" class="w-dropdown-link"
             >Profile</a
           >
