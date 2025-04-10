@@ -294,8 +294,8 @@ def check_role(role):
                 # Role not found in session, return unauthorized
                 return redirect(url_for('article.home'))
             if user_role != role:
-                # User does not have the required role
-                return jsonify({'message': 'Insufficient permissions.'}), 403
+                # User does not have the required role, redirect to 404
+                return render_template('404.html'), 404
             return f(*args, **kwargs)
         return decorated
     return decorator
