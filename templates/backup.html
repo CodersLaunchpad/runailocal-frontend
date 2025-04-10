@@ -1,0 +1,154 @@
+{% extends "layout/base.html" %} {% block title %}Backup Management - RunAI
+Local{% endblock %} {% block content %}
+<div class="profile-section">
+  <div class="container profile">
+    <h1 class="page-title">Backup Management</h1>
+
+    <!-- Create Backup Section -->
+    <div class="card">
+      <h2 class="section-title">Create New Backup</h2>
+      <p class="section-description">
+        Create a complete backup of your MongoDB and MinIO data.
+      </p>
+      <button id="createBackupBtn" class="primary-btn">Create Backup</button>
+      <div id="createBackupStatus" class="loading-indicator hidden">
+        <div class="spinner"></div>
+        <span>Creating backup...</span>
+      </div>
+    </div>
+
+    <!-- Verify Backup Section -->
+    <div class="card">
+      <h2 class="section-title">Verify Backup</h2>
+      <p class="section-description">
+        Upload a backup file to verify its integrity.
+      </p>
+      <form id="verifyBackupForm" class="form">
+        <div class="general-input-wrap">
+          <img
+            src="{{ url_for('static', filename='icons/file-upload.svg') }}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            type="file"
+            id="backupFile"
+            name="backup_file"
+            accept=".zip"
+            required
+            class="comment-input w-input"
+          />
+        </div>
+        <div class="general-input-wrap">
+          <img
+            src="{{ url_for('static', filename='icons/hash.svg') }}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            type="text"
+            id="checksum"
+            name="expected_checksum"
+            class="comment-input w-input"
+            placeholder="Enter the expected checksum if available"
+          />
+        </div>
+        <button type="submit" class="primary-btn">Verify Backup</button>
+      </form>
+      <div id="verifyBackupStatus" class="loading-indicator hidden">
+        <div class="spinner"></div>
+        <span>Verifying backup...</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const createBackupBtn = document.getElementById("createBackupBtn");
+    const createBackupStatus = document.getElementById("createBackupStatus");
+    const verifyBackupForm = document.getElementById("verifyBackupForm");
+    const verifyBackupStatus = document.getElementById("verifyBackupStatus");
+
+    // Create Backup
+    createBackupBtn.addEventListener("click", async function () {
+      createBackupBtn.disabled = true;
+      createBackupStatus.classList.remove("hidden");
+
+      try {
+        const response = await fetch("/api/backup/create", {
+          method: "POST",
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          showNotification("Backup created successfully!", "success");
+        } else {
+          showNotification(data.message || "Failed to create backup", "error");
+        }
+      } catch (error) {
+        showNotification("Error creating backup: " + error.message, "error");
+      } finally {
+        createBackupBtn.disabled = false;
+        createBackupStatus.classList.add("hidden");
+      }
+    });
+
+    // Verify Backup
+    verifyBackupForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      verifyBackupStatus.classList.remove("hidden");
+
+      try {
+        const response = await fetch("/api/backup/verify", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          showNotification("Backup verification successful!", "success");
+        } else {
+          showNotification(
+            data.message || "Backup verification failed",
+            "error"
+          );
+        }
+      } catch (error) {
+        showNotification("Error verifying backup: " + error.message, "error");
+      } finally {
+        verifyBackupStatus.classList.add("hidden");
+      }
+    });
+
+    function showNotification(message, type) {
+      // Create flash message
+      const flashContainer = document.querySelector(
+        ".flash-messages-container"
+      );
+      if (!flashContainer) return;
+
+      const flashMessage = document.createElement("div");
+      flashMessage.className = `flash-message ${type}`;
+      flashMessage.innerHTML = `
+            ${message}
+            <button class="close-flash">&times;</button>
+        `;
+
+      flashContainer.appendChild(flashMessage);
+
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        flashMessage.style.display = "none";
+      }, 5000);
+
+      // Add close button functionality
+      const closeBtn = flashMessage.querySelector(".close-flash");
+      closeBtn.addEventListener("click", () => {
+        flashMessage.style.display = "none";
+      });
+    }
+  });
+</script>
+{% endblock %}
