@@ -9,6 +9,7 @@ from routes.admin_routes import admin_blueprint
 from routes.file_route import file_blueprint
 from routes.comments_routes import comment_blueprint
 from routes.backup_routes import backup_bp
+from routes.message_routes import message_bp
 
 __all__ = [
     'article_blueprint',
@@ -21,5 +22,6 @@ __all__ = [
     'admin_blueprint',
     'file_blueprint',
     'comment_blueprint',
-    'backup_bp'
+    'backup_bp',
+    'message_bp'
 ]
