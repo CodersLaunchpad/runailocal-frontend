@@ -228,7 +228,7 @@ content %}
 
         // Build action dropdown based on article status
         let actionDropdown = `
-      <a href="/admin/edit-article/${article.id}" class="dropdown-item">Edit Article</a>
+      <a href="/update/${article.id}" class="dropdown-item">Edit Article</a>
     `;
 
         if (article.status !== "approved") {
