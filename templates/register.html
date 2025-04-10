@@ -1200,7 +1200,7 @@
                   successMessage.style.display = "block";
                 }
                 setTimeout(function () {
-                  window.location.href = "/";
+                  window.location.href = data.redirect_url || "/";
                 }, 1500);
               } else {
                 throw new Error(data.error || "Registration failed");
@@ -1222,6 +1222,5 @@
         });
       });
     </script>
-
   </body>
 </html>
