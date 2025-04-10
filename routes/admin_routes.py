@@ -212,34 +212,33 @@ def delete_user():
     if not user_id:
         return jsonify({'success': False, 'message': 'User ID is required'}), 400
     
-    # Find the user index
-    user_index = None
-    for i, user in enumerate(data_store.users):
-        if user.get('id') == user_id:
-            user_index = i
-            break
-    
-    if user_index is None:
-        return jsonify({'success': False, 'message': 'User not found'}), 404
-    
     # Don't allow deleting your own account
     current_user = get_current_user()
     if current_user and current_user.get('id') == user_id:
         return jsonify({'success': False, 'message': 'You cannot delete your own account'}), 400
     
-    # Check if the user has submitted articles
-    user_articles = [a for a in data_store.articles if a.get('author_id') == user_id]
-    if user_articles:
-        # In a real system, you might want to handle this differently
-        # For example, mark the articles as deleted but preserve them
-        for article in user_articles:
-            if article in data_store.articles:
-                data_store.articles.remove(article)
+    # Set up headers for API request
+    headers = {'Content-Type': 'application/json'}
+    if 'access_token' in session:
+        headers['Authorization'] = f"Bearer {session['access_token']}"
     
-    # Remove the user
-    data_store.users.pop(user_index)
-    
-    return jsonify({'success': True, 'message': 'User deleted successfully'})
+    try:
+        # Make DELETE request to API
+        response = requests.delete(f"{settings.API_URL}/users/{user_id}", headers=headers)
+        
+        if response.status_code == 200 or response.status_code == 204:
+            return jsonify({'success': True, 'message': 'User deleted successfully'})
+        else:
+            try:
+                error_data = response.json()
+                message = error_data.get('detail', 'Failed to delete user')
+            except:
+                message = f"Failed to delete user (Status code: {response.status_code})"
+            return jsonify({'success': False, 'message': message}), response.status_code
+            
+    except Exception as e:
+        print(f"Error deleting user: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
 
 @admin_blueprint.route('/admin/edit-user/<user_id>', methods=['GET', 'POST'])
 @token_required
