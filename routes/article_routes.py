@@ -237,7 +237,7 @@ def article(article_id, article_category):
     
     # Fetch main article data - this is critical for the page
     response = safe_api_request(
-        f"{settings.API_URL}/articles/{article_id}?published_only=true&article_status=published",
+        f"{settings.API_URL}/articles/{article_id}?article_status=published",
         headers=headers,
         timeout=10,
         critical=True  # This will raise exceptions for the decorator to catch
@@ -1034,7 +1034,7 @@ def update_article(article_id):
                 updated_article['category_id'] = category_id
             
             # Check user role for additional permissions
-            user_role = session.get('user_role', 'user')
+            user_role = session.get('role', 'user')
             if user_role == 'admin':
                 # Admin-only fields
                 status = request.form.get('status')
@@ -1074,28 +1074,38 @@ def update_article(article_id):
                 if update_response.status_code in [200, 201]:
                     flash('Article updated successfully', 'success')
                     
-                    # Get the category slug for the redirect
-                    category_slug = article.get('category', {}).get('slug', 'uncategorized')
-                    article_slug = update_response.json().get('slug', article.get('slug'))
+                    # Get the updated article data
+                    updated_article_data = update_response.json()
                     
-                    # Redirect to the updated article
-                    return redirect(url_for('article.article', 
-                                           article_category=category_slug, 
-                                           article_id=article_slug))
+                    # Check article status and redirect accordingly
+                    if updated_article_data.get('status') == 'published':
+                        # For published articles, redirect to the article page
+                        category_slug = updated_article_data.get('category', {}).get('slug', 'uncategorized')
+                        article_slug = updated_article_data.get('slug')
+                        return redirect(url_for('article.article', 
+                                               article_category=category_slug, 
+                                               article_id=article_slug))
+                    else:
+                        # For draft articles, redirect to the draft article page
+                        category_slug = updated_article_data.get('category', {}).get('slug', 'uncategorized')
+                        article_slug = updated_article_data.get('slug')
+                        return redirect(url_for('article.draft_article', 
+                                               article_category=category_slug,
+                                               article_id=article_slug))
                 else:
                     error_data = update_response.json() if update_response.content else {'detail': 'Unknown error'}
                     error_message = error_data.get('detail', 'Unknown error')
                     flash(f"Error updating article: {error_message}", "error")
             else:
                 flash('No changes were made to the article', 'info')
-        
+        print('user role: ', session.get('role'))
         # Render the update form template
         return render_template(
             'article_update.html',
             article=article,
             categories=categories,
             current_user = get_current_user(),
-            is_admin=(session.get('user_role') == 'admin')
+            is_admin=(session.get('role') == 'admin')
         )
         
     except Exception as e:

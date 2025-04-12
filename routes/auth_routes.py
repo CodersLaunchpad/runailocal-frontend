@@ -116,26 +116,6 @@ def api_login():
 @auth_blueprint.route('/auth/register', methods=['POST'])
 def api_register():
     try:
-        # data = request.json
-        
-        # if 'email' not in data or 'password' not in data:
-        #     return jsonify({'error': 'Missing Email or password'}), 400
-
-        # firstName_form = data['firstName']
-        # lastName_form = data['lastName']
-        # username_form = data['username']
-        # email_form = data['email']
-        # region_form = data['region']
-        # dob_form = data["dob"]
-        # role_default = "normal"
-        # password_form = data['password']
-        # confirmedPassword_form = data['confirmedPassword']
-        
-        # # Get profile picture from form data if it exists
-        # profile_picture_data = data.get('profilePicture')
-
-         # Handle either form data or JSON, depending on what's sent from the client
-        # if request.content_type and 'multipart/form-data' in request.content_type:
         # Get data from form fields
         firstName_form = request.form.get('first_name')
         lastName_form = request.form.get('last_name')
@@ -152,8 +132,6 @@ def api_register():
         print("file", request.files)
         print("file", request.form)
             
-
-        
         # Prepare the headers for the API request
         headers = {'Content-Type': 'multipart/form-data'}
 
@@ -171,24 +149,6 @@ def api_register():
         }
         print('payload', payload)
         
-        # If profile picture was uploaded, add it to the payload
-        # if profile_picture_data:
-        #     # The profile picture is already base64 encoded from the frontend
-        #     payload['profile_picture'] = profile_picture_data
-            
-        #     # Store it in the original request data for later processing
-        #     data['profile_picture_base64'] = profile_picture_data
-        # else:
-        #     # Generate initials for avatar if no profile picture is provided
-        #     initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
-            
-        #     payload['profile_picture_initials'] = initials
-
-        #     print('register payload\n', payload)
-
-        # response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
-        # files = {'profile_picture': (profile_picture_file.filename, profile_picture_file, profile_picture_file.content_type)}
-        # response = requests.post(f'{settings.API_URL}/users/register', data=payload, files=files)
         # Modify this part of your Flask route
         if profile_picture_file:
             # Only use the file if it exists
@@ -204,79 +164,30 @@ def api_register():
             headers = {'Content-Type': 'application/json'}
             response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
 
-
-        # Check if we're handling a file upload or base64 data
-        # if profile_picture_file:
-        #     # Using multipart/form-data to forward the file to FastAPI
-        #     files = {'profile_picture': (profile_picture_file.filename, profile_picture_file, profile_picture_file.content_type)}
-        #     response = requests.post(f'{settings.API_URL}/users/register', data=payload, files=files)
-        #     print('there is profile pic')
-        # elif 'profile_picture_data' in locals() and profile_picture_data:
-        #     # Legacy handling for base64 data
-        #     headers = {'Content-Type': 'application/json'}
-        #     payload['profile_picture'] = profile_picture_data
-        #     response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
-        #     print('there is profile pic in locals')
-        # else:
-        #     # No profile picture provided, generate initials
-        #     initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
-        #     payload['profile_picture_initials'] = initials
-            
-        #     # Send as JSON
-        #     headers = {'Content-Type': 'application/json'}
-        #     response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
-        #     print('no profile picture')
-
-
-        if response.status_code == 200:
+        # Check for both 200 and 201 status codes
+        if response.status_code in [200, 201]:
             response_data = response.json()
-            access_token = response_data.get('access_token')
-            refresh_token = response_data.get('access_token')
+            print("API Response:", response_data)  # Debug log
 
+            # Since we don't get a token in the response, we'll redirect to login
+            # Store some basic user info in session for potential use
             session.clear()
-
-            # Store the tokens in session
-            session['access_token'] = access_token
-            session['refresh_token'] = refresh_token
-
-            # Decode the token to get user info
-            decoded_access_token = jwt.decode(access_token, options={"verify_signature": False})
-            role = decoded_access_token.get('type')
-            user_id = decoded_access_token.get('id')
-            username = decoded_access_token.get('sub')
-
-            # Store user info in session
-            session['role'] = role
-            session['user_id'] = user_id
-            session['username'] = username
-            session['isLoggedIn'] = "true"
-            session['name'] = username
+            session['username'] = response_data.get('username')
+            session['email'] = response_data.get('email')
             
-            # Combine request and response data for processing profile image
-            combined_data = {**data, **response_data}
-            profile_picture_base64 = store_profile_image_base64(combined_data)
+            # Create login URL with user information as query parameters
+            login_url = url_for('static.login', 
+                              first_name=firstName_form,
+                              last_name=lastName_form,
+                              username=username_form,
+                              email=email_form)
             
-            # Set a default profile picture URL if not provided
-            if 'profile_picture' not in session or not session['profile_picture']:
-                if 'profile_picture_url' in response_data:
-                    session['profile_picture'] = response_data.get('profile_picture_url')
-                else:
-                    session['profile_picture'] = "https://cdn.pixabay.com/photo/2021/07/02/04/48/user-6380868_1280.png"
-
-            # Prepare the response to send to the frontend
-            response_data = {
-                'access_token': access_token,
-                'refresh_token': refresh_token,
-                'role': role,
-                'user_id': user_id,
-                'username': username,
-                'success': True
-            }
-            
-            # Add profile_picture_base64 to the response if available
-            if profile_picture_base64:
-                response_data['profile_picture_base64'] = profile_picture_base64
-            return jsonify(response_data), 200
+            # Return success response with redirect to login
+            return jsonify({
+                'success': True,
+                'message': 'Registration successful. Please login.',
+                'redirect_url': login_url
+            }), response.status_code
         else:
             print(f'error:{response.json()}')
             return jsonify(response.json()), response.status_code
@@ -383,8 +294,8 @@ def check_role(role):
                 # Role not found in session, return unauthorized
                 return redirect(url_for('article.home'))
             if user_role != role:
-                # User does not have the required role
-                return jsonify({'message': 'Insufficient permissions.'}), 403
+                # User does not have the required role, redirect to 404
+                return render_template('404.html'), 404
             return f(*args, **kwargs)
         return decorated
     return decorator
