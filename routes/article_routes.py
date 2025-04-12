@@ -1206,42 +1206,12 @@ def update_article_status(article_id):
             'Authorization': f'Bearer {access_token}'
         }
         
-        # First, get the current article status
-        article_response = requests.get(
-            f"{settings.API_URL}/articles/{article_id}",
-            headers=headers
-        )
-        
-        if article_response.status_code != 200:
-            print(f"Error fetching article: {article_response.status_code} - {article_response.text}")
-            return jsonify({
-                'success': False,
-                'message': 'Failed to fetch article details'
-            }), article_response.status_code
-            
-        article_data = article_response.json()
-        current_status = article_data.get('status')
-        
-        # Check if article can be updated to the new status
-        if current_status == new_status:
-            return jsonify({
-                'success': False,
-                'message': f'Article is already {new_status}'
-            }), 400
-        
         # Make request to FastAPI backend with new status
         response = requests.put(
             f"{settings.API_URL}/articles/{article_id}/status",
-            data=f'status={new_status}',
+            data={'status': new_status},  # Send as form data
             headers=headers
         )
-        
-        # Print detailed error information
-        if response.status_code != 200:
-            print(f"API Error Response:")
-            print(f"Status Code: {response.status_code}")
-            print(f"Response Headers: {response.headers}")
-            print(f"Response Body: {response.text}")
         
         # Handle response
         if response.status_code == 200:
