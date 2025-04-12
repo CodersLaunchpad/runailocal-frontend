@@ -405,8 +405,7 @@ def submit_article():
                 'excerpt': excerpt,
                 'content': content,
                 'category_id': category_id,
-                'read_time': read_time,
-                'user_id': session.get('user_id')
+                'read_time': read_time
             }
             
             # Prepare files dict for the requests library
@@ -415,11 +414,11 @@ def submit_article():
             # Add the image file if it exists
             if 'main_image' in request.files and request.files['main_image'].filename:
                 main_image = request.files['main_image']
-                files['image'] = (main_image.filename, main_image, main_image.content_type)
+                files['image'] = (main_image.filename, main_image.stream, main_image.content_type)
             
             # Make request to backend API with increased timeout
             response = requests.post(
-                f"{settings.API_URL}/test/submit-article",
+                f"{settings.API_URL}/articles/",
                 data=form_data,
                 files=files,
                 headers=headers,
