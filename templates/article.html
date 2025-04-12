@@ -199,9 +199,7 @@ Local{% endblock %} {% block head %} {{ super() }}
       >
         <div class="dy-category">{{ article.category.name }}</div>
       </a>
-      <h2 class="featured-post-title">
-        {{ article.name|default('') }}
-      </h2>
+      <h2 class="featured-post-title">{{ article.name|default('') }}</h2>
       <div class="flex sp-between">
         <div class="flex y-center gap-12">
           <div class="large-text">
@@ -259,7 +257,10 @@ Local{% endblock %} {% block head %} {{ super() }}
             </button>
             {% if current_user and current_user.id == article.author.id %}
             <div class="comment-actions">
-              <button class="icon-button more-button" onclick="toggleArticleActions(this)">
+              <button
+                class="icon-button more-button"
+                onclick="toggleArticleActions(this)"
+              >
                 <img
                   src="{{url_for('static', filename='icons/more.svg')}}"
                   loading="lazy"
@@ -280,14 +281,17 @@ Local{% endblock %} {% block head %} {{ super() }}
                 </a>
                 <button
                   class="action-button delete-button"
-                  onclick="archiveArticle('{{ article.id }}')"
+                  onclick="updateStatus('{{ article.id }}', '{{ article.status }}')"
                 >
                   <img
                     src="{{url_for('static', filename='icons/bin.svg')}}"
                     loading="lazy"
                     alt="Archive"
                   />
-                  <span>Archive Article</span>
+                  <span
+                    >{{ 'Archive Article' if article.status == 'published' else
+                    'Publish Article' }}</span
+                  >
                 </button>
               </div>
             </div>
@@ -366,7 +370,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     </div>
   </div>
 </section>
- {%from "components/article/comments.html" import comments_section%} {{
+{%from "components/article/comments.html" import comments_section%} {{
 comments_section(comments, article, current_user) }} {% if related_articles and
 related_articles|length > 0 %}
 <div class="similar-article-section">
@@ -728,25 +732,34 @@ related_articles|length > 0 %}
     dropdown.classList.toggle("active");
   }
 
-  function archiveArticle(articleId) {
+  function updateStatus(articleId, status) {
     if (
       !confirm(
-        "Are you sure you want to archive this article? It will no longer be visible to readers."
+        `Are you sure you want to ${
+          status == "archived" ? "publish" : "archive"
+        } this article? ${
+          status == "archived"
+            ? "It will be visible to readers."
+            : "It will no longer be visible to readers."
+        }`
       )
     ) {
       return;
     }
 
-    fetch(`/article/archive/${articleId}`, {
+    fetch(`/update-status/${articleId}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        status: status == "draft" ? "published" : "archived",
+      }),
     })
       .then((response) => {
         if (!response.ok) {
           return response.json().then((data) => {
-            throw new Error(data.message || "Failed to archive article");
+            throw new Error(data.message || "Failed to update article status");
           });
         }
         return response.json();
@@ -755,11 +768,15 @@ related_articles|length > 0 %}
         if (data.success) {
           // Show success message
           if (typeof showToast === "function") {
-            showToast("Article archived successfully");
+            showToast(
+              `Article ${
+                status == "draft" ? "published" : "archived"
+              } successfully`
+            );
           }
 
           // Redirect to author's dashboard or articles list
-          window.location.href = "/dashboard/articles";
+          window.location.href = "/profile";
         } else {
           throw new Error(data.message || "Unknown error occurred");
         }
