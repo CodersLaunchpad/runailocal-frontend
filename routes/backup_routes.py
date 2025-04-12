@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, jsonify, request, send_file, session
+from flask import Blueprint, render_template, jsonify, request, send_file, session, Response
 import requests
 import io
 import os
@@ -32,7 +32,7 @@ def create_backup():
 
         # Make request to FastAPI with authorization header
         response = requests.get(
-            f"{settings.API_URL}/backup/backup",
+            f"{settings.API_URL}/backup",
             stream=True,
             headers=headers
         )
@@ -42,24 +42,21 @@ def create_backup():
         content_disposition = response.headers.get('Content-Disposition')
         filename = content_disposition.split('filename=')[1] if content_disposition else 'backup.zip'
         
-        # Create a BytesIO object to store the backup
-        backup_data = io.BytesIO()
-        for chunk in response.iter_content(chunk_size=8192):
-            backup_data.write(chunk)
-        
-        backup_data.seek(0)
-        
-        # Save the backup file temporarily
-        temp_path = os.path.join(settings.TEMP_DIR, filename)
-        with open(temp_path, 'wb') as f:
-            f.write(backup_data.getvalue())
-        
-        return jsonify({
-            'status': 'success',
-            'message': 'Backup created successfully',
-            'filename': filename,
-            'checksum': response.headers.get('X-Backup-Checksum')
-        })
+        # Create a streaming response
+        def generate():
+            for chunk in response.iter_content(chunk_size=8192):
+                if chunk:
+                    yield chunk
+
+        # Return the streaming response with appropriate headers
+        return Response(
+            generate(),
+            headers={
+                'Content-Disposition': f'attachment; filename={filename}',
+                'Content-Type': 'application/zip',
+                'X-Backup-Checksum': response.headers.get('X-Backup-Checksum', '')
+            }
+        )
     
     except requests.exceptions.RequestException as e:
         return jsonify({

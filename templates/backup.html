@@ -15,6 +15,11 @@ Local{% endblock %} {% block content %}
         <div class="spinner"></div>
         <span>Creating backup...</span>
       </div>
+      <!-- Manual download link (hidden by default) -->
+      <div id="manualDownload" class="manual-download hidden">
+        <p>If the download didn't start automatically, click the link below:</p>
+        <a id="downloadLink" href="#" class="download-link">Download Backup</a>
+      </div>
     </div>
 
     <!-- Verify Backup Section -->
@@ -63,10 +68,40 @@ Local{% endblock %} {% block content %}
   </div>
 </div>
 
+<style>
+  .manual-download {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
+  }
+  .manual-download p {
+    margin-bottom: 10px;
+    color: #666;
+  }
+  .download-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 0.3s;
+  }
+  .download-link:hover {
+    background: #0056b3;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const createBackupBtn = document.getElementById("createBackupBtn");
     const createBackupStatus = document.getElementById("createBackupStatus");
+    const manualDownload = document.getElementById("manualDownload");
+    const downloadLink = document.getElementById("downloadLink");
     const verifyBackupForm = document.getElementById("verifyBackupForm");
     const verifyBackupStatus = document.getElementById("verifyBackupStatus");
 
@@ -74,18 +109,56 @@ Local{% endblock %} {% block content %}
     createBackupBtn.addEventListener("click", async function () {
       createBackupBtn.disabled = true;
       createBackupStatus.classList.remove("hidden");
+      manualDownload.classList.add("hidden");
 
       try {
         const response = await fetch("/api/backup/create", {
           method: "POST",
         });
-        const data = await response.json();
 
-        if (response.ok) {
-          showNotification("Backup created successfully!", "success");
-        } else {
-          showNotification(data.message || "Failed to create backup", "error");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || "Failed to create backup");
         }
+
+        // Get the filename from the Content-Disposition header
+        const contentDisposition = response.headers.get("Content-Disposition");
+        const filename = contentDisposition
+          ? contentDisposition.split("filename=")[1]
+          : "backup.zip";
+
+        // Create a blob from the response
+        const blob = await response.blob();
+
+        // Create a download URL
+        const url = window.URL.createObjectURL(blob);
+
+        // Try auto-download first
+        try {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+        } catch (autoDownloadError) {
+          console.warn(
+            "Auto-download failed, showing manual download link:",
+            autoDownloadError
+          );
+          // If auto-download fails, show the manual download link
+          downloadLink.href = url;
+          downloadLink.download = filename;
+          manualDownload.classList.remove("hidden");
+
+          // Clean up the URL when the page is unloaded
+          window.addEventListener("beforeunload", function () {
+            window.URL.revokeObjectURL(url);
+          });
+        }
+
+        showNotification("Backup created successfully!", "success");
       } catch (error) {
         showNotification("Error creating backup: " + error.message, "error");
       } finally {
