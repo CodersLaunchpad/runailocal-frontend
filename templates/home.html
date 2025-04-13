@@ -354,7 +354,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               <img
                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
                 data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                loading="lazy"
                 alt="{{ article.name or 'Article' }}"
                 class="article-thumbnail lazy-load-image"
                 onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
@@ -446,7 +445,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   </div>
   <img
     src="{{url_for('static', filename='images/bg-circle.svg')}}"
-    loading="lazy"
     alt=""
     class="body-bg"
   />
@@ -546,7 +544,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 <img
                   src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
                   data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                  loading="lazy"
                   alt="{{ article.name or 'Article' }}"
                   class="article-thumbnail lazy-load-image"
                   onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
@@ -643,7 +640,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         <div class="hidden w-inline-block">Next</div>
         <img
           src="{{url_for('static', filename='icons/chevron down.svg')}}"
-          loading="lazy"
           alt=""
           class="arrow-right"
         />
