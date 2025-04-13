@@ -102,16 +102,17 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <h1 class="visually-hidden">Run AI Local</h1>
 <div class="search-bar-section">
   <div class="container flex">
-    <h2>Search your daily News</h2>
+    <h2 class="lcp-element">Search your daily News</h2>
     <div class="form-block w-form">
       <div class="search-bar-container">
         <div class="search-bar">
           <img
             src="{{url_for('static', filename='icons/search.svg')}}"
-            loading="lazy"
+            loading="eager"
             width="24"
             height="24"
             alt="search"
+            fetchpriority="high"
           />
           <input
             class="text-field w-input"
