@@ -64,6 +64,14 @@ Local{% endblock %} {% block content %}
         <div class="spinner"></div>
         <span>Verifying backup...</span>
       </div>
+      <!-- Verification Results Section -->
+      <div id="verificationResults" class="verification-results hidden">
+        <h3 class="results-title">Verification Results</h3>
+        <div class="results-content">
+          <div id="verificationStatus" class="verification-status"></div>
+          <div id="verificationDetails" class="verification-details"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -93,6 +101,51 @@ Local{% endblock %} {% block content %}
   }
   .hidden {
     display: none;
+  }
+  .verification-results {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+  }
+  .results-title {
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 1.2em;
+  }
+  .results-content {
+    background: white;
+    padding: 15px;
+    border-radius: 4px;
+  }
+  .verification-status {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .verification-status.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+  .verification-status.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+  .verification-details {
+    font-family: monospace;
+    font-size: 0.9em;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+  .checksum-label {
+    font-weight: 500;
+    color: #495057;
   }
 </style>
 
@@ -172,6 +225,7 @@ Local{% endblock %} {% block content %}
       e.preventDefault();
       const formData = new FormData(this);
       verifyBackupStatus.classList.remove("hidden");
+      document.getElementById("verificationResults").classList.add("hidden");
 
       try {
         const response = await fetch("/api/backup/verify", {
@@ -179,6 +233,32 @@ Local{% endblock %} {% block content %}
           body: formData,
         });
         const data = await response.json();
+
+        // Display verification results
+        const verificationResults = document.getElementById(
+          "verificationResults"
+        );
+        const verificationStatus =
+          document.getElementById("verificationStatus");
+        const verificationDetails = document.getElementById(
+          "verificationDetails"
+        );
+
+        verificationResults.classList.remove("hidden");
+
+        // Set status message
+        verificationStatus.className = `verification-status ${data.status}`;
+        verificationStatus.textContent = data.message;
+
+        // Set details
+        if (data.status === "success") {
+          verificationDetails.innerHTML = `
+            <div class="checksum-label">Backup Checksum:</div>
+            <div>${data.checksum}</div>
+          `;
+        } else {
+          verificationDetails.textContent = JSON.stringify(data, null, 2);
+        }
 
         if (response.ok) {
           showNotification("Backup verification successful!", "success");

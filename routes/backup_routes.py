@@ -74,7 +74,7 @@ def verify_backup():
         if 'access_token' in session:
             headers['Authorization'] = f"Bearer {session['access_token']}"
 
-        if 'access_token' in session:
+        if 'access_token' not in session:
             return jsonify({
                 'status': 'error',
                 'message': 'Authentication required'
@@ -94,13 +94,13 @@ def verify_backup():
         
         # Call the FastAPI verify endpoint with authorization header
         response = requests.post(
-            f"{settings.API_URL}/backup/verify",
+            f"{settings.API_URL}/backup/verify?expected_checksum={expected_checksum}",
+            data={},
             files={'backup_file': backup_data},
-            data={'expected_checksum': expected_checksum},
             headers=headers
         )
         response.raise_for_status()
-        
+        print("response.json()", response.json())
         return jsonify(response.json())
     
     except requests.exceptions.RequestException as e:
