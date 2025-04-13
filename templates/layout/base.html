@@ -83,7 +83,8 @@
     {% endif %} {% endwith %} {% block content %}
     <!-- Page content goes here -->
 
-    {% endblock %} {% include 'components/footer.html' %} {% block scripts %}
+    {% endblock %} {% include 'components/footer.html' %} {% include
+    'components/cookie_consent.html' %} {% block scripts %}
     <!-- Page-specific scripts go here -->
     {% endblock %}
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
