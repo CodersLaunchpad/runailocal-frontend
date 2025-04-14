@@ -237,7 +237,7 @@ def article(article_id, article_category):
     
     # Fetch main article data - this is critical for the page
     response = safe_api_request(
-        f"{settings.API_URL}/articles/{article_id}?article_status=published",
+        f"{settings.API_URL}/articles/{article_id}",
         headers=headers,
         timeout=10,
         critical=True  # This will raise exceptions for the decorator to catch
@@ -405,8 +405,7 @@ def submit_article():
                 'excerpt': excerpt,
                 'content': content,
                 'category_id': category_id,
-                'read_time': read_time,
-                'user_id': session.get('user_id')
+                'read_time': read_time
             }
             
             # Prepare files dict for the requests library
@@ -415,11 +414,11 @@ def submit_article():
             # Add the image file if it exists
             if 'main_image' in request.files and request.files['main_image'].filename:
                 main_image = request.files['main_image']
-                files['image'] = (main_image.filename, main_image, main_image.content_type)
+                files['image'] = (main_image.filename, main_image.stream, main_image.content_type)
             
             # Make request to backend API with increased timeout
             response = requests.post(
-                f"{settings.API_URL}/test/submit-article",
+                f"{settings.API_URL}/articles/",
                 data=form_data,
                 files=files,
                 headers=headers,
@@ -1175,4 +1174,69 @@ def archive_article(article_id):
         return jsonify({
             'success': False,
             'message': error_message
+        }), 500
+
+@article_blueprint.route('/update-status/<article_id>', methods=['POST'])
+@token_required
+def update_article_status(article_id):
+    """Update an article's status"""
+    try:
+        # Get access token from session
+        access_token = session.get('access_token')
+        if not access_token:
+            return jsonify({
+                'success': False,
+                'message': 'Invalid session'
+            }), 401
+            
+        # Get status from request body
+        data = request.get_json()
+        if not data or 'status' not in data:
+            return jsonify({
+                'success': False,
+                'message': 'Status is required'
+            }), 400
+            
+        new_status = data['status']
+            
+        # Prepare headers for API request
+        headers = {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Accept': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Make request to FastAPI backend with new status
+        response = requests.put(
+            f"{settings.API_URL}/articles/{article_id}/status",
+            data={'status': new_status},  # Send as form data
+            headers=headers
+        )
+        
+        # Handle response
+        if response.status_code == 200:
+            updated_article = response.json()
+            return jsonify({
+                'success': True,
+                'message': f'Article {new_status} successfully',
+                'article': updated_article
+            })
+        else:
+            error_data = response.json() if response.content else {'detail': 'Unknown error'}
+            return jsonify({
+                'success': False,
+                'message': error_data.get('detail', f'Failed to {new_status} article')
+            }), response.status_code
+            
+    except requests.RequestException as e:
+        print(f"Request Exception: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': f'Network error: {str(e)}'
+        }), 500
+    except Exception as e:
+        print(f"Unexpected Error: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': f'Unexpected error: {str(e)}'
         }), 500

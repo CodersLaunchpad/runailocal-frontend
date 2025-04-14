@@ -312,25 +312,6 @@ Local{% endblock %} {% block head %} {{ super() }}
             />
           </div>
         </div>
-        <!-- <div class="general-input-wrap">
-            <img
-              src="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67bd760e0fc63b5e8d2d5b00_Image.svg"
-              loading="lazy"
-              width="24"
-              height="24"
-              alt=""
-            />
-            <input
-              class="text-field w-input"
-              maxlength="256"
-              name="profile_picture"
-              placeholder="Profile Picture URL"
-              type="text"
-              id="profile_picture"
-              value="{{ user.profile_picture }}"
-            />
-          </div>
-        </div> -->
 
         <div class="form-section">
           <h3>Password</h3>
@@ -647,12 +628,16 @@ Local{% endblock %} {% block head %} {{ super() }}
     const emailInput = document.getElementById("Email");
     const usernameStatus = document.getElementById("username-status");
     const emailStatus = document.getElementById("email-status");
+    const saveButton = document.querySelector(".auth-primary-btn");
 
     // Helper function to check availability
     function checkAvailability(checkType, value, statusElem) {
       // Clear status if value is empty
       if (!value.trim()) {
         statusElem.textContent = "";
+        if (checkType === "username") {
+          saveButton.disabled = true;
+        }
         return;
       }
       fetch(
@@ -662,9 +647,17 @@ Local{% endblock %} {% block head %} {{ super() }}
       )
         .then((response) => response.json())
         .then((data) => {
-          if (checkType === "username" && value != "{{user.username}}") {
-            statusElem.textContent = data.message;
-            statusElem.style.color = data.available ? "green" : "red";
+          if (checkType === "username") {
+            if (value === "{{user.username}}") {
+              // If username is unchanged, enable save button
+              saveButton.disabled = false;
+              statusElem.textContent = "";
+            } else {
+              statusElem.textContent = data.message;
+              statusElem.style.color = data.available ? "green" : "red";
+              // Disable save button if username is taken
+              saveButton.disabled = !data.available;
+            }
           } else if (checkType === "useremail" && value != "{{user.email}}") {
             statusElem.textContent = data.message;
             statusElem.style.color = data.available ? "green" : "red";
@@ -675,6 +668,9 @@ Local{% endblock %} {% block head %} {{ super() }}
         .catch((err) => {
           statusElem.textContent = "Error checking availability";
           statusElem.style.color = "red";
+          if (checkType === "username") {
+            saveButton.disabled = true;
+          }
         });
     }
 

@@ -53,6 +53,20 @@
       rel="apple-touch-icon"
     />
 
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-8WREM9DMYK"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-8WREM9DMYK");
+    </script>
+
     {% block head %}{% endblock %}
   </head>
   <body style="min-height: 100svh">
@@ -69,7 +83,8 @@
     {% endif %} {% endwith %} {% block content %}
     <!-- Page content goes here -->
 
-    {% endblock %} {% include 'components/footer.html' %} {% block scripts %}
+    {% endblock %} {% include 'components/footer.html' %} {% include
+    'components/cookie_consent.html' %} {% block scripts %}
     <!-- Page-specific scripts go here -->
     {% endblock %}
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>

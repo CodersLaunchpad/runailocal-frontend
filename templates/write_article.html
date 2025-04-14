@@ -211,6 +211,59 @@ Local{% endblock %} {% block head %} {{ super() }}
   .preview-button:hover {
     background-color: #e0e0e0;
   }
+
+  /* Add these styles to your existing styles section */
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    min-height: 40px;
+    background: white;
+    border-radius: 4px;
+  }
+
+  .tags-input-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .tag-bubble {
+    display: inline-flex;
+    align-items: center;
+    background-color: #e0e0e0;
+    padding: 4px 8px;
+    border-radius: 16px;
+    font-size: 14px;
+    color: #333;
+    margin-right: 4px;
+  }
+
+  .tag-bubble .delete-tag {
+    margin-left: 6px;
+    cursor: pointer;
+    color: #666;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .tag-bubble .delete-tag:hover {
+    color: #ff0000;
+  }
+
+  #tags {
+    border: none;
+    outline: none;
+    padding: 4px;
+    min-width: 100px;
+    flex: 1;
+  }
+
+  #tags:focus {
+    box-shadow: none;
+  }
 </style>
 {% endblock %} {% block content %}
 <div class="profile-section">
@@ -291,6 +344,31 @@ Local{% endblock %} {% block head %} {{ super() }}
             ></textarea>
             <div class="character-count small-text">
               <span id="excerpt-count">0</span>/300 characters
+            </div>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="form-group">
+          <label for="tags">Tags</label>
+          <div class="general-input-wrap">
+            <img
+              src="{{url_for('static', filename='icons/Tag.svg')}}"
+              loading="lazy"
+              alt=""
+            />
+            <div class="tags-container" id="tags-container">
+              <div class="tags-input-wrapper">
+                <input
+                  class="comment-input w-input"
+                  name="tags"
+                  id="tags"
+                  placeholder="Enter tags separated by spaces"
+                />
+              </div>
+            </div>
+            <div class="small-text">
+              Press space to add a tag. Maximum 5 tags allowed.
             </div>
           </div>
         </div>
@@ -562,55 +640,6 @@ Local{% endblock %} {% block head %} {{ super() }}
     });
 
     // Custom image upload handler
-    // Replace the existing imageHandler function with this one
-    // const imageHandler = () => {
-    //   const input = document.createElement("input");
-    //   input.setAttribute("type", "file");
-    //   input.setAttribute("accept", "image/*");
-    //   input.click();
-
-    //   input.onchange = () => {
-    //     const file = input.files[0];
-    //     if (file) {
-    //       // Show loading indicator
-    //       const range = quill.getSelection();
-    //       if (range) {
-    //         // Insert a placeholder
-    //         quill.insertText(range.index, "Processing image...");
-    //       }
-
-    //       const reader = new FileReader();
-    //       reader.onload = (e) => {
-    //         // This is the base64 string
-    //         const base64String = e.target.result;
-
-    //         // Remove the placeholder text if it was added
-    //         if (range) {
-    //           quill.deleteText(range.index, "Processing image...".length);
-    //         }
-
-    //         // Insert the image with base64 source directly into the editor
-    //         quill.insertEmbed(range ? range.index : 0, "image", base64String);
-
-    //         // Move cursor after image
-    //         quill.setSelection((range ? range.index : 0) + 1);
-    //       };
-
-    //       reader.onerror = () => {
-    //         // Remove the placeholder text if it was added
-    //         if (range) {
-    //           quill.deleteText(range.index, "Processing image...".length);
-    //         }
-    //         alert("Error processing the image. Please try again.");
-    //       };
-
-    //       // Read the image file as a data URL (base64)
-    //       reader.readAsDataURL(file);
-    //     }
-    //   };
-    // };
-
-    // Custom image upload handler
     const imageHandler = () => {
       const input = document.createElement("input");
       input.setAttribute("type", "file");
@@ -764,6 +793,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         excerpt: excerptInput.value,
         readTime: document.getElementById("read_time").value,
         category: document.getElementById("category").value,
+        tags: document.getElementById("tags").value,
         html: quill.root.innerHTML,
         delta: quill.getContents(),
       };
@@ -784,6 +814,7 @@ Local{% endblock %} {% block head %} {{ super() }}
       excerptInput,
       document.getElementById("read_time"),
       document.getElementById("category"),
+      document.getElementById("tags"),
     ].forEach((el) => {
       if (el) {
         el.addEventListener("input", function () {
@@ -814,6 +845,7 @@ Local{% endblock %} {% block head %} {{ super() }}
           document.getElementById("read_time").value = content.readTime;
         if (content.category)
           document.getElementById("category").value = content.category;
+        if (content.tags) document.getElementById("tags").value = content.tags;
 
         // Load the content into the editor
         if (content.delta) {
@@ -868,14 +900,67 @@ Local{% endblock %} {% block head %} {{ super() }}
     fetchCategories();
 
     // Enhanced form submission
-    //  const articleForm = document.getElementById('article-form');
-    // const contentInput = document.getElementById('content-input');
     const submitBtn = document.getElementById("submit-btn");
     const spinner = submitBtn.querySelector(".spinner");
     const btnText = submitBtn.querySelector(".btn-text");
 
+    // Tags functionality
+    const tagsContainer = document.getElementById("tags-container");
+    const tagsInput = document.getElementById("tags");
+    let tags = [];
+
+    function createTagBubble(tag) {
+      const bubble = document.createElement("span");
+      bubble.className = "tag-bubble";
+      bubble.innerHTML = `
+        ${tag}
+        <span class="delete-tag">&times;</span>
+      `;
+
+      bubble.querySelector(".delete-tag").addEventListener("click", () => {
+        const index = tags.indexOf(tag);
+        if (index > -1) {
+          tags.splice(index, 1);
+          updateTagsDisplay();
+        }
+      });
+
+      return bubble;
+    }
+
+    function updateTagsDisplay() {
+      const wrapper = tagsContainer.querySelector(".tags-input-wrapper");
+      wrapper.innerHTML = "";
+
+      tags.forEach((tag) => {
+        wrapper.appendChild(createTagBubble(tag));
+      });
+
+      wrapper.appendChild(tagsInput);
+      tagsInput.focus();
+    }
+
+    tagsInput.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        const tag = tagsInput.value.trim();
+
+        if (tag && !tags.includes(tag) && tags.length < 5) {
+          tags.push(tag);
+          tagsInput.value = "";
+          updateTagsDisplay();
+        }
+      } else if (
+        e.key === "Backspace" &&
+        tagsInput.value === "" &&
+        tags.length > 0
+      ) {
+        tags.pop();
+        updateTagsDisplay();
+      }
+    });
+
     articleForm.addEventListener("submit", function (event) {
-      // Prevent the default form submission
       event.preventDefault();
 
       // Get Quill content
@@ -918,14 +1003,13 @@ Local{% endblock %} {% block head %} {{ super() }}
         return;
       }
 
-      // Show loading state
-      // submitBtn.classList.add('btn-loading');
-      // spinner.style.display = 'inline-block';
-      // btnText.textContent = 'Saving...';
-      // submitBtn.disabled = true;
-
       // Create a FormData object
       const formData = new FormData(articleForm);
+
+      // Add tags to formData
+      tags.forEach((tag) => {
+        formData.append("tags", tag);
+      });
 
       // Send the data using fetch
       fetch("/save_article", {
@@ -1030,7 +1114,6 @@ Local{% endblock %} {% block head %} {{ super() }}
 
     // Make sure the content is saved regularly
     setInterval(autoSave, 30000); // Save every 30 seconds as backup
-    // });
   });
 </script>
 {% endblock %}

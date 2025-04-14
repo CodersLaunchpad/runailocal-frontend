@@ -70,6 +70,20 @@ def profile():
         else:
             drafts = drafts_response.json()
         
+        archived_response = requests.get(
+            f"{settings.API_URL}/articles/?author={username}&article_status=archived", 
+            headers=headers
+        )
+        
+        if archived_response.status_code != 200:
+            print(f"Failed to fetch author articles: {archived_response.text}")
+            # We'll continue with empty articles rather than showing an error
+            archived = []
+        else:
+            archived = archived_response.json()
+        
+        print('archived: ', archived)
+        
         return render_template(
             'profile.html', 
             user=user, 
@@ -77,6 +91,7 @@ def profile():
             is_own_profile=True,
             current_user=user,
             drafts=drafts,
+            archived=archived,
             bookmarked_articles=bookmarked_articles
         )
     except requests.RequestException as e:

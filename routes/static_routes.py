@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, send_from_directory
 from utils import get_current_user
+from datetime import datetime
 
 static_blueprint = Blueprint('static', __name__)
 
@@ -26,6 +27,18 @@ def contact():
 @static_blueprint.route('/disclaimer')
 def disclaimer():
     return render_template('disclaimer.html', current_user=get_current_user())
+
+@static_blueprint.route('/privacy-policy')
+def privacy_policy():
+    return render_template('pages/privacy_policy.html', 
+                         current_user=get_current_user(),
+                         current_date=datetime.now())
+
+@static_blueprint.route('/cookie-policy')
+def cookie_policy():
+    return render_template('pages/cookie_policy.html', 
+                         current_user=get_current_user(),
+                         current_date=datetime.now())
 
 @static_blueprint.route('/login')
 def login():
