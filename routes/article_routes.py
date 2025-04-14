@@ -377,10 +377,10 @@ def submit_article():
         excerpt = request.form.get('excerpt')
         content = request.form.get('content')
         read_time = request.form.get('read_time')
-        slug = request.form.get('slug')
+        # slug = request.form.get('slug')
         
-        if not slug:
-            slug = slugify(title)
+        # if not slug:
+        #     slug = slugify(title)
         
         # Access token for authorization
         access_token = session.get('access_token')
@@ -401,7 +401,7 @@ def submit_article():
             # Create form data with all the fields
             form_data = {
                 'name': title,
-                'slug': slug,
+                # 'slug': slug,
                 'excerpt': excerpt,
                 'content': content,
                 'category_id': category_id,
