@@ -349,7 +349,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         </div>
 
         <!-- Tags -->
-        <div class="form-group">
+        <!-- <div class="form-group">
           <label for="tags">Tags</label>
           <div class="general-input-wrap">
             <img
@@ -371,7 +371,7 @@ Local{% endblock %} {% block head %} {{ super() }}
               Press space to add a tag. Maximum 5 tags allowed.
             </div>
           </div>
-        </div>
+        </div> -->
 
         <!-- Read Time -->
         <div class="form-group">
@@ -793,7 +793,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         excerpt: excerptInput.value,
         readTime: document.getElementById("read_time").value,
         category: document.getElementById("category").value,
-        tags: document.getElementById("tags").value,
+        // tags: document.getElementById("tags").value,
         html: quill.root.innerHTML,
         delta: quill.getContents(),
       };
@@ -814,7 +814,7 @@ Local{% endblock %} {% block head %} {{ super() }}
       excerptInput,
       document.getElementById("read_time"),
       document.getElementById("category"),
-      document.getElementById("tags"),
+      // document.getElementById("tags"),
     ].forEach((el) => {
       if (el) {
         el.addEventListener("input", function () {
@@ -845,7 +845,7 @@ Local{% endblock %} {% block head %} {{ super() }}
           document.getElementById("read_time").value = content.readTime;
         if (content.category)
           document.getElementById("category").value = content.category;
-        if (content.tags) document.getElementById("tags").value = content.tags;
+        // if (content.tags) document.getElementById("tags").value = content.tags;
 
         // Load the content into the editor
         if (content.delta) {
@@ -905,6 +905,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     const btnText = submitBtn.querySelector(".btn-text");
 
     // Tags functionality
+    /*
     const tagsContainer = document.getElementById("tags-container");
     const tagsInput = document.getElementById("tags");
     let tags = [];
@@ -959,6 +960,7 @@ Local{% endblock %} {% block head %} {{ super() }}
         updateTagsDisplay();
       }
     });
+    */
 
     articleForm.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -1006,10 +1008,12 @@ Local{% endblock %} {% block head %} {{ super() }}
       // Create a FormData object
       const formData = new FormData(articleForm);
 
-      // Add tags to formData
+      // Add tags to formData - commented out
+      /*
       tags.forEach((tag) => {
         formData.append("tags", tag);
       });
+      */
 
       // Send the data using fetch
       fetch("/save_article", {
