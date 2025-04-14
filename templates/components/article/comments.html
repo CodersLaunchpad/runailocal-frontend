@@ -32,6 +32,7 @@
       </div>
     </div>
     <div class="flex y-center gap-12">
+      {% if current_user %}
       <button
         class="button display-in-flex reply-button"
         data-comment-id="{{ comment.id }}"
@@ -46,6 +47,7 @@
         />
         <div class="button-text">Reply</div>
       </button>
+      {% endif %}
       {% if current_user and current_user.username == comment.author.username %}
       <div class="comment-actions">
         <button
