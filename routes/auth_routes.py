@@ -129,12 +129,7 @@ def api_register():
         
         # Get the profile picture file
         profile_picture_file = request.files.get('profile_picture')
-        print("file", request.files)
-        print("file", request.form)
             
-        # Prepare the headers for the API request
-        headers = {'Content-Type': 'multipart/form-data'}
-
         # Prepare the basic payload for our API request
         payload = {
             'first_name': firstName_form,
@@ -147,22 +142,19 @@ def api_register():
             'password': password_form,
             'is_active': True,
         }
-        print('payload', payload)
-        
-        # Modify this part of your Flask route
-        if profile_picture_file:
-            # Only use the file if it exists
-            print(profile_picture_file.filename)
-            files = {'profile_picture': (profile_picture_file.filename, profile_picture_file, profile_picture_file.content_type)}
-            response = requests.post(f'{settings.API_URL}/users/register', data=payload, files=files)
-        else:
-            # No profile picture provided, generate initials
+
+        # If no profile picture is provided, generate initials
+        if not profile_picture_file:
             initials = (firstName_form[0] + lastName_form[0]).upper() if firstName_form and lastName_form else username_form[:2].upper()
             payload['profile_picture_initials'] = initials
-            
-            # Send as JSON
-            headers = {'Content-Type': 'application/json'}
-            response = requests.post(f'{settings.API_URL}/users/register', json=payload, headers=headers)
+
+        # Prepare files dictionary - only include if profile picture exists
+        files = {}
+        if profile_picture_file:
+            files['profile_picture'] = (profile_picture_file.filename, profile_picture_file, profile_picture_file.content_type)
+
+        # Always send as multipart/form-data
+        response = requests.post(f'{settings.API_URL}/users/register', data=payload, files=files)
 
         # Check for both 200 and 201 status codes
         if response.status_code in [200, 201]:
