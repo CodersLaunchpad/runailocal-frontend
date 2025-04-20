@@ -4078,6 +4078,7 @@ html {
   
   .auth-form-section {
     flex: 1;
+    overflow: auto;
   }
   
   .auth-container {
