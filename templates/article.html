@@ -3,26 +3,48 @@ Local{% endblock %} {% block head %} {{ super() }}
 <!-- Primary Meta Tags -->
 <meta name="title" content="{{ article.name }} - RunAI Local" />
 <meta name="description" content="{{ article.excerpt }}" />
-<meta
-  name="keywords"
-  content="{{ article.category.name }}, AI news, local AI models, {{ article.category.name|lower }} AI, artificial intelligence, {% for tag in article.tags %}{{ tag.name }}{% if not loop.last %}, {% endif %}{% endfor %}"
-/>
+<meta name="keywords"
+  content="{{ article.category.name }}, AI news, local AI models, {{ article.category.name|lower }} AI, artificial intelligence, {% for tag in article.tags %}{{ tag.name }}{% if not loop.last %}, {% endif %}{% endfor %}" />
 <meta name="author" content="{{ article.author.username }}" />
 <meta name="robots" content="index, follow" />
 <meta name="language" content="English" />
 
+<!-- Additional SEO Meta Tags -->
+<meta name="revisit-after" content="7 days" />
+<meta name="rating" content="general" />
+<meta name="distribution" content="global" />
+<meta name="coverage" content="Worldwide" />
+<meta name="target" content="all" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="MobileOptimized" content="width" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="theme-color" content="#000000" />
+<meta name="msapplication-TileColor" content="#000000" />
+<meta name="msapplication-TileImage" content="{{ url_for('static', filename='images/logo-runailocal-black.svg') }}" />
+<meta name="application-name" content="RunAI Local" />
+<meta name="apple-mobile-web-app-title" content="RunAI Local" />
+<meta name="msapplication-config" content="{{ url_for('static', filename='browserconfig.xml') }}" />
+
+<!-- Article Specific Meta Tags -->
+<meta name="article:section" content="{{ article.category.name }}" />
+<meta name="article:published_time" content="{{ article.created_at }}" />
+<meta name="article:modified_time" content="{{ article.updated_at|default(article.created_at) }}" />
+<meta name="article:author" content="{{ article.author.username }}" />
+<meta name="article:tag" content="{{ article.category.name }}" />
+{% for tag in article.tags %}
+<meta name="article:tag" content="{{ tag.name }}" />
+{% endfor %}
+
 <!-- Canonical URL -->
-<link
-  rel="canonical"
-  href="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
-/>
+<link rel="canonical"
+  href="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}" />
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="article" />
-<meta
-  property="og:url"
-  content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
-/>
+<meta property="og:url"
+  content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}" />
 <meta property="og:title" content="{{ article.name }} - RunAI Local" />
 <meta property="og:description" content="{{ article.excerpt }}" />
 <!-- <meta property="og:image" content="{{ article.image }}" /> -->
@@ -33,20 +55,15 @@ Local{% endblock %} {% block head %} {{ super() }}
 <meta property="article:author" content="{{ article.author.username }}" />
 <meta property="article:section" content="{{ article.category.name }}" />
 <meta property="article:published_time" content="{{ article.created_at }}" />
-<meta
-  property="article:modified_time"
-  content="{{ article.updated_at|default(article.created_at) }}"
-/>
+<meta property="article:modified_time" content="{{ article.updated_at|default(article.created_at) }}" />
 {% for tag in article.tags %}
 <meta property="article:tag" content="{{ tag.name }}" />
 {% endfor %}
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta
-  name="twitter:url"
-  content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
-/>
+<meta name="twitter:url"
+  content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}" />
 <meta name="twitter:title" content="{{ article.name }} - RunAI Local" />
 <meta name="twitter:description" content="{{ article.excerpt }}" />
 <meta name="twitter:image" content="{{ article.image }}" />
@@ -119,84 +136,44 @@ Local{% endblock %} {% block head %} {{ super() }}
 <meta property="article:publisher" content="https://runailocal.com" />
 
 <!-- Open Graph Article-specific Tags -->
-<meta
-  property="og:article:author"
-  content="{{ article.author.first_name }} {{ article.author.last_name }}"
-/>
+<meta property="og:article:author" content="{{ article.author.first_name }} {{ article.author.last_name }}" />
 <meta property="og:article:published_time" content="{{ article.created_at }}" />
-<meta
-  property="og:article:modified_time"
-  content="{{ article.updated_at|default(article.created_at) }}"
-/>
+<meta property="og:article:modified_time" content="{{ article.updated_at|default(article.created_at) }}" />
 <style>
   .like-btn.active {
     background-color: var(--blue);
   }
-  .like-btn.active > .small-text {
+
+  .like-btn.active>.small-text {
     color: var(--white) !important;
   }
 </style>
 
 <!-- preload resources -->
-<link
-  rel="preload"
-  href="{{ url_for('static', filename='icons/search.svg') }}"
-  as="image"
-  type="image/svg+xml"
-/>
-<link
-  rel="preload"
-  href="{{ url_for('static', filename='icons/save.svg') }}"
-  as="image"
-  type="image/svg+xml"
-/>
-<link
-  rel="preload"
-  href="{{ url_for('static', filename='icons/like.svg') }}"
-  as="image"
-  type="image/svg+xml"
-/>
-<link
-  rel="preload"
-  href="{{ url_for('static', filename='icons/chat.svg') }}"
-  as="image"
-  type="image/svg+xml"
-/>
+<link rel="preload" href="{{ url_for('static', filename='icons/search.svg') }}" as="image" type="image/svg+xml" />
+<link rel="preload" href="{{ url_for('static', filename='icons/save.svg') }}" as="image" type="image/svg+xml" />
+<link rel="preload" href="{{ url_for('static', filename='icons/like.svg') }}" as="image" type="image/svg+xml" />
+<link rel="preload" href="{{ url_for('static', filename='icons/chat.svg') }}" as="image" type="image/svg+xml" />
 
 {% endblock %} {% block content %}
 <div class="post-header-section">
-  <div
-    class="dark-blue-hue"
-    style="border-bottom-right-radius: 24px; border-bottom-left-radius: 24px"
-  ></div>
-  <div
-    class="image-placeholder"
-    style="width: 100%; height: 0; padding-bottom: 50%"
-  >
-    <img
-      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+  <div class="dark-blue-hue" style="border-bottom-right-radius: 24px; border-bottom-left-radius: 24px"></div>
+  <div class="image-placeholder" style="width: 100%; height: 0; padding-bottom: 50%">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
       data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-      loading="lazy"
-      alt="{{ article.name }}"
-      class="post-header-img lazy-load-image"
-      style="
+      loading="lazy" alt="{{ article.name }}" class="post-header-img lazy-load-image" style="
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
-      "
-      onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-    />
+      " onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');" />
   </div>
   <div class="container" style="position: relative">
     <div class="featured-post-text-wrap">
-      <a
-        href="{{ url_for('article.category_page', category_slug=article.category.slug) }}"
-        style="background-color: {{ article.category.color|default('#b8e986') }}"
-        class="category-wrap"
-      >
+      <a href="{{ url_for('article.category_page', category_slug=article.category.slug) }}"
+        style="background-color: {{ article.category.color|default('#b8e986') }}" class="category-wrap">
         <div class="dy-category">{{ article.category.name }}</div>
       </a>
       <h2 class="featured-post-title">{{ article.name|default('') }}</h2>
@@ -215,93 +192,43 @@ Local{% endblock %} {% block head %} {{ super() }}
         <div class="article-actions">
           <div class="flex sp-between actions">
             <div class="article-small-info-wrap">
-              <button
-                title="like Article"
-                class="icon-button like-btn {{'active' if article.is_liked else ''}}"
-                style="width: max-content; gap: 4px"
-                onclick="likeArticle('{{ article.id }}')"
-              >
-                <img
-                  src="{{url_for('static', filename='icons/Like.svg')}}"
-                  loading="lazy"
-                  alt="Like"
-                />
+              <button title="like Article" class="icon-button like-btn {{'active' if article.is_liked else ''}}"
+                style="width: max-content; gap: 4px" onclick="likeArticle('{{ article.id }}')">
+                <img src="{{url_for('static', filename='icons/Like.svg')}}" loading="lazy" alt="Like" />
                 <div class="small-text" style="white-space: nowrap">
                   <span class="dy-like-count">{{ article.likes }}</span> Likes
                 </div>
               </button>
             </div>
 
-            <button
-              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-              data-article-id="{{ article.id }}"
-              onclick="bookmarkArticle('{{ article.id }}')"
-              title="Save to bookmark"
-            >
+            <button class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+              data-article-id="{{ article.id }}" onclick="bookmarkArticle('{{ article.id }}')" title="Save to bookmark">
               <img
                 src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
-                loading="lazy"
-                alt="add to bookmark"
-              />
+                loading="lazy" alt="add to bookmark" />
             </button>
-            <button
-              class="icon-button"
-              data-article-slug="{{ article.slug }}"
-              title="Share the Article"
-            >
-              <img
-                src="{{url_for('static', filename='icons/share.svg')}}"
-                loading="lazy"
-                alt="Share the article"
-              />
+            <button class="icon-button" data-article-slug="{{ article.slug }}" title="Share the Article">
+              <img src="{{url_for('static', filename='icons/share.svg')}}" loading="lazy" alt="Share the article" />
             </button>
             {% if current_user and current_user.id == article.author.id %}
             <div class="comment-actions">
-              <button
-                class="icon-button more-button"
-                onclick="toggleArticleActions(this)"
-              >
-                <img
-                  src="{{url_for('static', filename='icons/more.svg')}}"
-                  loading="lazy"
-                  alt="More options"
-                />
+              <button class="icon-button more-button" onclick="toggleArticleActions(this)">
+                <img src="{{url_for('static', filename='icons/more.svg')}}" loading="lazy" alt="More options" />
               </button>
               <div class="comment-actions-dropdown">
-                <a
-                  href="{{ url_for('article.update_article', article_id=article.id) }}"
-                  class="action-button edit-button"
-                >
-                  <img
-                    src="{{url_for('static', filename='icons/edit.svg')}}"
-                    loading="lazy"
-                    alt="Edit"
-                  />
+                <a href="{{ url_for('article.update_article', article_id=article.id) }}"
+                  class="action-button edit-button">
+                  <img src="{{url_for('static', filename='icons/edit.svg')}}" loading="lazy" alt="Edit" />
                   <span>Update Article</span>
                 </a>
-                <button
-                  class="action-button delete-button"
-                  onclick="updateStatus('{{ article.id }}', '{{ article.status }}')"
-                >
-                  <img
-                    src="{{url_for('static', filename='icons/bin.svg')}}"
-                    loading="lazy"
-                    alt="Archive"
-                  />
-                  <span
-                    >{{ 'Archive Article' if article.status == 'published' else
-                    'Publish Article' }}</span
-                  >
+                <button class="action-button delete-button"
+                  onclick="updateStatus('{{ article.id }}', '{{ article.status }}')">
+                  <img src="{{url_for('static', filename='icons/bin.svg')}}" loading="lazy" alt="Archive" />
+                  <span>{{ 'Archive Article' if article.status == 'published' else
+                    'Publish Article' }}</span>
                 </button>
-                <button
-                  class="action-button delete-button"
-                  onclick="toggleDeleteArticle('{{ article.id }}')"
-                >
-                  <img
-                    src="{{url_for('static', filename='icons/bin.svg')}}"
-                    loading="lazy"
-                    alt="Archive"
-                  />
+                <button class="action-button delete-button" onclick="toggleDeleteArticle('{{ article.id }}')">
+                  <img src="{{url_for('static', filename='icons/bin.svg')}}" loading="lazy" alt="Archive" />
                   <span>Delete Article</span>
                 </button>
               </div>
@@ -317,57 +244,33 @@ Local{% endblock %} {% block head %} {{ super() }}
 <div class="author-section">
   <div class="container">
     <div class="post-author-wrap">
-      <a
-        href="{{ url_for('user.author', author_id=article.author.username) }}"
-        class="flex author-link"
-      >
-        <div
-          class="image-placeholder"
-          style="width: 48px; height: 48px; border-radius: 200px"
-        >
-          <img
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+      <a href="{{ url_for('user.author', author_id=article.author.username) }}" class="flex author-link">
+        <div class="image-placeholder" style="width: 48px; height: 48px; border-radius: 200px">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
             data-src="{{ article.author.profile_file.slug and '/images/' + article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-            loading="lazy"
-            width="48"
-            height="48"
-            alt="{{ article.author.username }}"
-            class="dy-author-img lazy-load-image"
-            style="
+            loading="lazy" width="48" height="48" alt="{{ article.author.username }}"
+            class="dy-author-img lazy-load-image" style="
               top: 0;
               left: 0;
               width: 100%;
               height: 100%;
               object-fit: cover;
               border-radius: 50%;
-            "
-            onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-          />
+            " onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');" />
         </div>
         <div>
           <h3 class="dy-author-name">{{ article.author.username }}</h3>
           <div class="flex">
-            <img
-              src="{{url_for('static', filename='icons/users.svg')}}"
-              loading="lazy"
-              width="16"
-              height="16"
-              alt=""
-            />
+            <img src="{{url_for('static', filename='icons/users.svg')}}" loading="lazy" width="16" height="16" alt="" />
             <div class="text-block">
-              <span class="dy-follower-count"
-                >{{ article.author.follower_count }}</span
-              >
+              <span class="dy-follower-count">{{ article.author.follower_count }}</span>
               Follower{{ 's' if article.author.follower_count != 1 else '' }}
             </div>
           </div>
         </div>
       </a>
-      <button
-        class="primary-btn follow-btn {% if article.author.is_following %}followed{% endif %}"
-        data-author-id="{{ article.author.username }}"
-        onclick="toggleFollow('{{ article.author.username }}')"
-      >
+      <button class="primary-btn follow-btn {% if article.author.is_following %}followed{% endif %}"
+        data-author-id="{{ article.author.username }}" onclick="toggleFollow('{{ article.author.username }}')">
         {{ 'Following' if article.author.is_following else 'Follow' }}
       </button>
     </div>
@@ -392,64 +295,41 @@ related_articles|length > 0 %}
         {% for related_article in related_articles %}
         <article role="listitem" class="article-card w-dyn-item">
           <div class="post-header">
-            <div
-              style="background-color: {{ related_article.category.color|default('#b8e986') }}"
-              class="category-wrap"
-            >
+            <div style="background-color: {{ related_article.category.color|default('#b8e986') }}"
+              class="category-wrap">
               <div class="dy-category">{{ related_article.category.name }}</div>
             </div>
-            <button
-              class="icon-button bookmark-btn {{ 'active' if related_article.is_bookmarked else '' }}"
-              data-article-id="{{ related_article.id }}"
-              onclick="bookmarkArticle('{{ related_article.id }}')"
-            >
+            <button class="icon-button bookmark-btn {{ 'active' if related_article.is_bookmarked else '' }}"
+              data-article-id="{{ related_article.id }}" onclick="bookmarkArticle('{{ related_article.id }}')">
               <img
                 src="{{url_for('static', filename='icons/saved.svg') if related_article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
-                loading="lazy"
-                alt="add to bookmark"
-              />
+                loading="lazy" alt="add to bookmark" />
             </button>
           </div>
-          <a
-            href="{{ url_for('article.article', article_category=related_article.category.slug, article_id=related_article.slug) }}"
-            class="article-link"
-          >
+          <a href="{{ url_for('article.article', article_category=related_article.category.slug, article_id=related_article.slug) }}"
+            class="article-link">
             <div class="image-placeholder">
-              <img
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
                 data-src="{{ related_article.main_image_file.slug and '/images/' + related_article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                loading="lazy"
-                alt="{{ related_article.name }}"
-                class="article-thumbnail lazy-load-image"
-                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
-              />
+                loading="lazy" alt="{{ related_article.name }}" class="article-thumbnail lazy-load-image"
+                onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');" />
             </div>
             <div class="article-content-wrap">
               <div class="article-author-wrap">
                 <div class="article-author-details">
                   <img
                     src="{{ related_article.author.profile_file.slug and '/images/' + related_article.author.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-                    loading="lazy"
-                    width="36"
-                    height="36"
-                    alt="{{ related_article.author.username }}"
-                    class="dy-author-img"
-                  />
+                    loading="lazy" width="36" height="36" alt="{{ related_article.author.username }}"
+                    class="dy-author-img" />
                   <div class="article-author-name">
                     {{ related_article.author.username }}
                   </div>
                 </div>
 
                 <div class="article-small-info-wrap">
-                  <img
-                    src="{{url_for('static', filename='icons/watch.svg')}}"
-                    loading="lazy"
-                    alt=""
-                  />
+                  <img src="{{url_for('static', filename='icons/watch.svg')}}" loading="lazy" alt="" />
                   <div class="small-text">
-                    <span class="dy-likes-count"
-                      >{{ related_article.read_time }}</span
-                    >
+                    <span class="dy-likes-count">{{ related_article.read_time }}</span>
                     minutes to read
                   </div>
                 </div>
@@ -458,28 +338,16 @@ related_articles|length > 0 %}
               <p class="dy-post-summary">{{ related_article.excerpt }}</p>
               <div class="social-count-wrap">
                 <div class="article-small-info-wrap">
-                  <img
-                    src="{{url_for('static', filename='icons/Like.svg')}}"
-                    loading="lazy"
-                    alt=""
-                  />
+                  <img src="{{url_for('static', filename='icons/Like.svg')}}" loading="lazy" alt="" />
                   <div class="small-text">
-                    <span class="dy-like-count"
-                      >{{ related_article.likes }}</span
-                    >
+                    <span class="dy-like-count">{{ related_article.likes }}</span>
                     Likes
                   </div>
                 </div>
                 <div class="article-small-info-wrap">
-                  <img
-                    src="{{url_for('static', filename='icons/chat.svg')}}"
-                    loading="lazy"
-                    alt=""
-                  />
+                  <img src="{{url_for('static', filename='icons/chat.svg')}}" loading="lazy" alt="" />
                   <div class="small-text">
-                    <span class="dy-comment-count"
-                      >{{ related_article.comments|default([])|length }}</span
-                    >
+                    <span class="dy-comment-count">{{ related_article.comments|default([])|length }}</span>
                     Comments
                   </div>
                 </div>
@@ -792,12 +660,10 @@ related_articles|length > 0 %}
   function updateStatus(articleId, status) {
     if (
       !confirm(
-        `Are you sure you want to ${
-          status == "archived" ? "publish" : "archive"
-        } this article? ${
-          status == "archived"
-            ? "It will be visible to readers."
-            : "It will no longer be visible to readers."
+        `Are you sure you want to ${status == "archived" ? "publish" : "archive"
+        } this article? ${status == "archived"
+          ? "It will be visible to readers."
+          : "It will no longer be visible to readers."
         }`
       )
     ) {
@@ -832,8 +698,7 @@ related_articles|length > 0 %}
           // Show success message
           if (typeof showToast === "function") {
             showToast(
-              `Article ${
-                status == "archived" ? "published" : "archived"
+              `Article ${status == "archived" ? "published" : "archived"
               } successfully`
             );
           }
