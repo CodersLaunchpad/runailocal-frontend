@@ -3,9 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <title>register</title>
-    <meta content="register" property="og:title" />
-    <meta content="register" property="twitter:title" />
+    <meta content="register- RunAILocal" property="og:title" />
+    <meta content="register- RunAILocal" property="twitter:title" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta
+      content="https://runailocal.com/static/images/open graph.png"
+      property="og:image"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="RunAI Local" />
+    <meta property="og:locale" content="en_US" />
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-8WREM9DMYK"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-8WREM9DMYK");
+    </script>
     <link
       href="{{url_for('static', filename='css/global_style.css')}}"
       rel="stylesheet"
@@ -32,12 +53,12 @@
       });
     </script>
     <link
-      href="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be0cb64aba6aeb683d67e7_fav-eun%20local%20ai.png"
+      href="{{url_for('static', filename='images/fav-eun local ai.png')}}"
       rel="shortcut icon"
       type="image/x-icon"
     />
     <link
-      href="https://cdn.prod.website-files.com/67bd7283dce6251c6eca2a2c/67be0cbc49a3f20462f83a75_webclip-eun%20local%20ai.png"
+      href="{{url_for('static', filename='images/webclip-eun local ai.png')}}"
       rel="apple-touch-icon"
     />
     <style>
