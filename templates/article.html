@@ -47,7 +47,8 @@ Local{% endblock %} {% block head %} {{ super() }}
   content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}" />
 <meta property="og:title" content="{{ article.name }} - RunAI Local" />
 <meta property="og:description" content="{{ article.excerpt }}" />
-<!-- <meta property="og:image" content="{{ article.image }}" /> -->
+<meta property="og:image"
+  content="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="{{ article.name }}" />
@@ -62,12 +63,14 @@ Local{% endblock %} {% block head %} {{ super() }}
 {% endfor %}
 
 <!-- WhatsApp specific -->
-<meta property="og:image:secure_url" content="{{ article.image }}" />
+<meta property="og:image:secure_url"
+  content="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}" />
 <meta property="og:locale" content="en_US" />
 
 <!-- Telegram specific -->
 <meta name="telegram:channel" content="@runailocal" />
-<meta itemprop="image" content="{{ article.image }}" />
+<meta itemprop="image"
+  content="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}" />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
@@ -75,7 +78,8 @@ Local{% endblock %} {% block head %} {{ super() }}
   content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}" />
 <meta name="twitter:title" content="{{ article.name }} - RunAI Local" />
 <meta name="twitter:description" content="{{ article.excerpt }}" />
-<meta name="twitter:image" content="{{ article.image }}" />
+<meta name="twitter:image"
+  content="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}" />
 <meta name="twitter:site" content="@runailocal" />
 <meta name="twitter:creator" content="@{{ article.author.username }}" />
 
@@ -86,7 +90,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     "@type": "Article",
     "headline": "{{ article.name }}",
     "description": "{{ article.excerpt }}",
-    "image": "{{ article.image }}",
+    "image": "{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}",
     "wordCount": "{{ article.content|striptags|length }}",
     "datePublished": "{{ article.created_at }}",
     "dateModified": "{{ article.updated_at|default(article.created_at) }}",
