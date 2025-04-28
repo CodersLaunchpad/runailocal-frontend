@@ -1,19 +1,19 @@
 {% extends "layout/base.html" %} {% block title %}{{ category_name }} AI News &
-Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
+Articles - Run AI Local{% endblock %} {% block head %} {{ super() }}
 <meta
   name="title"
-  content="{{ category_name }} AI News & Articles - RunAI Local"
+  content="{{ category_name }} AI News & Articles - Run AI Local"
 />
 <meta
   name="description"
-  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local."
+  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from Run AI Local."
 />
 <meta
   name="keywords"
   content="{{ category_name|lower }}, {{ category_name|lower }} AI, {{ category_name|lower }} artificial intelligence, {{ category_name|lower }} machine learning, {{ category_name|lower }} technology, {{ category_name|lower }} news, AI news"
 />
 
-<meta name="author" content="RunAI Local" />
+<meta name="author" content="Run AI Local" />
 <meta name="robots" content="index, follow" />
 <meta name="language" content="English" />
 <meta name="revisit-after" content="7 days" />
@@ -32,11 +32,11 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
 />
 <meta
   property="og:title"
-  content="{{ category_name }} AI News & Articles - RunAI Local"
+  content="{{ category_name }} AI News & Articles - Run AI Local"
 />
 <meta
   property="og:description"
-  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local."
+  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from Run AI Local."
 />
 
 <!-- Twitter -->
@@ -47,11 +47,11 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
 />
 <meta
   name="twitter:title"
-  content="{{ category_name }} AI News & Articles - RunAI Local"
+  content="{{ category_name }} AI News & Articles - Run AI Local"
 />
 <meta
   name="twitter:description"
-  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local."
+  content="Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from Run AI Local."
 />
 
 <meta
@@ -66,10 +66,10 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "{{ category_name }} AI News & Articles",
-    "description": "Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from RunAI Local.",
+    "description": "Explore the latest {{ category_name }} AI news, breakthroughs, tutorials, and industry applications. Expert insights on {{ category_name|lower }} AI technology from Run AI Local.",
     "publisher": {
       "@type": "Organization",
-      "name": "RunAI Local",
+      "name": "Run AI Local",
       "logo": {
         "@type": "ImageObject",
         "url": "https://runailocal.com/static/images/logo-runailocal-black.svg",
@@ -127,24 +127,24 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
               <div class="dy-category">{{ article.category.name }}</div>
             </div>
             <button
-                          class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
-                          data-article-id="{{ article.id }}"
-                          onclick="bookmarkArticle('{{ article.id }}')"
-                          title="Add to bookmark"
-                        >
-                          <img
-                            src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
-                            loading="lazy"
-                            alt="add to bookmark"
-                          />
-                        </button>
+              class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
+              data-article-id="{{ article.id }}"
+              onclick="bookmarkArticle('{{ article.id }}')"
+              title="Add to bookmark"
+            >
+              <img
+                src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
+                loading="lazy"
+                alt="add to bookmark"
+              />
+            </button>
           </div>
           <a
             href="{{ url_for('article.article', article_id=article.slug, article_category=article.category.slug) }}"
             class="article-link"
           >
             <img
-            src="/images/{{ article.main_image_file.file_id }}"
+              src="/images/{{ article.main_image_file.file_id }}"
               src="{{ article.image }}"
               loading="lazy"
               alt="{{ article.name }}"
@@ -218,8 +218,7 @@ Articles - RunAI Local{% endblock %} {% block head %} {{ super() }}
     class="body-bg"
   />
 </div>
-{% endblock %}
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
   function bookmarkArticle(articleId) {
     // Get all bookmark buttons for this article (there might be multiple on the page)

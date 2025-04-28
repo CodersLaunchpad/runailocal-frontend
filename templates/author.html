@@ -1,20 +1,20 @@
 {% extends "layout/base.html" %} {% block title %} {{ author.first_name }} {{
-author.last_name }} - AI Expert & Contributor | RunAI Local{% endblock %} {%
+author.last_name }} - AI Expert & Contributor | Run AI Local{% endblock %} {%
 block head %} {{ super() }}
 <!-- Primary Meta Tags -->
 <meta
   name="title"
-  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | RunAI Local"
+  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | Run AI Local"
 />
 <meta
   name="description"
-  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on RunAI Local."
+  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on Run AI Local."
 />
 <meta
   name="keywords"
   content="{{ author.first_name }} {{ author.last_name }}, AI expert, AI contributor, artificial intelligence, {{ author.username }}, AI writer, {% for article in articles[:3] %}{{ article.category.name|lower }}{% if not loop.last %}, {% endif %}{% endfor %}"
 />
-<meta name="author" content="RunAI Local" />
+<meta name="author" content="Run AI Local" />
 <meta name="robots" content="index, follow" />
 <meta name="language" content="English" />
 <meta name="revisit-after" content="7 days" />
@@ -34,11 +34,11 @@ block head %} {{ super() }}
 />
 <meta
   property="og:title"
-  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | RunAI Local"
+  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | Run AI Local"
 />
 <meta
   property="og:description"
-  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on RunAI Local."
+  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on Run AI Local."
 />
 <!-- <meta property="og:image" content="{{ author.profile_picture_base64 }}" /> -->
 <meta property="og:image:width" content="500" />
@@ -57,11 +57,11 @@ block head %} {{ super() }}
 />
 <meta
   name="twitter:title"
-  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | RunAI Local"
+  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | Run AI Local"
 />
 <meta
   name="twitter:description"
-  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on RunAI Local."
+  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on Run AI Local."
 />
 <meta name="twitter:image" content="{{ author.profile_picture_base64 }}" />
 <meta name="twitter:site" content="@runailocal" />
@@ -74,7 +74,7 @@ block head %} {{ super() }}
     "@type": "Person",
     "name": "{{ author.first_name }} {{ author.last_name }}",
     "alternateName": "{{ author.username }}",
-    "description": "{% if author.bio %}{{ author.bio }}{% else %}AI expert and contributor at RunAI Local{% endif %}",
+    "description": "{% if author.bio %}{{ author.bio }}{% else %}AI expert and contributor at Run AI Local{% endif %}",
     "image": "{{ author.profile_picture_base64 }}",
     "url": "https://runailocal.com/user/{{ author.username }}",
     "sameAs": [
@@ -87,7 +87,7 @@ block head %} {{ super() }}
     "jobTitle": "AI Expert",
     "worksFor": {
       "@type": "Organization",
-      "name": "RunAI Local"
+      "name": "Run AI Local"
     },
     "mainEntityOfPage": {
       "@type": "ProfilePage",
@@ -147,7 +147,7 @@ block head %} {{ super() }}
           },
           "publisher": {
             "@type": "Organization",
-            "name": "RunAI Local",
+            "name": "Run AI Local",
             "logo": {
               "@type": "ImageObject",
               "url": "https://runailocal.com/static/images/logo-runailocal-black.svg"
@@ -194,6 +194,7 @@ block head %} {{ super() }}
         class="primary-btn follow-btn {% if author.is_following %}followed{% endif %}"
         data-author-id="{{ author.username }}"
         onclick="toggleFollow('{{ author.username }}')"
+        style="display: none"
       >
         {{ 'Following' if author.is_following else 'Follow' }}
       </button>
@@ -277,8 +278,345 @@ block head %} {{ super() }}
     </div>
   </div>
 </div>
+
+<!-- Follower Modal -->
+<div id="follower-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">Followers</h3>
+      <span class="close-modal">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div id="user-list-container">
+        <div id="empty-state" class="empty-state" style="display: none">
+          <p id="empty-state-text">No users found</p>
+        </div>
+        <div id="followers-list" class="user-list" style="display: none">
+          {% if author.followers is defined and author.followers|length > 0 %}
+          {% for follower in author.followers %}
+          <div class="user-item">
+            <a
+              href="{{ url_for('user.author', author_id=follower.username) }}"
+              class="user-item-link flex y-center gap-12"
+            >
+              <img
+                src="/images/{{ follower.profile_file.slug }}"
+                alt="{{ follower.username }}"
+                class="user-avatar"
+                width="48"
+                height="48"
+              />
+              <div class="user-info">
+                <h4 class="user-name">
+                  {{ follower.first_name|default('') }} {{
+                  follower.last_name|default('') }}
+                </h4>
+                <p class="user-username">@{{ follower.username }}</p>
+              </div>
+            </a>
+            {% if current_user and current_user.id != follower.id %}
+            <button
+              class="follow-btn primary-btn small {% if follower.is_following %}followed{% endif %}"
+              data-user-id="{{ follower.id }}"
+              onclick="toggleUserFollow('{{ follower.id }}', this)"
+            >
+              {{ 'Following' if follower.is_following else 'Follow' }}
+            </button>
+            {% endif %}
+          </div>
+          {% endfor %} {% else %}
+          <!-- Empty state will be shown via JavaScript -->
+          {% endif %}
+        </div>
+        <div id="following-list" class="user-list" style="display: none">
+          {% if author.following is defined and author.following|length > 0 %}
+          {% for followed in author.following %}
+          <div class="user-item">
+            <a
+              href="{{ url_for('user.author', author_id=followed.username) }}"
+              class="user-item-link flex y-center gap-12"
+            >
+              <img
+                src="/images/{{ followed.profile_file.slug }}"
+                alt="{{ followed.username }}"
+                class="user-avatar"
+                width="48"
+                height="48"
+              />
+              <div class="user-info">
+                <h4 class="user-name">
+                  {{ followed.first_name|default('') }} {{
+                  followed.last_name|default('') }}
+                </h4>
+                <p class="user-username">@{{ followed.username }}</p>
+              </div>
+            </a>
+            {% if current_user and current_user.id != followed.id %}
+            <button
+              class="follow-btn primary-btn small {% if followed.is_following %}followed{% endif %}"
+              data-user-id="{{ followed.id }}"
+              onclick="toggleUserFollow('{{ followed.id }}', this)"
+            >
+              Following
+            </button>
+            {% endif %}
+          </div>
+          {% endfor %} {% else %}
+          <!-- Empty state will be shown via JavaScript -->
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    border-radius: 16px;
+    width: 95%;
+    max-width: 500px;
+    box-shadow: 0 0 24px 8px rgba(84, 84, 84, 0.25);
+    position: relative;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .modal-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .close-modal {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .close-modal:hover {
+    color: #000;
+  }
+
+  /* User list styles */
+  .user-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .user-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #f8f8f8;
+    transition: background-color 0.2s;
+  }
+
+  .user-item:hover {
+    background-color: #f0f0f0;
+  }
+
+  .user-item-link {
+    flex: 1;
+    text-decoration: none;
+    color: var(--dark-blue);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .user-name {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .user-username {
+    margin: 0;
+    color: var(--black-70);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .follow-btn.small {
+    padding: 6px 12px;
+    font-size: 14px;
+    display: none;
+  }
+
+  .follow-btn.followed {
+    background-color: #f1f1f1;
+    color: var(--dark-blue);
+  }
+</style>
 {% endblock %} {% block scripts %}
 <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Get modal elements
+    const modal = document.getElementById("follower-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const closeModal = document.querySelector(".close-modal");
+    const emptyState = document.getElementById("empty-state");
+    const emptyStateText = document.getElementById("empty-state-text");
+    const followersList = document.getElementById("followers-list");
+    const followingList = document.getElementById("following-list");
+
+    // Get follower/following count elements and add click event listeners
+    const followerCountEl = document.querySelector(".dy-follower-count");
+    const followingCountEl = document.querySelector(".dy-following-count");
+
+    if (followerCountEl) {
+      followerCountEl.parentElement.style.cursor = "pointer";
+      followerCountEl.parentElement.addEventListener("click", function () {
+        openModal("followers");
+      });
+    }
+
+    if (followingCountEl) {
+      followingCountEl.parentElement.style.cursor = "pointer";
+      followingCountEl.parentElement.addEventListener("click", function () {
+        openModal("following");
+      });
+    }
+
+    // Close modal when clicking the X button
+    closeModal.addEventListener("click", function () {
+      modal.style.display = "none";
+    });
+
+    // Close modal when clicking outside the modal content
+    window.addEventListener("click", function (event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+
+    // Function to open modal and show appropriate list
+    function openModal(type) {
+      // Update modal title
+      modalTitle.textContent = type === "followers" ? "Followers" : "Following";
+
+      // Show modal
+      modal.style.display = "block";
+
+      // Hide both lists initially
+      followersList.style.display = "none";
+      followingList.style.display = "none";
+
+      // Show appropriate list based on type
+      if (type === "followers") {
+        // Check if there are any followers
+        if (followersList.children.length > 0) {
+          followersList.style.display = "flex";
+          emptyState.style.display = "none";
+        } else {
+          followersList.style.display = "none";
+          emptyState.style.display = "block";
+          emptyStateText.textContent = "No followers yet";
+        }
+      } else {
+        // Check if following anyone
+        if (followingList.children.length > 0) {
+          followingList.style.display = "flex";
+          emptyState.style.display = "none";
+        } else {
+          followingList.style.display = "none";
+          emptyState.style.display = "block";
+          emptyStateText.textContent = "Not following anyone yet";
+        }
+      }
+    }
+  });
+
+  // Function to toggle follow status for users within the modal
+  function toggleUserFollow(userId, button) {
+    // Show loading state
+    const originalText = button.textContent;
+    button.textContent = "...";
+    button.disabled = true;
+
+    fetch(`/follow/${userId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Update button state
+          if (data.action === "followed") {
+            button.textContent = "Following";
+            button.classList.add("followed");
+          } else {
+            button.textContent = "Follow";
+            button.classList.remove("followed");
+          }
+
+          // Update follower count on the page if needed
+          const followerCounts =
+            document.querySelectorAll(".dy-follower-count");
+          followerCounts.forEach((el) => {
+            el.textContent = data.followers;
+          });
+        } else {
+          console.error("Error:", data.message);
+          alert("Error: " + data.message);
+          button.textContent = originalText;
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("Failed to update follow status. Please try again.");
+        button.textContent = originalText;
+      })
+      .finally(() => {
+        button.disabled = false;
+      });
+  }
+
   function toggleFollow(authorId) {
     // Get the follow button for this author
     const followBtn = document.querySelector(
@@ -313,18 +651,19 @@ block head %} {{ super() }}
 
           // Update followers count display
           const followerCounts = document.querySelector(".dy-follower-count");
-          
 
           // Update button text and styling based on action
           followBtns.forEach((btn) => {
             if (data.action === "followed") {
               btn.textContent = "Following";
               btn.classList.add("followed");
-              followerCounts.textContent = parseInt(followerCounts.textContent) + 1;
+              followerCounts.textContent =
+                parseInt(followerCounts.textContent) + 1;
             } else if (data.action === "unfollowed") {
               btn.textContent = "Follow";
               btn.classList.remove("followed");
-              followerCounts.textContent = parseInt(followerCounts.textContent) - 1;
+              followerCounts.textContent =
+                parseInt(followerCounts.textContent) - 1;
             }
           });
         } else {

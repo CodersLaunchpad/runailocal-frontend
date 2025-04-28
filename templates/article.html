@@ -1,7 +1,7 @@
 {% extends "layout/base.html" %} {% block title %}{{ article.name }} - RunAI
 Local{% endblock %} {% block head %} {{ super() }}
 <!-- Primary Meta Tags -->
-<meta name="title" content="{{ article.name }} - RunAI Local" />
+<meta name="title" content="{{ article.name }} - Run AI Local" />
 <meta name="description" content="{{ article.excerpt }}" />
 <meta
   name="keywords"
@@ -23,12 +23,12 @@ Local{% endblock %} {% block head %} {{ super() }}
   property="og:url"
   content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
 />
-<meta property="og:title" content="{{ article.name }} - RunAI Local" />
+<meta property="og:title" content="{{ article.name }} - Run AI Local" />
 <meta property="og:description" content="{{ article.excerpt }}" />
 <!-- <meta property="og:image" content="{{ article.image }}" /> -->
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:site_name" content="RunAI Local" />
+<meta property="og:site_name" content="Run AI Local" />
 <meta property="og:locale" content="en_US" />
 <meta property="article:author" content="{{ article.author.username }}" />
 <meta property="article:section" content="{{ article.category.name }}" />
@@ -47,7 +47,7 @@ Local{% endblock %} {% block head %} {{ super() }}
   name="twitter:url"
   content="https://runailocal.com/article/{{ article.category.name|lower|replace(' ', '-') }}/{{ article.slug }}"
 />
-<meta name="twitter:title" content="{{ article.name }} - RunAI Local" />
+<meta name="twitter:title" content="{{ article.name }} - Run AI Local" />
 <meta name="twitter:description" content="{{ article.excerpt }}" />
 <meta name="twitter:image" content="{{ article.image }}" />
 <meta name="twitter:site" content="@runailocal" />
@@ -71,7 +71,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     },
     "publisher": {
       "@type": "Organization",
-      "name": "RunAI Local",
+      "name": "Run AI Local",
       "logo": {
         "@type": "ImageObject",
         "url": "https://runailocal.com/static/images/logo-runailocal-black.svg",
@@ -227,7 +227,10 @@ Local{% endblock %} {% block head %} {{ super() }}
                   alt="Like"
                 />
                 <div class="small-text" style="white-space: nowrap">
-                  <span class="dy-like-count">{{ article.likes }}</span> Likes
+                  <span class="dy-like-count" data-article-id="{{ article.id }}"
+                    >{{ article.likes }}</span
+                  >
+                  Likes
                 </div>
               </button>
             </div>
@@ -464,7 +467,9 @@ related_articles|length > 0 %}
                     alt=""
                   />
                   <div class="small-text">
-                    <span class="dy-like-count"
+                    <span
+                      class="dy-like-count"
+                      data-article-id="{{ related_article.id }}"
                       >{{ related_article.likes }}</span
                     >
                     Likes
@@ -673,11 +678,36 @@ related_articles|length > 0 %}
 
     // Check current state - if it has 'active' class, we need to unlike
     const isLiked = likeBtn.classList.contains("active");
+
     const endpoint = isLiked ? `/unlike/${articleId}` : `/like/${articleId}`;
 
     // Show loading state on the button
     likeBtn.classList.add("loading");
     likeBtn.disabled = true;
+
+    // Update count immediately for better UX
+    const likeCountElements = document.querySelectorAll(
+      `.dy-like-count[data-article-id="${articleId}"], .dy-like-count`
+    );
+
+    // Keep track of updated counts
+    let updatedCount = 0;
+
+    likeCountElements.forEach((el, index) => {
+      const currentCount = parseInt(el.textContent) || 0;
+      const newCount = isLiked
+        ? Math.max(0, currentCount - 1)
+        : currentCount + 1;
+      el.textContent = newCount;
+
+      // Store the updated count for later
+      if (index === 0) {
+        updatedCount = newCount;
+      }
+    });
+
+    // Toggle button state immediately
+    likeBtn.classList.toggle("active");
 
     fetch(endpoint, {
       method: "POST",
@@ -687,6 +717,16 @@ related_articles|length > 0 %}
     })
       .then((response) => {
         if (!response.ok) {
+          console.log("Request failed, reverting changes");
+          // Revert the changes if the request fails
+          likeCountElements.forEach((el, index) => {
+            const currentCount = parseInt(el.textContent) || 0;
+            const newCount = isLiked
+              ? currentCount + 1
+              : Math.max(0, currentCount - 1);
+            el.textContent = newCount;
+          });
+          likeBtn.classList.toggle("active");
           return response.json().then((data) => {
             throw new Error(data.message || "Failed to update like status");
           });
@@ -695,14 +735,19 @@ related_articles|length > 0 %}
       })
       .then((data) => {
         if (data.success) {
-          // Update like count in all elements with this class
-          const likeCountElements = document.querySelectorAll(".dy-like-count");
-          likeCountElements.forEach((el) => {
-            el.textContent = data.likes;
-          });
-
-          // Toggle button state visually
-          likeBtn.classList.toggle("active");
+          // Keep our count regardless of what the server says
+          // Only use server count if it's reasonable (non-zero for likes, changed for unlikes)
+          if (
+            (data.likes === 0 && !isLiked) ||
+            (data.likes === 0 && isLiked && updatedCount > 0)
+          ) {
+            // Keep our count, don't update from server
+          } else if (data.likes > 0) {
+            // Only use server count if it's positive and reasonable
+            likeCountElements.forEach((el, index) => {
+              el.textContent = data.likes;
+            });
+          }
 
           // Show a toast message if a toast function exists
           if (typeof showToast === "function") {
@@ -942,7 +987,7 @@ related_articles|length > 0 %}
           .textContent.trim();
         const articleExcerpt =
           document.querySelector('meta[name="description"]')?.content ||
-          "Check out this article on RunAI Local";
+          "Check out this article on Run AI Local";
 
         // Construct the full URL for sharing
         const articleCategory =
