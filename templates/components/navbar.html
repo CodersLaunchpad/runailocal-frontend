@@ -37,18 +37,6 @@
     </div>
     <div class="profile-wrap">
       {% if current_user %}
-      <!-- Debug info -->
-      <script>
-        (function() {
-          const currentUser = {{ current_user|tojson|safe }};
-          console.log('Current User:', currentUser);
-          console.log('User Role:', currentUser.role);
-          console.log('User Type:', currentUser.type);
-          console.log('Is Admin:', currentUser.role === 'admin' || currentUser.type === 'admin');
-          console.log('Session Role:', '{{ session.get("role") }}');
-          console.log('Session Type:', '{{ session.get("type") }}');
-        })();
-      </script>
       <div data-hover="false" data-delay="0" class="profile-dd w-dropdown">
         <div
           class="profile-toggle w-dropdown-toggle"
