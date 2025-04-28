@@ -1,20 +1,20 @@
 {% extends "layout/base.html" %} {% block title %} {{ author.first_name }} {{
-author.last_name }} - AI Expert & Contributor | RunAI Local{% endblock %} {%
+author.last_name }} - AI Expert & Contributor | Run AI Local{% endblock %} {%
 block head %} {{ super() }}
 <!-- Primary Meta Tags -->
 <meta
   name="title"
-  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | RunAI Local"
+  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | Run AI Local"
 />
 <meta
   name="description"
-  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on RunAI Local."
+  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on Run AI Local."
 />
 <meta
   name="keywords"
   content="{{ author.first_name }} {{ author.last_name }}, AI expert, AI contributor, artificial intelligence, {{ author.username }}, AI writer, {% for article in articles[:3] %}{{ article.category.name|lower }}{% if not loop.last %}, {% endif %}{% endfor %}"
 />
-<meta name="author" content="RunAI Local" />
+<meta name="author" content="Run AI Local" />
 <meta name="robots" content="index, follow" />
 <meta name="language" content="English" />
 <meta name="revisit-after" content="7 days" />
@@ -34,11 +34,11 @@ block head %} {{ super() }}
 />
 <meta
   property="og:title"
-  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | RunAI Local"
+  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | Run AI Local"
 />
 <meta
   property="og:description"
-  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on RunAI Local."
+  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on Run AI Local."
 />
 <!-- <meta property="og:image" content="{{ author.profile_picture_base64 }}" /> -->
 <meta property="og:image:width" content="500" />
@@ -57,11 +57,11 @@ block head %} {{ super() }}
 />
 <meta
   name="twitter:title"
-  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | RunAI Local"
+  content="{{ author.first_name }} {{ author.last_name }} - AI Expert & Contributor | Run AI Local"
 />
 <meta
   name="twitter:description"
-  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on RunAI Local."
+  content="Explore articles and insights from {{ author.first_name }} {{ author.last_name }}, expert in AI technology{% if author.bio %}: {{ author.bio|truncate(150) }}{% endif %}. Read their latest contributions on Run AI Local."
 />
 <meta name="twitter:image" content="{{ author.profile_picture_base64 }}" />
 <meta name="twitter:site" content="@runailocal" />
@@ -74,7 +74,7 @@ block head %} {{ super() }}
     "@type": "Person",
     "name": "{{ author.first_name }} {{ author.last_name }}",
     "alternateName": "{{ author.username }}",
-    "description": "{% if author.bio %}{{ author.bio }}{% else %}AI expert and contributor at RunAI Local{% endif %}",
+    "description": "{% if author.bio %}{{ author.bio }}{% else %}AI expert and contributor at Run AI Local{% endif %}",
     "image": "{{ author.profile_picture_base64 }}",
     "url": "https://runailocal.com/user/{{ author.username }}",
     "sameAs": [
@@ -87,7 +87,7 @@ block head %} {{ super() }}
     "jobTitle": "AI Expert",
     "worksFor": {
       "@type": "Organization",
-      "name": "RunAI Local"
+      "name": "Run AI Local"
     },
     "mainEntityOfPage": {
       "@type": "ProfilePage",
@@ -147,7 +147,7 @@ block head %} {{ super() }}
           },
           "publisher": {
             "@type": "Organization",
-            "name": "RunAI Local",
+            "name": "Run AI Local",
             "logo": {
               "@type": "ImageObject",
               "url": "https://runailocal.com/static/images/logo-runailocal-black.svg"
@@ -313,18 +313,19 @@ block head %} {{ super() }}
 
           // Update followers count display
           const followerCounts = document.querySelector(".dy-follower-count");
-          
 
           // Update button text and styling based on action
           followBtns.forEach((btn) => {
             if (data.action === "followed") {
               btn.textContent = "Following";
               btn.classList.add("followed");
-              followerCounts.textContent = parseInt(followerCounts.textContent) + 1;
+              followerCounts.textContent =
+                parseInt(followerCounts.textContent) + 1;
             } else if (data.action === "unfollowed") {
               btn.textContent = "Follow";
               btn.classList.remove("followed");
-              followerCounts.textContent = parseInt(followerCounts.textContent) - 1;
+              followerCounts.textContent =
+                parseInt(followerCounts.textContent) - 1;
             }
           });
         } else {
