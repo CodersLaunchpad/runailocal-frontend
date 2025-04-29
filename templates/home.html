@@ -176,7 +176,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       <div class="swiper-container">
         <div class="swiper-wrapper" style="display: flex">
           {% for article in all_articles.spotlighted %}
-          <article class="featured-post-wrap swiper-slide">
+          <div class="featured-post-wrap swiper-slide">
             <div class="w-dyn-list">
               <div role="list" class="w-dyn-items">
                 <div role="listitem" class="w-dyn-item">
@@ -205,6 +205,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                             src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                             loading="lazy"
                             alt="add to bookmark"
+                            width="22"
+                            height="22"
                           />
                         </button>
                       </div>
@@ -279,7 +281,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 </div>
               </div>
             </div>
-          </article>
+          </div>
           {% endfor %}
         </div>
       </div>
@@ -327,7 +329,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       <div role="list" class="articles-grid w-dyn-items">
         <!-- Popular Articles Loop -->
         {% for article in all_articles.popular %}
-        <article role="listitem" class="article-card w-dyn-item">
+        <div role="listitem" class="article-card w-dyn-item">
           <div class="post-header">
             <div
               style="background-color: {{ article.category.color or '#6B7280' }}"
@@ -347,6 +349,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
+                width="22"
+                height="22"
               />
             </button>
           </div>
@@ -388,6 +392,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     src="{{url_for('static', filename='icons/watch.svg')}}"
                     loading="lazy"
                     alt=""
+                    width="16"
+                    height="16"
                   />
                   <div class="small-text">
                     <span class="dy-likes-count"
@@ -409,6 +415,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     src="{{url_for('static', filename='icons/Like.svg')}}"
                     loading="lazy"
                     alt=""
+                    width="16"
+                    height="16"
                   />
                   <div class="small-text">
                     <span class="dy-like-count">{{ article.likes or 0 }}</span>
@@ -420,6 +428,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     src="{{url_for('static', filename='icons/chat.svg')}}"
                     loading="lazy"
                     alt=""
+                    width="16"
+                    height="16"
                   />
                   <div class="small-text">
                     <span class="dy-comment-count"
@@ -431,7 +441,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               </div>
             </div>
           </a>
-        </article>
+        </div>
         {% endfor %}
       </div>
     </div>
@@ -515,7 +525,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           <!-- Articles will be inserted here by JavaScript -->
           {% for category, articles in all_articles.by_category.items() %} {% if
           articles and articles|length > 0 %} {% for article in articles %}
-          <article
+          <div
             role="listitem"
             class="article-card w-dyn-item"
             data-category="{{ category|lower|replace(' ', '-') }}"
@@ -537,6 +547,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                   src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                   loading="lazy"
                   alt="add to bookmark"
+                  width="22"
+                  height="22"
                 />
               </button>
             </div>
@@ -578,6 +590,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       src="{{url_for('static', filename='icons/watch.svg')}}"
                       loading="lazy"
                       alt=""
+                      width="16"
+                      height="16"
                     />
                     <div class="small-text">
                       <span class="dy-likes-count"
@@ -599,6 +613,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       src="{{url_for('static', filename='icons/Like.svg')}}"
                       loading="lazy"
                       alt=""
+                      width="16"
+                      height="16"
                     />
                     <div class="small-text">
                       <span class="dy-like-count"
@@ -612,6 +628,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       src="{{url_for('static', filename='icons/chat.svg')}}"
                       loading="lazy"
                       alt=""
+                      width="16"
+                      height="16"
                     />
                     <div class="small-text">
                       <span class="dy-comment-count"
@@ -623,7 +641,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 </div>
               </div>
             </a>
-          </article>
+          </div>
           {% endfor %} {% endif %} {% endfor %}
         </div>
       </div>
