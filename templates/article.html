@@ -574,8 +574,6 @@ related_articles|length > 0 %}
         }
       })
       .catch((error) => {
-        console.error("Error:", error);
-
         // Show error message to user if the function exists
         if (typeof showToast === "function") {
           showToast(`Error: ${error.message}`, "error");
@@ -717,7 +715,6 @@ related_articles|length > 0 %}
     })
       .then((response) => {
         if (!response.ok) {
-          console.log("Request failed, reverting changes");
           // Revert the changes if the request fails
           likeCountElements.forEach((el, index) => {
             const currentCount = parseInt(el.textContent) || 0;
@@ -927,49 +924,91 @@ related_articles|length > 0 %}
       ? `/unfollow/${authorId}`
       : `/follow/${authorId}`;
 
-    // Send request to the appropriate endpoint
+    // Find all follower count elements
+    const followerCounts = document.querySelectorAll(".dy-follower-count");
+
+    // Update counts immediately for better UX
+    followerCounts.forEach((el, index) => {
+      const currentCount = parseInt(el.textContent) || 0;
+      const newCount = isFollowing
+        ? Math.max(0, currentCount - 1)
+        : currentCount + 1;
+
+      el.textContent = newCount;
+    });
+
+    // Update button text and styling based on action immediately
+    const followBtns = document.querySelectorAll(
+      `.follow-btn[data-author-id="${authorId}"]`
+    );
+
+    followBtns.forEach((btn, index) => {
+
+      if (isFollowing) {
+        btn.textContent = "Follow";
+        btn.classList.remove("followed");
+      } else {
+        btn.textContent = "Following";
+        btn.classList.add("followed");
+      }
+    });
+
+
     fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
     })
       .then((response) => {
         if (!response.ok) {
+          // Revert UI changes if request fails
+          followerCounts.forEach((el) => {
+            const currentCount = parseInt(el.textContent) || 0;
+            const newCount = isFollowing
+              ? currentCount + 1
+              : Math.max(0, currentCount - 1);
+            el.textContent = newCount;
+          });
+
+          followBtns.forEach((btn) => {
+            if (isFollowing) {
+              btn.textContent = "Following";
+              btn.classList.add("followed");
+            } else {
+              btn.textContent = "Follow";
+              btn.classList.remove("followed");
+            }
+          });
+
           throw new Error("Network response was not ok");
         }
         return response.json();
       })
       .then((data) => {
         if (data.success) {
-          // Get all follow buttons for this author (there might be multiple)
-          const followBtns = document.querySelectorAll(
-            `.follow-btn[data-author-id="${authorId}"]`
-          );
-
-          // Update followers count display
-          const followerCounts =
-            document.querySelectorAll(".dy-follower-count");
-          followerCounts.forEach((el) => {
-            el.textContent = data.followers;
-          });
-
-          // Update button text and styling based on action
-          followBtns.forEach((btn) => {
-            if (data.action === "followed") {
-              btn.textContent = "Following";
-              btn.classList.add("followed");
-            } else if (data.action === "unfollowed") {
-              btn.textContent = "Follow";
-              btn.classList.remove("followed");
-            }
-          });
+          // Show success message if showToast function exists
+          if (typeof showToast === "function") {
+            const message = isFollowing
+              ? "Unfollowed author successfully"
+              : "Following author successfully";
+            showToast(message);
+          }
         } else {
-          console.error("Error:", data.message);
-          alert("Error: " + data.message);
+          if (typeof showToast === "function") {
+            showToast("Error: " + data.message, "error");
+          } else {
+            alert("Error: " + data.message);
+          }
         }
       })
       .catch((error) => {
-        console.error("Error:", error);
-        alert("Failed to update follow status. Please try again.");
+        if (typeof showToast === "function") {
+          showToast(
+            "Failed to update follow status. Please try again.",
+            "error"
+          );
+        } else {
+          alert("Failed to update follow status. Please try again.");
+        }
       });
   }
 
@@ -1020,7 +1059,6 @@ related_articles|length > 0 %}
             })
             .catch((error) => {
               if (error.name !== "AbortError") {
-                console.error("Error sharing:", error);
                 showShareFeedback(
                   "Couldn't share article. Try the other options below.",
                   "error"
