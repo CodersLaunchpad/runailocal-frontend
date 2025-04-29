@@ -194,7 +194,7 @@ Local{% endblock %} {% block head %} {{ super() }}
     <div class="featured-post-text-wrap">
       <a
         href="{{ url_for('article.category_page', category_slug=article.category.slug) }}"
-        style="background-color: {{ article.category.color|default('#b8e986') }}"
+        style="background-color: {{ article.category.color|default('#b8e986') }}; text-decoration: none;"
         class="category-wrap"
       >
         <div class="dy-category">{{ article.category.name }}</div>
@@ -202,11 +202,11 @@ Local{% endblock %} {% block head %} {{ super() }}
       <h2 class="featured-post-title">{{ article.name|default('') }}</h2>
       <div class="flex sp-between">
         <div class="flex y-center gap-12">
-          <div class="large-text">
+          <div>
             {{ article.created_at | load_datetime | strftime("%B%d, %Y") }}
           </div>
           <div class="circle"></div>
-          <div class="large-text">
+          <div>
             <span class="dy-read-time-count">{{ article.read_time }}</span>
             minutes to read
           </div>

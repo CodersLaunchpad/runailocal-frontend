@@ -3219,6 +3219,9 @@ html {
     .search-results-dropdown {
       max-height: 300px;
     }
+    .dy-comment-text {
+      font-size: 12px;
+    }
   }
   
   .text-field {
@@ -3362,12 +3365,15 @@ html {
     height: 6ch;
     margin-bottom: 27px;
     overflow: hidden;
+    font-weight: 400;
+    font-size: inherit;
   }
   
   .dy-post-title {
     margin-top: 0;
     margin-bottom: 4px;
     font-size: 18px;
+    font-weight: 700;
   }
   
   .icon-button {
@@ -3438,8 +3444,8 @@ html {
   }
   
   .article-author-name {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 600;
   }
   
   .social-count-wrap {
@@ -3559,8 +3565,8 @@ html {
   .circle {
     background-color: var(--white);
     border-radius: 200px;
-    width: 14px;
-    height: 14px;
+    width: 8px;
+    height: 8px;
   }
   
   .circle.small {
@@ -3575,6 +3581,7 @@ html {
   .featured-post-title {
     margin-top: 8px;
     margin-bottom: 8px;
+    line-height: normal;
   }
   
   .featured-post-text-wrap {
@@ -3983,8 +3990,9 @@ html {
   
   .dy-comment-text {
     color: var(--dark-blue);
-    margin-top: 16px;
+    margin-top: 14px;
     margin-bottom: 0;
+    font-weight: 400;
   }
   
   .dy-commenter-img {
