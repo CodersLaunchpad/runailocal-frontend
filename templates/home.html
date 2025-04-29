@@ -187,7 +187,10 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     <img
                       src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
                       alt="{{ article.name or 'Featured Article' }}"
-                      class="featured-post-bg"
+                      class="featured-post-bg lcp-element"
+                      loading="eager"
+                      fetchpriority="high"
+                      onload="this.classList.add('loaded')"
                     />
 
                     <div class="dark-blue-hue">
@@ -206,7 +209,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                         </button>
                       </div>
                     </div>
-                    <div class="featured-post-content slider-zero-opacity">
+                    <div class="featured-post-content">
                       <div class="featured-post-text-wrap">
                         <div
                           style="background-color: {{ article.category.color or '#6B7280' }}"
