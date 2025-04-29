@@ -130,8 +130,8 @@ function toggleButtonState(button, isDisabled, loadingText = null) {
 
   // Global lazy loading implementation
 function initLazyLoading() {
-    // Get all lazy images
-    const lazyImages = document.querySelectorAll('img[data-src]');
+    // Get all lazy images (exclude LCP images and any images with loading='eager')
+    const lazyImages = document.querySelectorAll('img[data-src]:not(.featured-post-bg):not([fetchpriority="high"]):not(.lcp-element):not([loading="eager"])');
     
     // Initialize Intersection Observer
     if ('IntersectionObserver' in window) {
@@ -164,10 +164,23 @@ function initLazyLoading() {
       });
     }
     
-    // Process images in article content
-    const contentImages = document.querySelectorAll('img:not([loading])');
+    // Process images in article content - exclude LCP, important images, and eager loading images
+    const contentImages = document.querySelectorAll('img:not([loading]):not(.featured-post-bg):not([fetchpriority="high"]):not(.lcp-element)');
     contentImages.forEach(function(img) {
-      img.setAttribute('loading', 'lazy');
+      // Check again to make sure we're not overriding an eager loading image
+      if (img.getAttribute('loading') !== 'eager') {
+        img.setAttribute('loading', 'lazy');
+      }
+    });
+    
+    // Immediately load priority images (LCP, fetchpriority="high", and loading="eager")
+    const priorityImages = document.querySelectorAll('.featured-post-bg, img[fetchpriority="high"], .lcp-element, img[loading="eager"]');
+    priorityImages.forEach(function(img) {
+      if (img.dataset.src) {
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+      }
+      img.setAttribute('loading', 'eager');
     });
     
     // Hide content placeholders after a delay
