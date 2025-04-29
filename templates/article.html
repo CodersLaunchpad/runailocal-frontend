@@ -366,6 +366,7 @@ Local{% endblock %} {% block head %} {{ super() }}
           </div>
         </div>
       </a>
+      {% if current_user.username != article.author.username %}
       <button
         class="primary-btn follow-btn {% if article.author.is_following %}followed{% endif %}"
         data-author-id="{{ article.author.username }}"
@@ -373,6 +374,7 @@ Local{% endblock %} {% block head %} {{ super() }}
       >
         {{ 'Following' if article.author.is_following else 'Follow' }}
       </button>
+      {% endif %}
     </div>
   </div>
 </div>
