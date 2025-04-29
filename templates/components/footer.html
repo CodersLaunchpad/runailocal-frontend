@@ -26,18 +26,21 @@
         >
           <div class="link">About Us</div>
         </a>
+        {% if not current_user %}
         <a
-          href="{{ url_for('auth.api_login') }}"
+          href="{{ url_for('static.login') }}"
           class="link-block w-inline-block"
         >
           <div class="link">Sign In</div>
         </a>
+        
         <a
           href="{{ url_for('static.register') }}"
           class="link-block w-inline-block"
         >
           <div class="link">Register</div>
         </a>
+        {% endif %}
         <a
           href="{{ url_for('static.disclaimer') }}"
           class="link-block w-inline-block"
@@ -95,7 +98,7 @@
             />
           </a>
           <a
-            href="https://youtube.com/runailocal"
+            href="https://youtube.com/@runailocal"
             target="_blank"
             class="w-inline-block"
           >
@@ -121,7 +124,7 @@
             />
           </a>
           <a
-            href="https://linkedin.com/in/runailocal"
+            href="https://www.linkedin.com/company/runailocal"
             target="_blank"
             class="w-inline-block"
           >
