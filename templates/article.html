@@ -1103,27 +1103,31 @@ related_articles|length > 0 %}
       <h3>Share this article</h3>
       <div class="share-options">
         <button class="share-option" data-platform="twitter">
-          <img src="/static/icons/twitter-alt.svg" alt="Twitter" width="24" height="24">
+          <img src="{{url_for('static', filename='icons/twitter-alt.svg')}}" alt="Twitter" width="24" height="24">
           <span>Twitter</span>
         </button>
         <button class="share-option" data-platform="facebook">
-          <img src="/static/icons/facebook.svg" alt="Facebook" width="24" height="24">
+          <img src="{{url_for('static', filename='icons/facebook.svg')}}" alt="Facebook" width="24" height="24">
           <span>Facebook</span>
         </button>
         <button class="share-option" data-platform="linkedin">
-          <img src="/static/icons/linkedin.svg" alt="LinkedIn" width="24" height="24">
+          <img src="{{url_for('static', filename='icons/linkedin.svg')}}" alt="LinkedIn" width="24" height="24">
           <span>LinkedIn</span>
         </button>
         <button class="share-option" data-platform="whatsapp">
-          <img src="/static/icons/whatsapp.svg" alt="WhatsApp" width="24" height="24">
+          <img src="{{url_for('static', filename='icons/whatsapp.svg')}}" alt="WhatsApp" width="24" height="24">
           <span>WhatsApp</span>
         </button>
+        <button class="share-option" data-platform="telegram">
+          <img src="{{url_for('static', filename='icons/telegram.svg')}}" alt="Telegram" width="24" height="24">
+          <span>Telegram</span>
+        </button>
         <button class="share-option" data-platform="email">
-          <img src="/static/icons/envelope.svg" alt="Email" width="24" height="24">
+          <img src="{{url_for('static', filename='icons/envelope.svg')}}" alt="Email" width="24" height="24">
           <span>Email</span>
         </button>
         <button class="share-option copy-link">
-          <img src="/static/icons/link.svg" alt="Copy Link" width="24" height="24">
+          <img src="{{url_for('static', filename='icons/link.svg')}}" alt="Copy Link" width="24" height="24">
           <span>Copy Link</span>
         </button>
       </div>
@@ -1249,6 +1253,9 @@ related_articles|length > 0 %}
             break;
           case "whatsapp":
             shareUrl = `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`;
+            break;
+          case "telegram":
+            shareUrl = `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`;
             break;
           case "email":
             shareUrl = `mailto:?subject=${encodedTitle}&body=Check%20out%20this%20article:%20${encodedUrl}`;
