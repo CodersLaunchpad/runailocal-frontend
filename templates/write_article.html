@@ -2,6 +2,8 @@
 Local{% endblock %} {% block head %} {{ super() }}
 <!-- Include Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+<!-- Include image-compression library -->
+<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.0/dist/browser-image-compression.js"></script>
 <style>
   /* Base styles for the write article page */
   .write-article-form {
@@ -582,6 +584,26 @@ Local{% endblock %} {% block head %} {{ super() }}
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    // Function to compress images before upload
+    async function compressImage(file, options) {
+      try {
+        // Use the browser-image-compression library
+        const compressedFile = await imageCompression(file, options);
+        console.log(
+          `Original file size: ${(file.size / 1024 / 1024).toFixed(2)} MB`
+        );
+        console.log(
+          `Compressed file size: ${(compressedFile.size / 1024 / 1024).toFixed(
+            2
+          )} MB`
+        );
+        return compressedFile;
+      } catch (error) {
+        console.error("Error compressing image:", error);
+        return file; // Return original file if compression fails
+      }
+    }
+
     // Initialize Quill editor with specific IDs to avoid conflicts
     var quill = new Quill("#quill-editor", {
       modules: {
@@ -626,16 +648,59 @@ Local{% endblock %} {% block head %} {{ super() }}
     const mainImageInput = document.getElementById("main_image");
     const mainImagePreview = document.getElementById("main-image-preview");
 
-    mainImageInput.addEventListener("change", function () {
+    mainImageInput.addEventListener("change", async function () {
       if (this.files && this.files[0]) {
-        const reader = new FileReader();
+        const file = this.files[0];
 
-        reader.onload = function (e) {
-          mainImagePreview.src = e.target.result;
-          mainImagePreview.style.display = "block";
-        };
+        // Compress the main image if it's too large
+        if (file.size > 1000000) {
+          // 1MB threshold
+          try {
+            // Create a new DataTransfer to replace the file with a compressed version
+            const dataTransfer = new DataTransfer();
 
-        reader.readAsDataURL(this.files[0]);
+            // Compress the image
+            const compressedFile = await compressImage(file, {
+              maxSizeMB: 0.95, // Compress to around 950KB
+              maxWidthOrHeight: 1600, // Maintain good quality for header image
+            });
+
+            // Add the compressed file to the DataTransfer object
+            dataTransfer.items.add(
+              new File([compressedFile], file.name, {
+                type: compressedFile.type,
+              })
+            );
+
+            // Replace the files in the input
+            this.files = dataTransfer.files;
+
+            // Show compressed file preview
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              mainImagePreview.src = e.target.result;
+              mainImagePreview.style.display = "block";
+            };
+            reader.readAsDataURL(compressedFile);
+          } catch (error) {
+            console.error("Error compressing main image:", error);
+            // Fall back to original file preview if compression fails
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              mainImagePreview.src = e.target.result;
+              mainImagePreview.style.display = "block";
+            };
+            reader.readAsDataURL(file);
+          }
+        } else {
+          // For small files, no compression needed
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            mainImagePreview.src = e.target.result;
+            mainImagePreview.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+        }
       }
     });
 
@@ -659,7 +724,18 @@ Local{% endblock %} {% block head %} {{ super() }}
           try {
             // Create FormData and append the file
             const formData = new FormData();
-            formData.append("file", file);
+
+            // Compress image before uploading
+            if (file.type.startsWith("image/") && file.size > 800000) {
+              // 800KB threshold
+              const compressedFile = await compressImage(file, {
+                maxSizeMB: 0.8, // Compress to around 800KB
+                maxWidthOrHeight: 1200, // Max width/height of 1200px
+              });
+              formData.append("file", compressedFile, file.name);
+            } else {
+              formData.append("file", file);
+            }
 
             // Upload directly to the backend API
             const response = await fetch(`/file/upload`, {
