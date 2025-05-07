@@ -194,7 +194,6 @@ block head %} {{ super() }}
         class="primary-btn follow-btn {% if author.is_following %}followed{% endif %}"
         data-author-id="{{ author.username }}"
         onclick="toggleFollow('{{ author.username }}')"
-        style="display: none"
       >
         {{ 'Following' if author.is_following else 'Follow' }}
       </button>
