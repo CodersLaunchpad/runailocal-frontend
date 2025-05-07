@@ -170,3 +170,11 @@
     font-weight:500;
     padding:8px 16px;
   }
+
+  .ql-video{
+    width:100%;
+    height:auto;
+    aspect-ratio: 16/9;
+
+  }
+  
