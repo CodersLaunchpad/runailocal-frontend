@@ -180,7 +180,7 @@ block head %} {{ super() }}
         />
         <div>
           <h2>{{ author.first_name +' ' + author.last_name }}</h2>
-          <div class="flex y-center">
+          <div>
             <div class="username">
               @
               <span>{{ author.username }}</span>
@@ -194,7 +194,6 @@ block head %} {{ super() }}
         class="primary-btn follow-btn {% if author.is_following %}followed{% endif %}"
         data-author-id="{{ author.username }}"
         onclick="toggleFollow('{{ author.username }}')"
-        style="display: none"
       >
         {{ 'Following' if author.is_following else 'Follow' }}
       </button>

@@ -2576,6 +2576,8 @@ html {
   
   .dy-category {
     text-transform: capitalize;
+    font-size: 14px;
+    font-weight: 600;
   }
   
   .popular-article-section {
@@ -3445,7 +3447,7 @@ html {
     }
   
     .dy-category {
-      font-size: 14px;
+      font-size: 12px;
     }
   
     .featured-post-wrap {
