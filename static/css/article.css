@@ -164,3 +164,9 @@
   .article-body-section{
         margin-bottom:60px
   }
+
+  .reply-button {
+    font-size:14px;
+    font-weight:500;
+    padding:8px 16px;
+  }
