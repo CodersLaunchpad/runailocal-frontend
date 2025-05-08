@@ -24,6 +24,8 @@ def admin_dashboard():
     users = []
     all_articles = []
     categories = []
+    spotlight_articles = []
+    featured_articles = []
     
     # Fetch pending articles from API
     try:
@@ -99,6 +101,12 @@ def admin_dashboard():
         
         # Combine all articles
         all_articles = published_articles + rejected_articles
+        
+        # Filter spotlight articles from published articles
+        spotlight_articles = [article for article in published_articles if article.get('is_spotlight')]
+        
+        # Filter featured/popular articles from published articles
+        featured_articles = [article for article in published_articles if article.get('is_popular')]
     except Exception as e:
         print(f"Error fetching articles: {str(e)}")
     
@@ -134,6 +142,8 @@ def admin_dashboard():
         users=users,
         all_articles=all_articles,
         categories=categories,
+        spotlight_articles=spotlight_articles,
+        featured_articles=featured_articles,
         current_user=current_user
     )
 
