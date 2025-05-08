@@ -1,5 +1,5 @@
 {% extends "layout/base.html" %} {% block title %}Search Results: {{ query }} -
-RunAI Local{% endblock %} {% block head %} {{ super() }}
+Run AI Local{% endblock %} {% block head %} {{ super() }}
 <meta name="robots" content="noindex, follow" />
 <style>
   .search-header {
@@ -443,80 +443,107 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
     <!-- Filter options (optional feature) -->
     <div class="filter-options">
       <button class="filter-button active" data-filter="all">All</button>
-    
+
       <!-- Generate buttons for common categories in results -->
-      {% set categories = [] %} 
-      {% for article in articles %} 
-        {% if article.category and article.category.name not in categories %} 
-          {% set _ = categories.append(article.category.name) %} 
-        {% endif %} 
-      {% endfor %} 
-      
-      {% for category in categories[:5] %}
-        <button class="filter-button" data-filter="{{ category|lower }}">
-          {{ category }}
-        </button>
+      {% set categories = [] %} {% for article in articles %} {% if
+      article.category and article.category.name not in categories %} {% set _ =
+      categories.append(article.category.name) %} {% endif %} {% endfor %} {%
+      for category in categories[:5] %}
+      <button class="filter-button" data-filter="{{ category|lower }}">
+        {{ category }}
+      </button>
       {% endfor %}
-    
+
       <!-- Date filter options -->
       <button class="filter-button" data-filter="newest">Newest First</button>
       <button class="filter-button" data-filter="oldest">Oldest First</button>
-      
+
       <!-- Add the dropdown filter button here -->
       <div class="filter-dropdown">
         <button class="filter-dropdown-button" id="filter-dropdown-toggle">
-          <img src="{{url_for('static', filename='icons/filter.svg')}}" loading="lazy" alt="filter" class="filter-icon">
+          <img
+            src="{{url_for('static', filename='icons/filter.svg')}}"
+            loading="lazy"
+            alt="filter"
+            class="filter-icon"
+          />
           Advanced Filters
         </button>
         <div class="filter-dropdown-menu" id="filter-dropdown-menu">
-          <form id="advanced-filter-form" action="{{ url_for('article.search') }}" method="get">
+          <form
+            id="advanced-filter-form"
+            action="{{ url_for('article.search') }}"
+            method="get"
+          >
             <!-- Hidden query field to maintain search query -->
-            <input type="hidden" name="q" value="{{ query }}">
-            
+            <input type="hidden" name="q" value="{{ query }}" />
+
             <div class="filter-group">
               <label class="filter-label" for="category-filter">Category</label>
-              <select class="filter-select" id="category-filter" name="category">
+              <select
+                class="filter-select"
+                id="category-filter"
+                name="category"
+              >
                 <option value="">All Categories</option>
                 {% if filters and filters.category %}
-                  <option value="{{ filters.category }}" selected>{{ filters.category }}</option>
+                <option value="{{ filters.category }}" selected>
+                  {{ filters.category }}
+                </option>
                 {% endif %}
                 <!-- This will be populated by JS function fetchCategories() -->
               </select>
             </div>
-            
+
             <div class="filter-group">
               <label class="filter-label" for="author-filter">Author</label>
               <select class="filter-select" id="author-filter" name="author">
                 <option value="">All Authors</option>
                 {% if filters and filters.author %}
-                  <option value="{{ filters.author }}" selected>{{ filters.author }}</option>
-                {% endif %}
-                {% set authors = [] %}
-                {% for article in articles.articles %}
-                  {% if article.author and article.author.username and article.author.username not in authors %}
-                    {% set _ = authors.append(article.author.username) %}
-                    <option value="{{ article.author.username }}">{{ article.author.username }}</option>
-                  {% endif %}
-                {% endfor %}
+                <option value="{{ filters.author }}" selected>
+                  {{ filters.author }}
+                </option>
+                {% endif %} {% set authors = [] %} {% for article in
+                articles.articles %} {% if article.author and
+                article.author.username and article.author.username not in
+                authors %} {% set _ = authors.append(article.author.username) %}
+                <option value="{{ article.author.username }}">
+                  {{ article.author.username }}
+                </option>
+                {% endif %} {% endfor %}
               </select>
             </div>
-            
+
             <div class="filter-group">
               <label class="filter-label" for="start-date">From Date</label>
-              <input type="date" class="filter-date" id="start-date" name="start_date" value="{{ filters.start_date if filters }}">
+              <input
+                type="date"
+                class="filter-date"
+                id="start-date"
+                name="start_date"
+                value="{{ filters.start_date if filters }}"
+              />
             </div>
-            
+
             <div class="filter-group">
               <label class="filter-label" for="end-date">To Date</label>
-              <input type="date" class="filter-date" id="end-date" name="end_date" value="{{ filters.end_date if filters }}">
+              <input
+                type="date"
+                class="filter-date"
+                id="end-date"
+                name="end_date"
+                value="{{ filters.end_date if filters }}"
+              />
             </div>
-            
+
             <div class="filter-actions">
-              <button type="button" class="filter-reset" id="reset-filters">Reset Filters</button>
+              <button type="button" class="filter-reset" id="reset-filters">
+                Reset Filters
+              </button>
               <button type="submit" class="filter-apply">Apply Filters</button>
             </div>
           </form>
-          
+
           <!-- Active filters section -->
           <div class="active-filters" id="active-filters"></div>
         </div>
@@ -921,14 +948,16 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
   }
 </script>
 <script>
-  document.addEventListener("DOMContentLoaded", function() {
+  document.addEventListener("DOMContentLoaded", function () {
     // Dropdown functionality
-    const filterDropdownButton = document.getElementById('filter-dropdown-toggle');
-    const filterDropdownMenu = document.getElementById('filter-dropdown-menu');
-    const resetFiltersButton = document.getElementById('reset-filters');
-    const advancedFilterForm = document.getElementById('advanced-filter-form');
-    const activeFiltersContainer = document.getElementById('active-filters');
-    
+    const filterDropdownButton = document.getElementById(
+      "filter-dropdown-toggle"
+    );
+    const filterDropdownMenu = document.getElementById("filter-dropdown-menu");
+    const resetFiltersButton = document.getElementById("reset-filters");
+    const advancedFilterForm = document.getElementById("advanced-filter-form");
+    const activeFiltersContainer = document.getElementById("active-filters");
+
     // Fetch all categories for dropdown
     const fetchCategories = async () => {
       try {
@@ -953,117 +982,121 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
         console.error("Error fetching categories:", error);
       }
     };
-    
+
     // Call the function to fetch categories
     fetchCategories();
-    
+
     // Toggle dropdown visibility
-    filterDropdownButton.addEventListener('click', function(e) {
+    filterDropdownButton.addEventListener("click", function (e) {
       e.stopPropagation();
-      filterDropdownMenu.classList.toggle('show');
+      filterDropdownMenu.classList.toggle("show");
     });
-    
+
     // Close dropdown when clicking outside
-    document.addEventListener('click', function(e) {
-      if (!filterDropdownMenu.contains(e.target) && e.target !== filterDropdownButton) {
-        filterDropdownMenu.classList.remove('show');
+    document.addEventListener("click", function (e) {
+      if (
+        !filterDropdownMenu.contains(e.target) &&
+        e.target !== filterDropdownButton
+      ) {
+        filterDropdownMenu.classList.remove("show");
       }
     });
-    
+
     // Reset filters
-    resetFiltersButton.addEventListener('click', function() {
-      const selects = advancedFilterForm.querySelectorAll('select');
-      const dateInputs = advancedFilterForm.querySelectorAll('input[type="date"]');
-      
-      selects.forEach(select => select.value = '');
-      dateInputs.forEach(input => input.value = '');
-      
+    resetFiltersButton.addEventListener("click", function () {
+      const selects = advancedFilterForm.querySelectorAll("select");
+      const dateInputs =
+        advancedFilterForm.querySelectorAll('input[type="date"]');
+
+      selects.forEach((select) => (select.value = ""));
+      dateInputs.forEach((input) => (input.value = ""));
+
       // Clear active filters display
-      activeFiltersContainer.innerHTML = '';
+      activeFiltersContainer.innerHTML = "";
     });
-    
+
     // Display active filters based on current URL parameters
     const urlParams = new URLSearchParams(window.location.search);
-    
-    if (urlParams.has('category')) {
-      addActiveFilter('Category', urlParams.get('category'));
+
+    if (urlParams.has("category")) {
+      addActiveFilter("Category", urlParams.get("category"));
     }
-    
-    if (urlParams.has('author')) {
-      addActiveFilter('Author', urlParams.get('author'));
+
+    if (urlParams.has("author")) {
+      addActiveFilter("Author", urlParams.get("author"));
     }
-    
-    if (urlParams.has('start_date')) {
-      addActiveFilter('From', formatDate(urlParams.get('start_date')));
+
+    if (urlParams.has("start_date")) {
+      addActiveFilter("From", formatDate(urlParams.get("start_date")));
     }
-    
-    if (urlParams.has('end_date')) {
-      addActiveFilter('To', formatDate(urlParams.get('end_date')));
+
+    if (urlParams.has("end_date")) {
+      addActiveFilter("To", formatDate(urlParams.get("end_date")));
     }
-    
+
     // Show the active filters section if we have any filters
     if (activeFiltersContainer.children.length > 0) {
-      activeFiltersContainer.style.display = 'flex';
+      activeFiltersContainer.style.display = "flex";
     } else {
-      activeFiltersContainer.style.display = 'none';
+      activeFiltersContainer.style.display = "none";
     }
-    
+
     // Function to add active filter tag
     function addActiveFilter(label, value) {
       if (!value) return;
-      
-      const filterTag = document.createElement('div');
-      filterTag.className = 'active-filter';
+
+      const filterTag = document.createElement("div");
+      filterTag.className = "active-filter";
       filterTag.innerHTML = `
         <span>${label}: ${value}</span>
         <span class="filter-remove" data-filter="${label.toLowerCase()}">&times;</span>
       `;
-      
+
       activeFiltersContainer.appendChild(filterTag);
-      
+
       // Add remove functionality
-      const removeButton = filterTag.querySelector('.filter-remove');
-      removeButton.addEventListener('click', function() {
-        const filterType = this.getAttribute('data-filter');
-        
+      const removeButton = filterTag.querySelector(".filter-remove");
+      removeButton.addEventListener("click", function () {
+        const filterType = this.getAttribute("data-filter");
+
         // Clear the corresponding form field
-        switch(filterType) {
-          case 'category':
-            document.getElementById('category-filter').value = '';
+        switch (filterType) {
+          case "category":
+            document.getElementById("category-filter").value = "";
             break;
-          case 'author':
-            document.getElementById('author-filter').value = '';
+          case "author":
+            document.getElementById("author-filter").value = "";
             break;
-          case 'from':
-            document.getElementById('start-date').value = '';
+          case "from":
+            document.getElementById("start-date").value = "";
             break;
-          case 'to':
-            document.getElementById('end-date').value = '';
+          case "to":
+            document.getElementById("end-date").value = "";
             break;
         }
-        
+
         // Remove the tag
         filterTag.remove();
       });
     }
-    
+
     // Helper function to format date
     function formatDate(dateString) {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
+      return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
       });
     }
-    
+
     // Update active filters when form is submitted
-    advancedFilterForm.addEventListener('submit', function() {
+    advancedFilterForm.addEventListener("submit", function () {
       // Form submission is handled by the browser, redirecting with parameters
       // But we can do validation here if needed
-      
+
       // Make sure we preserve the original search query
-      const searchQuery = urlParams.get('q');
+      const searchQuery = urlParams.get("q");
       if (searchQuery) {
         const queryInput = document.querySelector('input[name="q"]');
         queryInput.value = searchQuery;

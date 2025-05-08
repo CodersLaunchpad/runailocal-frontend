@@ -6,6 +6,14 @@
     <meta content="Login - RunAILocal" property="og:title" />
     <meta content="Login - RunAILocal" property="twitter:title" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta
+      content="https://runailocal.com/static/images/open graph.png"
+      property="og:image"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Run AI Local" />
+    <meta property="og:locale" content="en_US" />
     <link
       href="{{url_for('static', filename='css/global_style.css')}}"
       rel="stylesheet"
@@ -23,9 +31,29 @@
     ></script>
     <script type="text/javascript">
       WebFont.load({
-        google: { families: ["Blinker:100,200,300,regular,600,700,800,900"] },
+        google: { families: ["Inter:100,200,300,regular,600,700,800,900"] },
       });
     </script>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-8WREM9DMYK"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-8WREM9DMYK");
+    </script>
+    <script type="text/javascript">
+      (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "regi52k60a");
+  </script>
     <script type="text/javascript">
       !(function (o, c) {
         var n = c.documentElement,
@@ -67,7 +95,9 @@
       <div class="auth-form-section">
         <div class="auth-container">
           <div>
-            <div class="bold-text text-32">Welcome {{ request.args.get('first_name', '') }}</div>
+            <div class="bold-text text-32">
+              Welcome {{ request.args.get('first_name', '') }}
+            </div>
             <h2 class="auth-heading">Log Into Your Account</h2>
           </div>
           <div class="w-form">

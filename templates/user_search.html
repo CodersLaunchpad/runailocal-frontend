@@ -1,5 +1,5 @@
 {% extends "layout/base.html" %} {% block title %}Search Users: {{ query }} -
-RunAI Local{% endblock %} {% block head %} {{ super() }}
+Run AI Local{% endblock %} {% block head %} {{ super() }}
 <meta name="robots" content="noindex, follow" />
 <style>
   .search-header {
@@ -585,7 +585,9 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
       <button class="filter-button" data-filter="following">Following</button>
       <button class="filter-button" data-filter="followers">Followers</button>
       <button class="filter-button" data-filter="verified">Verified</button>
-      <button class="filter-button" data-filter="recent">Recently Joined</button>
+      <button class="filter-button" data-filter="recent">
+        Recently Joined
+      </button>
 
       <!-- Add advanced filter dropdown -->
       <div class="filter-dropdown">
@@ -609,7 +611,11 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
 
             <div class="filter-group">
               <label class="filter-label" for="location-filter">Location</label>
-              <select class="filter-select" id="location-filter" name="location">
+              <select
+                class="filter-select"
+                id="location-filter"
+                name="location"
+              >
                 <option value="">Any Location</option>
                 {% if filters and filters.location %}
                 <option value="{{ filters.location }}" selected>
@@ -660,7 +666,14 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
                     class="filter-checkbox"
                     name="verified"
                     value="1"
-                    {% if filters and filters.verified %}checked{% endif %}
+                    {%
+                    if
+                    filters
+                    and
+                    filters.verified
+                    %}checked{%
+                    endif
+                    %}
                   />
                   Verified Accounts
                 </label>
@@ -670,7 +683,14 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
                     class="filter-checkbox"
                     name="contributors"
                     value="1"
-                    {% if filters and filters.contributors %}checked{% endif %}
+                    {%
+                    if
+                    filters
+                    and
+                    filters.contributors
+                    %}checked{%
+                    endif
+                    %}
                   />
                   Contributors
                 </label>
@@ -680,7 +700,14 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
                     class="filter-checkbox"
                     name="researchers"
                     value="1"
-                    {% if filters and filters.researchers %}checked{% endif %}
+                    {%
+                    if
+                    filters
+                    and
+                    filters.researchers
+                    %}checked{%
+                    endif
+                    %}
                   />
                   Researchers
                 </label>
@@ -731,47 +758,47 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
 </div>
 
 <div class="container">
-    {% if query %}
-      {% if users and users|length > 0 %}
-      <div class="user-results-container" id="user-results-container">
-        {% for user in users %}
-        <a href="/user/{{user.username}}" class="user-result-card" data-user-type="{{ user.role|default('standard') }}" 
-             data-following="{{ user.is_following|default(false)|lower }}"
-             data-follower="{{ user.is_follower|default(false)|lower }}">
-          <img
-            src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
-            alt="{{ user.username }}"
-            class="user-avatar"
-          />
-          <div class="user-info">
-            <div class="user-info-header">
-              <div>
-                <div class="user-name">
-                  {{ user.first_name + ' ' + user.last_name }}
-                  {% if user.is_verified %}
-                  <span class="verified-badge" title="Verified Account">✓</span>
-                  {% endif %}
-                  {% if user.expertise %}
-                  <span class="expertise-tag">{{ user.expertise }}</span>
-                  {% endif %}
-                </div>
-                <div class="user-username">@{{ user.username }}</div>
-              </div>
-              <button
-                class="follow-btn {{ 'following' if user.is_following else '' }}"
-                data-user-id="{{ user.id }}"
-                onclick="toggleFollow('{{ user.id }}', this)"
-              >
-                {{ 'Following' if user.is_following else 'Follow' }}
-              </button>
+  {% if query %} {% if users and users|length > 0 %}
+  <div class="user-results-container" id="user-results-container">
+    {% for user in users %}
+    <a
+      href="/user/{{user.username}}"
+      class="user-result-card"
+      data-user-type="{{ user.role|default('standard') }}"
+      data-following="{{ user.is_following|default(false)|lower }}"
+      data-follower="{{ user.is_follower|default(false)|lower }}"
+    >
+      <img
+        src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+        alt="{{ user.username }}"
+        class="user-avatar"
+      />
+      <div class="user-info">
+        <div class="user-info-header">
+          <div>
+            <div class="user-name">
+              {{ user.first_name + ' ' + user.last_name }} {% if
+              user.is_verified %}
+              <span class="verified-badge" title="Verified Account">✓</span>
+              {% endif %} {% if user.expertise %}
+              <span class="expertise-tag">{{ user.expertise }}</span>
+              {% endif %}
             </div>
-            {% if user.bio %}
-            <div class="user-bio">
-              {{ user.bio }}
-            </div>
-            {% endif %}
-            <div class="user-meta">
-              <!-- <div class="user-meta-item">
+            <div class="user-username">@{{ user.username }}</div>
+          </div>
+          <button
+            class="follow-btn {{ 'following' if user.is_following else '' }}"
+            data-user-id="{{ user.id }}"
+            onclick="toggleFollow('{{ user.id }}', this)"
+          >
+            {{ 'Following' if user.is_following else 'Follow' }}
+          </button>
+        </div>
+        {% if user.bio %}
+        <div class="user-bio">{{ user.bio }}</div>
+        {% endif %}
+        <div class="user-meta">
+          <!-- <div class="user-meta-item">
                 <img
                   src="{{url_for('static', filename='icons/users.svg')}}"
                   alt="Followers"
@@ -787,113 +814,123 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
                 />
                 <span>{{ user.articles_count|default(0) }} Articles</span>
               </div> -->
-              {% if user.location %}
-              <div class="user-meta-item">
-                <img
-                  src="{{url_for('static', filename='icons/location.svg')}}"
-                  alt="Location"
-                  class="user-meta-icon"
-                />
-                <span>{{ user.location }}</span>
-              </div>
-              {% endif %}
-            </div>
-          </div>
-        </a>
-        {% endfor %}
-      </div>
-  
-      <!-- Load more button (for pagination if needed) -->
-      {% if total and total > users|length %}
-      <button id="load-more-btn" class="load-more-btn">Load More Users</button>
-      {% endif %}
-  
-      {% else %}
-      <!-- Empty state when no results found -->
-      <div class="empty-results">
-        <h3>No users found for "{{ query }}"</h3>
-        <p>Try checking your spelling or using different keywords.</p>
-  
-        <div class="suggested-searches">
-          <strong>Popular searches:</strong>
-          <a href="{{ url_for('user.writers', q='data scientist') }}" class="suggested-search">Data Scientists</a>
-          <a href="{{ url_for('user.writers', q='researcher') }}" class="suggested-search">Researchers</a>
-          <a href="{{ url_for('user.writers', q='ai engineer') }}" class="suggested-search">AI Engineers</a>
-          <a href="{{ url_for('user.writers', q='developer') }}" class="suggested-search">Developers</a>
-        </div>
-      </div>
-      {% endif %}
-  
-      <!-- Suggested users section (shown even when no results are found) -->
-      {% if suggested_users %} 
-      <div class="suggested-users">
-        <h3 class="suggested-users-title">Suggested Users</h3>
-        <div class="suggested-users-grid">
-          {% for user in suggested_users %}
-          <div class="suggested-user-card">
+          {% if user.location %}
+          <div class="user-meta-item">
             <img
-              src="{{ url_for('static', filename='images/' + user.profile_file.slug) if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
-              alt="{{ user.username }}"
-              class="suggested-user-avatar"
+              src="{{url_for('static', filename='icons/location.svg')}}"
+              alt="Location"
+              class="user-meta-icon"
             />
-            <div class="suggested-user-name">
-              {{ user.first_name + ' ' + user.last_name }}
-              {% if user.is_verified %}
-              <span class="verified-badge" title="Verified Account">✓</span>
-              {% endif %}
-            </div>
-            <div class="suggested-user-username">@{{ user.username }}</div>
-            <div class="suggested-user-meta">
-              <span>{{ user.followers_count|default(0) }} Followers</span>
-            </div>
-            <button
-              class="follow-btn {{ 'following' if user.is_following else '' }}"
-              data-user-id="{{ user.id }}"
-              onclick="toggleFollow('{{ user.id }}', this)"
-            >
-              {{ 'Following' if user.is_following else 'Follow' }}
-            </button>
+            <span>{{ user.location }}</span>
           </div>
-          {% endfor %}
+          {% endif %}
         </div>
       </div>
-      {% endif %}
-  
-    {% else %}
-      <!-- If no search query, show trending users -->
-      <div class="suggested-users">
-        <h3 class="suggested-users-title">Trending Users</h3>
-        <div class="suggested-users-grid">
-          {% for user in trending_users %}
-          <div class="suggested-user-card">
-            <img
-              src="{{ url_for('static', filename='images/' + user.profile_file.slug) if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
-              alt="{{ user.username }}"
-              class="suggested-user-avatar"
-            />
-            <div class="suggested-user-name">
-              {{ user.first_name + ' ' + user.last_name }}
-              {% if user.is_verified %}
-              <span class="verified-badge" title="Verified Account">✓</span>
-              {% endif %}
-            </div>
-            <div class="suggested-user-username">@{{ user.username }}</div>
-            <div class="suggested-user-meta">
-              <span>{{ user.followers_count|default(0) }} Followers</span>
-            </div>
-            <button
-              class="follow-btn {{ 'following' if user.is_following else '' }}"
-              data-user-id="{{ user.id }}"
-              onclick="toggleFollow('{{ user.id }}', this)"
-            >
-              {{ 'Following' if user.is_following else 'Follow' }}
-            </button>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-    {% endif %}
+    </a>
+    {% endfor %}
   </div>
+
+  <!-- Load more button (for pagination if needed) -->
+  {% if total and total > users|length %}
+  <button id="load-more-btn" class="load-more-btn">Load More Users</button>
+  {% endif %} {% else %}
+  <!-- Empty state when no results found -->
+  <div class="empty-results">
+    <h3>No users found for "{{ query }}"</h3>
+    <p>Try checking your spelling or using different keywords.</p>
+
+    <div class="suggested-searches">
+      <strong>Popular searches:</strong>
+      <a
+        href="{{ url_for('user.writers', q='data scientist') }}"
+        class="suggested-search"
+        >Data Scientists</a
+      >
+      <a
+        href="{{ url_for('user.writers', q='researcher') }}"
+        class="suggested-search"
+        >Researchers</a
+      >
+      <a
+        href="{{ url_for('user.writers', q='ai engineer') }}"
+        class="suggested-search"
+        >AI Engineers</a
+      >
+      <a
+        href="{{ url_for('user.writers', q='developer') }}"
+        class="suggested-search"
+        >Developers</a
+      >
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Suggested users section (shown even when no results are found) -->
+  {% if suggested_users %}
+  <div class="suggested-users">
+    <h3 class="suggested-users-title">Suggested Users</h3>
+    <div class="suggested-users-grid">
+      {% for user in suggested_users %}
+      <div class="suggested-user-card">
+        <img
+          src="{{ url_for('static', filename='images/' + user.profile_file.slug) if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
+          alt="{{ user.username }}"
+          class="suggested-user-avatar"
+        />
+        <div class="suggested-user-name">
+          {{ user.first_name + ' ' + user.last_name }} {% if user.is_verified %}
+          <span class="verified-badge" title="Verified Account">✓</span>
+          {% endif %}
+        </div>
+        <div class="suggested-user-username">@{{ user.username }}</div>
+        <div class="suggested-user-meta">
+          <span>{{ user.followers_count|default(0) }} Followers</span>
+        </div>
+        <button
+          class="follow-btn {{ 'following' if user.is_following else '' }}"
+          data-user-id="{{ user.id }}"
+          onclick="toggleFollow('{{ user.id }}', this)"
+        >
+          {{ 'Following' if user.is_following else 'Follow' }}
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %} {% else %}
+  <!-- If no search query, show trending users -->
+  <div class="suggested-users">
+    <h3 class="suggested-users-title">Trending Users</h3>
+    <div class="suggested-users-grid">
+      {% for user in trending_users %}
+      <div class="suggested-user-card">
+        <img
+          src="{{ url_for('static', filename='images/' + user.profile_file.slug) if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
+          alt="{{ user.username }}"
+          class="suggested-user-avatar"
+        />
+        <div class="suggested-user-name">
+          {{ user.first_name + ' ' + user.last_name }} {% if user.is_verified %}
+          <span class="verified-badge" title="Verified Account">✓</span>
+          {% endif %}
+        </div>
+        <div class="suggested-user-username">@{{ user.username }}</div>
+        <div class="suggested-user-meta">
+          <span>{{ user.followers_count|default(0) }} Followers</span>
+        </div>
+        <button
+          class="follow-btn {{ 'following' if user.is_following else '' }}"
+          data-user-id="{{ user.id }}"
+          onclick="toggleFollow('{{ user.id }}', this)"
+        >
+          {{ 'Following' if user.is_following else 'Follow' }}
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
 {% endblock %} {% block scripts %}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
@@ -956,7 +993,9 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
       }
 
       // Show empty state if no results after filtering
-      const resultsContainer = document.getElementById("user-results-container");
+      const resultsContainer = document.getElementById(
+        "user-results-container"
+      );
       const emptyState = document.querySelector(".empty-results");
 
       if (filteredCards.length === 0 && !emptyState) {
@@ -1018,7 +1057,9 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
     updateVisibility();
 
     // Advanced filter dropdown
-    const filterDropdownButton = document.getElementById("filter-dropdown-toggle");
+    const filterDropdownButton = document.getElementById(
+      "filter-dropdown-toggle"
+    );
     const filterDropdownMenu = document.getElementById("filter-dropdown-menu");
     const resetFiltersButton = document.getElementById("reset-filters");
     const advancedFilterForm = document.getElementById("advanced-filter-form");
@@ -1068,20 +1109,22 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
     // Save a search to localStorage
     function saveSearch(search) {
       let searches = getRecentSearches();
-      
+
       // Check if search already exists (prevent duplicates)
-      const existingIndex = searches.findIndex(s => s.username === search.username);
+      const existingIndex = searches.findIndex(
+        (s) => s.username === search.username
+      );
       if (existingIndex !== -1) {
         // Remove existing entry
         searches.splice(existingIndex, 1);
       }
-      
+
       // Add to beginning of array (most recent first)
       searches.unshift(search);
-      
+
       // Limit to 10 recent searches
       searches = searches.slice(0, 10);
-      
+
       localStorage.setItem("recentUserSearches", JSON.stringify(searches));
     }
 
@@ -1106,8 +1149,7 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
       recentSearchesList.innerHTML = "";
 
       if (searches.length === 0) {
-        recentSearchesList.innerHTML =
-          "<p>No recent searches</p>";
+        recentSearchesList.innerHTML = "<p>No recent searches</p>";
         return;
       }
 
@@ -1115,9 +1157,9 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
         const searchItem = document.createElement("div");
         searchItem.className = "recent-search-item";
         searchItem.innerHTML = `
-          <img src="${search.avatar || "/static/images/default-avatar.png"}" alt="${
-          search.username
-        }" class="recent-search-avatar">
+          <img src="${
+            search.avatar || "/static/images/default-avatar.png"
+          }" alt="${search.username}" class="recent-search-avatar">
           <span>${search.username}</span>
           <span class="recent-search-remove" data-username="${
             search.username
@@ -1163,11 +1205,14 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
         // Get first user's details for the avatar
         const firstUser = userResults[0];
         const avatar = firstUser.querySelector(".user-avatar").src;
-        const username = firstUser.querySelector(".user-username").textContent.trim().substring(1); // Remove @ symbol
-        
+        const username = firstUser
+          .querySelector(".user-username")
+          .textContent.trim()
+          .substring(1); // Remove @ symbol
+
         saveSearch({
           username: currentQuery,
-          avatar: avatar
+          avatar: avatar,
         });
       }
     }
@@ -1175,63 +1220,71 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
 
   // Follow/unfollow functionality
   function toggleFollow(userId, button) {
-  // Add loading state
-  button.disabled = true;
-  const originalText = button.textContent;
-  button.textContent = button.classList.contains("following") ? "Unfollowing..." : "Following...";
+    // Add loading state
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = button.classList.contains("following")
+      ? "Unfollowing..."
+      : "Following...";
 
-  // Determine if user is currently following the author
-  const isFollowing = button.classList.contains("following");
+    // Determine if user is currently following the author
+    const isFollowing = button.classList.contains("following");
 
-  // Choose the appropriate endpoint based on current follow status
-  const endpoint = isFollowing ? `/unfollow/${userId}` : `/follow/${userId}`;
+    // Choose the appropriate endpoint based on current follow status
+    const endpoint = isFollowing ? `/unfollow/${userId}` : `/follow/${userId}`;
 
-  fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "same-origin" // Include cookies for session-based auth
-  })
-    .then((response) => {
-      if (!response.ok) {
-        return response.json().then(data => {
-          throw new Error(data.message || "Failed to update follow status");
-        });
-      }
-      return response.json();
+    fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "same-origin", // Include cookies for session-based auth
     })
-    .then((data) => {
-      if (data.success) {
-        // Toggle button state
-        button.classList.toggle("following");
-        button.textContent = button.classList.contains("following") ? "Following" : "Follow";
-        
-        // Update follower count if displayed
-        const userCard = button.closest(".user-result-card") || button.closest(".suggested-user-card");
-        if (userCard) {
-          const followerCountEl = userCard.querySelector(".user-meta-item:first-child span");
-          if (followerCountEl && data.followers !== undefined) {
-            followerCountEl.textContent = `${data.followers} Followers`;
-          }
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.message || "Failed to update follow status");
+          });
         }
-        
-        // Show success message
-        showToast(`Successfully ${data.action} user`);
-      } else {
-        throw new Error(data.message || "Unknown error occurred");
-      }
-    })
-    .catch((error) => {
-      console.error("Error:", error);
-      // Revert button text to original state
-      button.textContent = originalText;
-      showToast(`Error: ${error.message}`, "error");
-    })
-    .finally(() => {
-      button.disabled = false;
-    });
-}
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          // Toggle button state
+          button.classList.toggle("following");
+          button.textContent = button.classList.contains("following")
+            ? "Following"
+            : "Follow";
+
+          // Update follower count if displayed
+          const userCard =
+            button.closest(".user-result-card") ||
+            button.closest(".suggested-user-card");
+          if (userCard) {
+            const followerCountEl = userCard.querySelector(
+              ".user-meta-item:first-child span"
+            );
+            if (followerCountEl && data.followers !== undefined) {
+              followerCountEl.textContent = `${data.followers} Followers`;
+            }
+          }
+
+          // Show success message
+          showToast(`Successfully ${data.action} user`);
+        } else {
+          throw new Error(data.message || "Unknown error occurred");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        // Revert button text to original state
+        button.textContent = originalText;
+        showToast(`Error: ${error.message}`, "error");
+      })
+      .finally(() => {
+        button.disabled = false;
+      });
+  }
 
   // Simple toast notification function
   function showToast(message, type = "success") {
@@ -1259,7 +1312,8 @@ RunAI Local{% endblock %} {% block head %} {{ super() }}
     toast.style.color = "white";
     toast.style.backgroundColor = type === "success" ? "#4CAF50" : "#f44336";
     toast.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.15)";
-    toast.style.animation = "toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards";
+    toast.style.animation =
+      "toast-in 0.3s ease, toast-out 0.3s ease 2.7s forwards";
     toast.textContent = message;
 
     // Add animation styles if they don't exist

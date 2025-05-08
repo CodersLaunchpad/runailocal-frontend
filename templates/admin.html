@@ -174,6 +174,110 @@ content %}
     </button>
   </div>
 
+  {{ table_section('Admins', 'admins', 'Search Admins', ['Picture', 'User name',
+  'Email', 'No. Posts', 'Pending articles', 'Action'], admins|length) }}
+
+  <div class="write-article-button-container" style="margin-bottom: 20px">
+    <button id="add-admin-btn" class="write-new-article-btn">
+      <i class="plus-icon">+</i> Add New Admin
+    </button>
+  </div>
+
+  <!-- Add Admin Modal -->
+  <div id="add-admin-modal" class="modal" style="display: none">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Add New Admin</h2>
+      <form id="add-admin-form">
+        <div class="general-input-wrap">
+          <img
+            src="{{url_for('static', filename='icons/Profile.svg')}}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="username"
+            placeholder="Username"
+            type="text"
+            required
+          />
+        </div>
+
+        <div class="general-input-wrap">
+          <img
+            src="{{url_for('static', filename='icons/Message.svg')}}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="email"
+            placeholder="Email"
+            type="email"
+            required
+          />
+        </div>
+
+        <div class="general-input-wrap">
+          <img
+            src="{{url_for('static', filename='icons/Calendar.svg')}}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="text-field w-input"
+            name="date_of_birth"
+            placeholder="Date of Birth"
+            type="date"
+            required
+          />
+        </div>
+
+        <div class="general-input-wrap">
+          <img
+            src="{{url_for('static', filename='icons/Lock.svg')}}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="password"
+            placeholder="Password"
+            type="password"
+            required
+          />
+        </div>
+
+        <div class="general-input-wrap">
+          <img
+            src="{{url_for('static', filename='icons/Lock.svg')}}"
+            loading="lazy"
+            alt=""
+          />
+          <input
+            class="text-field w-input"
+            maxlength="256"
+            name="confirm_password"
+            placeholder="Confirm Password"
+            type="password"
+            required
+          />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn close-modal">Cancel</button>
+          <button type="submit" class="auth-primary-btn w-button">
+            Add Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Category Modal -->
   <div id="category-modal" class="modal" style="display: none">
     <div class="modal-content">
@@ -372,7 +476,7 @@ content %}
           profile_picture: {% if user.profile_file and user.profile_file.slug %}"{{ user.profile_file.slug }}"{% else %}null{% endif %},
           postCount: {{ user.post_count }},
           pendingCount: {{ user.pending_count }},
-          role: "{{ user.role }}"
+          role: "{{ user.user_type }}"
         }{% if not loop.last %},{% endif %}
       {% endfor %}
     ];
@@ -406,6 +510,22 @@ content %}
           iconUrl: "{{ category.icon_url|default('') }}",
           articleCount: {{ category.article_count|default(0) }}
         }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    // Admins
+    const admins = [
+      {% for user in users %}
+        {% if user.user_type == 'admin' %}
+          {
+            id: "{{ user.id }}",
+            username: "{{ user.username }}",
+            email: "{{ user.email }}",
+            profile_picture: {% if user.profile_file and user.profile_file.slug %}"{{ user.profile_file.slug }}"{% else %}null{% endif %},
+            postCount: {{ user.post_count }},
+            pendingCount: {{ user.pending_count }}
+          }{% if not loop.last %},{% endif %}
+        {% endif %}
       {% endfor %}
     ];
   </script>
@@ -571,6 +691,42 @@ content %}
     `;
       };
 
+      // Function to render an admin row
+      window.renderAdminRow = function (admin) {
+        return `
+        <tr>
+          <td>
+            <img src="${
+              admin.profile_picture
+                ? "/images/" + admin.profile_picture
+                : "/static/images/default-avatar.png"
+            }" 
+                 alt="${admin.username}" 
+                 class="user-avatar" width="40" height="40" />
+          </td>
+          <td>${admin.username}</td>
+          <td>${admin.email}</td>
+          <td>${admin.postCount}</td>
+          <td>${admin.pendingCount}</td>
+          <td>
+            <div class="action-button">
+              <button class="icon-button">
+                <img src="/static/icons/more.svg" loading="lazy" alt="actions" />
+              </button>
+              <div class="action-dropdown">
+                <a href="/admin/edit-user/${
+                  admin.id
+                }" class="dropdown-item">Edit Admin</a>
+                <a href="#" class="dropdown-item delete-user" data-user-id="${
+                  admin.id
+                }">Delete Admin</a>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `;
+      };
+
       // Initialize tables with pagination
 
       // Pending Articles table
@@ -633,6 +789,21 @@ content %}
         });
       }
 
+      // Admins table
+      if (
+        document.getElementById("admins-container") &&
+        typeof admins !== "undefined"
+      ) {
+        initPagination({
+          containerId: "admins-container",
+          tableSelector: ".admin-table",
+          itemsPerPage: 10,
+          items: admins,
+          renderRow: window.renderAdminRow,
+          searchFields: ["username", "email"],
+        });
+      }
+
       const searchInputs = document.querySelectorAll('input[id$="-search"]');
       searchInputs.forEach((input) => {
         input.addEventListener("input", function () {
@@ -649,6 +820,8 @@ content %}
             searchFields = ["name", "author", "categoryName", "status"];
           } else if (containerId === "all-categories-container") {
             searchFields = ["name", "slug", "description"];
+          } else if (containerId === "admins-container") {
+            searchFields = ["username", "email"];
           }
 
           searchItems(containerId, this.value, searchFields);
@@ -1060,6 +1233,106 @@ content %}
             console.error("Error:", error);
             showToast("An error occurred while deleting the user", "error");
           });
+      }
+
+      // Add Admin Modal functionality
+      const addAdminModal = document.getElementById("add-admin-modal");
+      const addAdminBtn = document.getElementById("add-admin-btn");
+      const addAdminForm = document.getElementById("add-admin-form");
+
+      // Open modal when clicking Add New Admin button
+      if (addAdminBtn) {
+        addAdminBtn.addEventListener("click", function () {
+          addAdminModal.style.display = "block";
+        });
+      }
+
+      // Close modal when clicking close button or cancel
+      document
+        .querySelectorAll(
+          "#add-admin-modal .close, #add-admin-modal .close-modal"
+        )
+        .forEach((btn) => {
+          btn.addEventListener("click", function () {
+            addAdminModal.style.display = "none";
+          });
+        });
+
+      // Close modal when clicking outside
+      window.addEventListener("click", function (event) {
+        if (event.target === addAdminModal) {
+          addAdminModal.style.display = "none";
+        }
+      });
+
+      // Handle form submission
+      if (addAdminForm) {
+        addAdminForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const formData = new FormData(addAdminForm);
+          const password = formData.get("password");
+          const confirmPassword = formData.get("confirm_password");
+          const dateOfBirth = formData.get("date_of_birth");
+
+          if (!dateOfBirth) {
+            showToast("Date of birth is required", "error");
+            return;
+          }
+
+          if (password !== confirmPassword) {
+            showToast("Passwords do not match", "error");
+            return;
+          }
+
+          // Convert FormData to object
+          const adminData = {};
+          formData.forEach((value, key) => {
+            if (key !== "confirm_password") {
+              adminData[key] = value;
+            }
+          });
+
+          // Add user_type
+          adminData.user_type = "admin";
+
+          fetch("/admin/add-admin", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(adminData),
+          })
+            .then((response) => {
+              if (!response.ok) {
+                return response.json().then((data) => {
+                  throw new Error(data.message || "Failed to add admin");
+                });
+              }
+              return response.json();
+            })
+            .then((data) => {
+              if (data.success) {
+                // Close modal
+                addAdminModal.style.display = "none";
+                // Reset form
+                addAdminForm.reset();
+                // Show success toast
+                showToast("Admin added successfully", "success");
+                // Reload page to show new admin
+                window.location.reload();
+              } else {
+                showToast(data.message || "Failed to add admin", "error");
+              }
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+              showToast(
+                error.message || "An error occurred while adding admin",
+                "error"
+              );
+            });
+        });
       }
     });
 

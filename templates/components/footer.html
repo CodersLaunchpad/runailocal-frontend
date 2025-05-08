@@ -12,12 +12,6 @@
         <div class="motto">
           Your AI Hub for Local Models &amp; Global Insights!
         </div>
-        <address style="font-weight: 400; font-size: 16px;">
-          <br />
-          Run AI Local <br /> 
-          AILAR Technology & Innovation Centre <br /> 
-          39 Moor End Road, Halifax, West Yorkshire, HX2 0HF, United Kingdom
-        </address>
       </div>
       <div class="link-wrap">
         <a
@@ -32,18 +26,21 @@
         >
           <div class="link">About Us</div>
         </a>
+        {% if not current_user %}
         <a
-          href="{{ url_for('auth.api_login') }}"
+          href="{{ url_for('static.login') }}"
           class="link-block w-inline-block"
         >
           <div class="link">Sign In</div>
         </a>
+        
         <a
           href="{{ url_for('static.register') }}"
           class="link-block w-inline-block"
         >
           <div class="link">Register</div>
         </a>
+        {% endif %}
         <a
           href="{{ url_for('static.disclaimer') }}"
           class="link-block w-inline-block"
@@ -52,12 +49,12 @@
         </a>
       </div>
       <div class="link-wrap">
-        <a
+        <!-- <a
           href="{{ url_for('category.categories') }}"
           class="link-block w-inline-block"
         >
           <div class="link">Categories</div>
-        </a>
+        </a> -->
         <a
           href="{{ url_for('user.writers') }}"
           class="link-block w-inline-block"
@@ -101,7 +98,7 @@
             />
           </a>
           <a
-            href="https://youtube.com/runailocal"
+            href="https://youtube.com/@runailocal"
             target="_blank"
             class="w-inline-block"
           >
@@ -127,7 +124,7 @@
             />
           </a>
           <a
-            href="https://linkedin.com/in/runailocal"
+            href="https://www.linkedin.com/company/runailocal"
             target="_blank"
             class="w-inline-block"
           >

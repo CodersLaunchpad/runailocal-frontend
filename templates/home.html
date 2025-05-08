@@ -1,19 +1,19 @@
-{% extends "layout/base.html" %} {% block title %}RunAI Local - Latest AI News,
+{% extends "layout/base.html" %} {% block title %}Run AI Local - Latest AI News,
 Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <!-- Primary Meta Tags -->
 <meta
   name="title"
-  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+  content="Run AI Local - Latest AI News, Local Models & Industry Insights"
 />
 <meta
   name="description"
-  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry on RunAI Local."
+  content="Stay informed with the latest AI news, research breakthroughs, and developments in local AI models. Explore expert articles, case studies, and insights from across the AI industry on Run AI Local."
 />
 <meta
   name="keywords"
   content="AI news, local AI models, AI research, machine learning, deep learning, NLP, computer vision, AI inference, edge AI, AI insights, AI tutorials, AI technology, artificial intelligence"
 />
-<meta name="author" content="RunAI Local" />
+<meta name="author" content="Run AI Local" />
 <meta name="robots" content="index, follow" />
 <meta name="language" content="English" />
 <meta name="revisit-after" content="7 days" />
@@ -27,7 +27,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <meta property="og:url" content="https://runailocal.com/" />
 <meta
   property="og:title"
-  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+  content="Run AI Local - Latest AI News, Local Models & Industry Insights"
 />
 <meta
   property="og:description"
@@ -39,7 +39,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <meta name="twitter:url" content="https://runailocal.com/" />
 <meta
   name="twitter:title"
-  content="RunAI Local - Latest AI News, Local Models & Industry Insights"
+  content="Run AI Local - Latest AI News, Local Models & Industry Insights"
 />
 <meta
   name="twitter:description"
@@ -57,7 +57,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "RunAI Local",
+    "name": "Run AI Local",
     "url": "https://runailocal.com",
     "logo": "https://runailocal.com/static/images/logo-runailocal-black.svg",
     "sameAs": [
@@ -67,7 +67,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       "https://tiktok.com/runailocal",
       "https://linkedin.com/in/runailocal"
     ],
-    "description": "RunAI Local provides AI news, research, and insights with a focus on local models and global impact."
+    "description": "Run AI Local provides AI news, research, and insights with a focus on local models and global impact."
   }
 </script>
 <!-- Structured Data - WebSite -->
@@ -75,7 +75,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "RunAI Local",
+    "name": "Run AI Local",
     "url": "https://runailocal.com",
     "potentialAction": {
       "@type": "SearchAction",
@@ -92,8 +92,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   name="apple-mobile-web-app-status-bar-style"
   content="black-translucent"
 />
-<meta name="apple-mobile-web-app-title" content="RunAI Local" />
-<meta name="application-name" content="RunAI Local" />
+<meta name="apple-mobile-web-app-title" content="Run AI Local" />
+<meta name="application-name" content="Run AI Local" />
 <meta name="theme-color" content="#000B36" />
 
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -102,16 +102,17 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
 <h1 class="visually-hidden">Run AI Local</h1>
 <div class="search-bar-section">
   <div class="container flex">
-    <h2>Search your daily News</h2>
+    <h2 class="lcp-element">Search your daily News</h2>
     <div class="form-block w-form">
       <div class="search-bar-container">
         <div class="search-bar">
           <img
             src="{{url_for('static', filename='icons/search.svg')}}"
-            loading="lazy"
+            loading="eager"
             width="24"
             height="24"
             alt="search"
+            fetchpriority="high"
           />
           <input
             class="text-field w-input"
@@ -175,7 +176,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       <div class="swiper-container">
         <div class="swiper-wrapper" style="display: flex">
           {% for article in all_articles.spotlighted %}
-          <article class="featured-post-wrap swiper-slide">
+          <div class="featured-post-wrap swiper-slide">
             <div class="w-dyn-list">
               <div role="list" class="w-dyn-items">
                 <div role="listitem" class="w-dyn-item">
@@ -186,7 +187,10 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     <img
                       src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
                       alt="{{ article.name or 'Featured Article' }}"
-                      class="featured-post-bg"
+                      class="featured-post-bg lcp-element"
+                      loading="eager"
+                      fetchpriority="high"
+                      onload="this.classList.add('loaded')"
                     />
 
                     <div class="dark-blue-hue">
@@ -201,11 +205,13 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                             src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                             loading="lazy"
                             alt="add to bookmark"
+                            width="22"
+                            height="22"
                           />
                         </button>
                       </div>
                     </div>
-                    <div class="featured-post-content slider-zero-opacity">
+                    <div class="featured-post-content">
                       <div class="featured-post-text-wrap">
                         <div
                           style="background-color: {{ article.category.color or '#6B7280' }}"
@@ -275,7 +281,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 </div>
               </div>
             </div>
-          </article>
+          </div>
           {% endfor %}
         </div>
       </div>
@@ -323,7 +329,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
       <div role="list" class="articles-grid w-dyn-items">
         <!-- Popular Articles Loop -->
         {% for article in all_articles.popular %}
-        <article role="listitem" class="article-card w-dyn-item">
+        <div role="listitem" class="article-card w-dyn-item">
           <div class="post-header">
             <div
               style="background-color: {{ article.category.color or '#6B7280' }}"
@@ -343,6 +349,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                 loading="lazy"
                 alt="add to bookmark"
+                width="22"
+                height="22"
               />
             </button>
           </div>
@@ -354,7 +362,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               <img
                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
                 data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                loading="lazy"
                 alt="{{ article.name or 'Article' }}"
                 class="article-thumbnail lazy-load-image"
                 onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
@@ -385,6 +392,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     src="{{url_for('static', filename='icons/watch.svg')}}"
                     loading="lazy"
                     alt=""
+                    width="16"
+                    height="16"
                   />
                   <div class="small-text">
                     <span class="dy-likes-count"
@@ -406,6 +415,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     src="{{url_for('static', filename='icons/Like.svg')}}"
                     loading="lazy"
                     alt=""
+                    width="16"
+                    height="16"
                   />
                   <div class="small-text">
                     <span class="dy-like-count">{{ article.likes or 0 }}</span>
@@ -417,6 +428,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                     src="{{url_for('static', filename='icons/chat.svg')}}"
                     loading="lazy"
                     alt=""
+                    width="16"
+                    height="16"
                   />
                   <div class="small-text">
                     <span class="dy-comment-count"
@@ -428,7 +441,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
               </div>
             </div>
           </a>
-        </article>
+        </div>
         {% endfor %}
       </div>
     </div>
@@ -446,7 +459,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
   </div>
   <img
     src="{{url_for('static', filename='images/bg-circle.svg')}}"
-    loading="lazy"
     alt=""
     class="body-bg"
   />
@@ -513,7 +525,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
           <!-- Articles will be inserted here by JavaScript -->
           {% for category, articles in all_articles.by_category.items() %} {% if
           articles and articles|length > 0 %} {% for article in articles %}
-          <article
+          <div
             role="listitem"
             class="article-card w-dyn-item"
             data-category="{{ category|lower|replace(' ', '-') }}"
@@ -535,6 +547,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                   src="{{url_for('static', filename='icons/saved.svg') if article.is_bookmarked else url_for('static', filename='icons/save.svg')}}"
                   loading="lazy"
                   alt="add to bookmark"
+                  width="22"
+                  height="22"
                 />
               </button>
             </div>
@@ -546,7 +560,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 <img
                   src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
                   data-src="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
-                  loading="lazy"
                   alt="{{ article.name or 'Article' }}"
                   class="article-thumbnail lazy-load-image"
                   onload="this.classList.add('loaded'); this.parentElement.classList.remove('image-placeholder');"
@@ -577,6 +590,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       src="{{url_for('static', filename='icons/watch.svg')}}"
                       loading="lazy"
                       alt=""
+                      width="16"
+                      height="16"
                     />
                     <div class="small-text">
                       <span class="dy-likes-count"
@@ -598,6 +613,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       src="{{url_for('static', filename='icons/Like.svg')}}"
                       loading="lazy"
                       alt=""
+                      width="16"
+                      height="16"
                     />
                     <div class="small-text">
                       <span class="dy-like-count"
@@ -611,6 +628,8 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                       src="{{url_for('static', filename='icons/chat.svg')}}"
                       loading="lazy"
                       alt=""
+                      width="16"
+                      height="16"
                     />
                     <div class="small-text">
                       <span class="dy-comment-count"
@@ -622,7 +641,7 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
                 </div>
               </div>
             </a>
-          </article>
+          </div>
           {% endfor %} {% endif %} {% endfor %}
         </div>
       </div>
@@ -643,7 +662,6 @@ Articles &amp; Insights{% endblock %} {% block head %} {{ super() }}
         <div class="hidden w-inline-block">Next</div>
         <img
           src="{{url_for('static', filename='icons/chevron down.svg')}}"
-          loading="lazy"
           alt=""
           class="arrow-right"
         />

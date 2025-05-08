@@ -252,19 +252,17 @@ def upload_image():
     Accepts:
         - File upload in request.files['file']
         - Base64 encoded image in request.form['image'] or request.json['image']
-        - Optional folder name in request.args.get('folder')
     
     Returns:
         JSON response with image details including URL and slug
     """
     try:
         # Get authorization token from session if available
-        headers = {}
+        headers = {
+            'Accept': 'application/json'
+        }
         if 'access_token' in session:
             headers['Authorization'] = f"Bearer {session['access_token']}"
-        
-        # Get the optional folder parameter
-        folder = request.args.get('folder', 'editor')  # Default to 'editor' folder
         
         # Check if this is a direct file upload
         if 'file' in request.files:
@@ -274,10 +272,10 @@ def upload_image():
                 logger.info(f"Processing file upload: {file.filename}")
                 
                 # Forward the file to the backend API
-                backend_url = f"{settings.API_URL}/test/upload/?folder={folder}"
+                backend_url = f"{settings.API_URL}/storage/images/upload"
                 
                 # Create a multipart form-data request
-                files = {'file': (file.filename, file, file.content_type)}
+                files = {'image': (file.filename, file, file.content_type)}
                 
                 # Make the request to the backend
                 response = requests.post(backend_url, headers=headers, files=files)
@@ -304,14 +302,14 @@ def upload_image():
             base64_data = request.json['image']
             
             # Extract file info from base64 data
-            return handle_base64_image(base64_data, headers, folder)
+            return handle_base64_image(base64_data, headers)
             
         # Also check form data for base64 image
         elif 'image' in request.form:
             base64_data = request.form['image']
             
             # Extract file info from base64 data
-            return handle_base64_image(base64_data, headers, folder)
+            return handle_base64_image(base64_data, headers)
             
         # No valid file found
         logger.error("No file or image data found in request")
@@ -327,7 +325,7 @@ def upload_image():
             'message': f"Error uploading image: {str(e)}"
         }), 500
 
-def handle_base64_image(base64_data, headers, folder):
+def handle_base64_image(base64_data, headers):
     """
     Helper function to process base64 encoded images
     """
@@ -362,11 +360,11 @@ def handle_base64_image(base64_data, headers, folder):
             f.write(file_data)
             
         # Forward the file to the backend API
-        backend_url = f"{settings.API_URL}/test/upload/?folder={folder}"
+        backend_url = f"{settings.API_URL}/storage/images/upload"
         
         # Create a multipart form-data request
         with open(temp_path, 'rb') as f:
-            files = {'file': (filename, f, content_type)}
+            files = {'image': (filename, f, content_type)}
             
             # Make the request to the backend
             response = requests.post(backend_url, headers=headers, files=files)

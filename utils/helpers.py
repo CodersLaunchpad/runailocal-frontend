@@ -50,7 +50,7 @@ def get_current_user():
             user_data = {
                 'id': session.get('user_id'),
                 'username': session.get('username') or session.get('name', 'User'),
-                'profile_picture': session.get('profile_picture', '/static/images/default-profile.png'),
+                'profile_picture': session.get('profile_picture', '/static/images/default-avatar.png'),
                 'role': role,
             }
                 

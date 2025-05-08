@@ -474,6 +474,82 @@ def add_category():
         print(f"Error adding category: {str(e)}")
         return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
 
+@admin_blueprint.route('/admin/add-admin', methods=['POST'])
+@check_role('admin')
+def add_admin():
+    """API endpoint to add a new admin user"""
+    try:
+        # Get the data from the request
+        data = request.json
+        
+        # Validate required fields
+        if not data.get('username'):
+            return jsonify({'success': False, 'message': 'Username is required'}), 400
+        
+        if not data.get('email'):
+            return jsonify({'success': False, 'message': 'Email is required'}), 400
+        
+        if not data.get('password'):
+            return jsonify({'success': False, 'message': 'Password is required'}), 400
+            
+        if not data.get('date_of_birth'):
+            return jsonify({'success': False, 'message': 'Date of birth is required'}), 400
+        
+        # Create the API request to your backend
+        access_token = session.get('access_token')
+        headers = {
+            'Accept': 'application/json',
+            'Authorization': f'Bearer {access_token}'
+        }
+        
+        # Prepare form data
+        form_data = {
+            'username': data.get('username'),
+            'email': data.get('email'),
+            'password': data.get('password'),
+            'date_of_birth': data.get('date_of_birth'),
+            'user_type': 'admin'  # Set user_type as admin
+        }
+        
+        # Add optional fields if they exist
+        if data.get('first_name'):
+            form_data['first_name'] = data.get('first_name')
+        if data.get('last_name'):
+            form_data['last_name'] = data.get('last_name')
+        if data.get('region'):
+            form_data['region'] = data.get('region')
+            
+        # Handle profile picture if provided
+        files = {}
+        if data.get('profile_picture'):
+            files['profile_picture'] = data.get('profile_picture')
+        
+        # Make the request to the backend API
+        response = requests.post(
+            f"{settings.API_URL}/users/register",
+            data=form_data,
+            files=files,
+            headers=headers
+        )
+        
+        # Handle the response
+        if response.status_code == 201 or response.status_code == 200:
+            return jsonify({
+                'success': True,
+                'message': 'Admin added successfully',
+                'user': response.json()
+            })
+        else:
+            error_data = response.json()
+            return jsonify({
+                'success': False, 
+                'message': error_data.get('detail', 'Failed to add admin')
+            }), response.status_code
+            
+    except Exception as e:
+        print(f"Error adding admin: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
 @admin_blueprint.route('/admin/update-category/<category_id>', methods=['POST'])
 @check_role('admin')
 def update_category(category_id):
