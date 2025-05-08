@@ -28,6 +28,8 @@
     background-color: transparent;
     border-radius: 12px;
     overflow: hidden;
+    position: relative;
+    z-index: 1;
     /* box-shadow: 0 0 24px 8px rgba(84, 84, 84, 0.15); */
 }
 
@@ -47,11 +49,18 @@
     border-bottom: 1px rgba(0, 0, 0, 0.10) solid; 
     backdrop-filter: blur(44px);
     min-height: 72px;
+    position: relative;
+    z-index: 1;
+}
+
+.admin-table tr:has(.action-dropdown.active) {
+    z-index: 10; /* Higher than other rows */
 }
 
 .admin-table td {
     padding: 15px;
     vertical-align: middle;
+    position: relative;
     /* border-bottom: 1px solid #f0f0f0; */
 }
 
@@ -125,24 +134,43 @@
     font-weight: 500;
 }
 
-/* Action Button and Dropdown */
+/* Action Button and Dropdown
 .action-button {
     position: absolute;
     display: inline-block;
     top: 50%;
     transform: translateY(-50%);
+} */
+
+.action-button {
+    position: relative;
+    display: inline-block;
+}
+
+@media screen and (max-width: 767px) {
+    .action-button {
+        /* Adjust size if needed */
+        margin-left: auto; /* This helps position it at the end of a flex container */
+    }
 }
 
 .action-dropdown {
-    position: fixed;
-    right: 68px;
-    top: -33%;
+    position: absolute;
+    right: 0;
+    top: 100%;
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
     min-width: 150px;
-    z-index: 100;
+    z-index: 1000;
     display: none;
+}
+
+
+@media screen and (max-width: 767px) {
+    .action-dropdown {
+        right: 0; /* Ensure it stays aligned to the right */
+    }
 }
 
 .action-dropdown.active {
