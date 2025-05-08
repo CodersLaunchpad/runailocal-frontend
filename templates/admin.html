@@ -174,7 +174,12 @@ content %}
     </button>
   </div>
 
-  {{ table_section('Admins', 'admins', 'Search Admins', ['Picture', 'User name',
+  {{ table_section('Spotlight Articles', 'spotlight-articles', 'Search Spotlight
+  Articles', ['Article name', 'Writer', 'Category', 'Published time', 'Status'],
+  spotlight_articles|length) }} {{ table_section('Popular Articles',
+  'featured-articles', 'Search Popular Articles', ['Article name', 'Writer',
+  'Category', 'Published time', 'Status'], featured_articles|length) }} {{
+  table_section('Admins', 'admins', 'Search Admins', ['Picture', 'User name',
   'Email', 'No. Posts', 'Pending articles', 'Action'], admins|length) }}
 
   <div class="write-article-button-container" style="margin-bottom: 20px">
@@ -513,6 +518,40 @@ content %}
       {% endfor %}
     ];
 
+    // Spotlight Articles
+    const spotlightArticles = [
+      {% for article in spotlight_articles %}
+        {
+          id: "{{ article.id }}",
+          name: "{{ article.name }}",
+          slug: "{{ article.slug }}",
+          categorySlug: "{{ article.category.slug }}",
+          author: "{{ article.author.username }}",
+          categoryName: "{{ article.category.name }}",
+          categoryColor: "{{ article.category.color }}",
+          createdAt: "{{ article.created_at|load_datetime }}",
+          status: "{{ article.status }}"
+        }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    // Popular Articles
+    const featuredArticles = [
+      {% for article in featured_articles %}
+        {
+          id: "{{ article.id }}",
+          name: "{{ article.name }}",
+          slug: "{{ article.slug }}",
+          categorySlug: "{{ article.category.slug }}",
+          author: "{{ article.author.username }}",
+          categoryName: "{{ article.category.name }}",
+          categoryColor: "{{ article.category.color }}",
+          createdAt: "{{ article.created_at|load_datetime }}",
+          status: "{{ article.status }}"
+        }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
     // Admins
     const admins = [
       {% for user in users %}
@@ -605,6 +644,36 @@ content %}
               ${actionDropdown}
             </div>
           </div>
+        </td>
+      </tr>
+    `;
+      };
+
+      // Function to render an article row without action column
+      window.renderArticleRowNoAction = function (article) {
+        let status = article.status || "pending";
+        let statusCapitalized =
+          status.charAt(0).toUpperCase() + status.slice(1);
+
+        return `
+      <tr>
+        <td>
+          <a href="/article/${article.slug}/${article.categorySlug}" class="article-link">
+            ${article.name}
+          </a>
+        </td>
+        <td>${article.author}</td>
+        <td>
+          <span class="category-chip" style="background-color: ${article.categoryColor}">
+            ${article.categoryName}
+          </span>
+        </td>
+        <td>${article.createdAt}</td>
+        <td>
+          <span class="status-indicator ${status}">
+            <span class="status-dot"></span>
+            ${statusCapitalized}
+          </span>
         </td>
       </tr>
     `;
@@ -786,6 +855,36 @@ content %}
           items: allCategories,
           renderRow: window.renderCategoryRow,
           searchFields: ["name", "slug", "description"],
+        });
+      }
+
+      // Spotlight Articles table
+      if (
+        document.getElementById("spotlight-articles-container") &&
+        typeof spotlightArticles !== "undefined"
+      ) {
+        initPagination({
+          containerId: "spotlight-articles-container",
+          tableSelector: ".admin-table",
+          itemsPerPage: 10,
+          items: spotlightArticles,
+          renderRow: window.renderArticleRowNoAction,
+          searchFields: ["name", "author", "categoryName", "status"],
+        });
+      }
+
+      // Popular Articles table
+      if (
+        document.getElementById("featured-articles-container") &&
+        typeof featuredArticles !== "undefined"
+      ) {
+        initPagination({
+          containerId: "featured-articles-container",
+          tableSelector: ".admin-table",
+          itemsPerPage: 10,
+          items: featuredArticles,
+          renderRow: window.renderArticleRowNoAction,
+          searchFields: ["name", "author", "categoryName", "status"],
         });
       }
 

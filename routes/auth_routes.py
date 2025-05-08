@@ -291,3 +291,60 @@ def check_role(role):
             return f(*args, **kwargs)
         return decorated
     return decorator
+
+@auth_blueprint.route('/auth/forgot-password', methods=['POST'])
+def forgot_password():
+    try:
+        data = request.json
+        
+        if 'email' not in data:
+            return jsonify({'error': 'Email is required'}), 400
+
+        email = data['email']
+        
+        # Make request to API
+        response = requests.post(
+            f'{settings.API_URL}/auth/forgot-password',
+            json={'email': email}
+        )
+
+        if response.status_code == 200:
+            return jsonify(response.json()), 200
+        else:
+            return jsonify(response.json()), response.status_code
+            
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@auth_blueprint.route('/auth/reset-password', methods=['POST'])
+def reset_password():
+    try:
+        data = request.json
+        
+        # Validate required fields
+        required_fields = ['email', 'code', 'new_password']
+        for field in required_fields:
+            if field not in data:
+                return jsonify({'error': f'{field} is required'}), 400
+
+        # Make request to API
+        response = requests.post(
+            f'{settings.API_URL}/auth/reset-password',
+            json=data
+        )
+
+        if response.status_code == 200:
+            return jsonify(response.json()), 200
+        else:
+            return jsonify(response.json()), response.status_code
+            
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@auth_blueprint.route('/forgot-password')
+def forgot_password_page():
+    return render_template('forgot_password.html')
+
+@auth_blueprint.route('/reset-password')
+def reset_password_page():
+    return render_template('reset_password.html')
