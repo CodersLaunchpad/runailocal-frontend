@@ -148,100 +148,100 @@ def serve_image(identifier):
 #         )
 
 # deprecated
-@file_blueprint.route('/file/<slug>')
-def serve_file_by_slug(slug):
-    """
-    Serve a file by its slug, proxying the request to the backend API.
-    This approach relies on the backend API to provide a fresh pre-signed URL.
+# @file_blueprint.route('/file/<slug>')
+# def serve_file_by_slug(slug):
+#     """
+#     Serve a file by its slug, proxying the request to the backend API.
+#     This approach relies on the backend API to provide a fresh pre-signed URL.
     
-    Args:
-        slug (str): The file slug to retrieve
+#     Args:
+#         slug (str): The file slug to retrieve
         
-    Returns:
-        Response: The file content with appropriate headers
-    """
-    temp_file = None
-    try:
-        # Make a request to the backend API to get file metadata with a fresh URL
-        api_url = f"{settings.API_URL}/test/files/by-slug/{slug}"
-        headers = {}
+#     Returns:
+#         Response: The file content with appropriate headers
+#     """
+#     temp_file = None
+#     try:
+#         # Make a request to the backend API to get file metadata with a fresh URL
+#         api_url = f"{settings.API_URL}/test/files/by-slug/{slug}"
+#         headers = {}
         
-        # Add authorization if available
-        if 'Authorization' in request.headers:
-            headers['Authorization'] = request.headers['Authorization']
-        elif 'access_token' in session:
-            headers['Authorization'] = f"Bearer {session['access_token']}"
+#         # Add authorization if available
+#         if 'Authorization' in request.headers:
+#             headers['Authorization'] = request.headers['Authorization']
+#         elif 'access_token' in session:
+#             headers['Authorization'] = f"Bearer {session['access_token']}"
         
-        # Fetch file metadata from API
-        logger.info(f"Fetching file metadata for slug: {slug}")
-        response = requests.get(api_url, headers=headers)
+#         # Fetch file metadata from API
+#         logger.info(f"Fetching file metadata for slug: {slug}")
+#         response = requests.get(api_url, headers=headers)
         
-        # Check if request was successful
-        if response.status_code != 200:
-            logger.error(f"Error fetching file metadata: {response.text}")
-            return Response("File not found", status=404)
+#         # Check if request was successful
+#         if response.status_code != 200:
+#             logger.error(f"Error fetching file metadata: {response.text}")
+#             return Response("File not found", status=404)
             
-        # Parse the file metadata
-        file_data = response.json()
-        file_url = file_data.get('file_url')
-        file_type = file_data.get('file_type')
-        filename = file_data.get('filename')
+#         # Parse the file metadata
+#         file_data = response.json()
+#         file_url = file_data.get('file_url')
+#         file_type = file_data.get('file_type')
+#         filename = file_data.get('filename')
         
-        if not file_url:
-            logger.error("File URL not found in metadata")
-            return Response("File URL not found", status=404)
+#         if not file_url:
+#             logger.error("File URL not found in metadata")
+#             return Response("File URL not found", status=404)
         
-        logger.info(f"Got file metadata for {slug}, attempting to fetch content")
+#         logger.info(f"Got file metadata for {slug}, attempting to fetch content")
             
-        # Fetch the actual file content using the URL from the API
-        # This assumes the backend API is generating a fresh pre-signed URL
-        file_response = requests.get(file_url, stream=True)
+#         # Fetch the actual file content using the URL from the API
+#         # This assumes the backend API is generating a fresh pre-signed URL
+#         file_response = requests.get(file_url, stream=True)
         
-        if file_response.status_code != 200:
-            # If there's an error, log the full response for debugging
-            logger.error(f"Error fetching file content: {file_response.text}")
+#         if file_response.status_code != 200:
+#             # If there's an error, log the full response for debugging
+#             logger.error(f"Error fetching file content: {file_response.text}")
             
-            # Check if this is an expired URL error from S3
-            if "Request has expired" in file_response.text:
-                logger.error("URL has expired. The backend API should provide a fresh URL.")
-                return Response("The file link has expired. Please try again.", status=410)
+#             # Check if this is an expired URL error from S3
+#             if "Request has expired" in file_response.text:
+#                 logger.error("URL has expired. The backend API should provide a fresh URL.")
+#                 return Response("The file link has expired. Please try again.", status=410)
             
-            return Response(f"Error retrieving file: {file_response.text}", status=file_response.status_code)
+#             return Response(f"Error retrieving file: {file_response.text}", status=file_response.status_code)
         
-        # Save to temporary file to avoid memory issues with large files
-        temp_file = tempfile.NamedTemporaryFile(delete=False)
-        for chunk in file_response.iter_content(chunk_size=8192):
-            if chunk:
-                temp_file.write(chunk)
-        temp_file.close()
+#         # Save to temporary file to avoid memory issues with large files
+#         temp_file = tempfile.NamedTemporaryFile(delete=False)
+#         for chunk in file_response.iter_content(chunk_size=8192):
+#             if chunk:
+#                 temp_file.write(chunk)
+#         temp_file.close()
         
-        # Determine content type based on file metadata or filename
-        content_type = file_type
-        if not content_type:
-            content_type, _ = mimetypes.guess_type(filename)
+#         # Determine content type based on file metadata or filename
+#         content_type = file_type
+#         if not content_type:
+#             content_type, _ = mimetypes.guess_type(filename)
         
-        # Use send_file for better caching and handling
-        return send_file(
-            temp_file.name,
-            mimetype=content_type or 'application/octet-stream',
-            as_attachment=False,
-            download_name=filename,
-            conditional=True  # Support for If-Modified-Since headers
-        )
+#         # Use send_file for better caching and handling
+#         return send_file(
+#             temp_file.name,
+#             mimetype=content_type or 'application/octet-stream',
+#             as_attachment=False,
+#             download_name=filename,
+#             conditional=True  # Support for If-Modified-Since headers
+#         )
         
-    except requests.RequestException as e:
-        logger.error(f"Request error in file_route: {str(e)}")
-        return Response(f"Error fetching file: {str(e)}", status=500)
-    except Exception as e:
-        logger.error(f"Unexpected error in file_route: {str(e)}")
-        return Response("An unexpected error occurred", status=500)
-    finally:
-        # Clean up the temporary file
-        if temp_file and os.path.exists(temp_file.name):
-            try:
-                os.unlink(temp_file.name)
-            except:
-                pass
+    # except requests.RequestException as e:
+    #     logger.error(f"Request error in file_route: {str(e)}")
+    #     return Response(f"Error fetching file: {str(e)}", status=500)
+    # except Exception as e:
+    #     logger.error(f"Unexpected error in file_route: {str(e)}")
+    #     return Response("An unexpected error occurred", status=500)
+    # finally:
+    #     # Clean up the temporary file
+    #     if temp_file and os.path.exists(temp_file.name):
+    #         try:
+    #             os.unlink(temp_file.name)
+    #         except:
+    #             pass
 
 @file_blueprint.route('/file/upload', methods=['POST'])
 @token_required
@@ -293,7 +293,7 @@ def upload_image():
                 # Return a simplified response with the image location
                 return jsonify({
                     'success': True,
-                    'location': f"/file/{file_data['slug']}",  # Use our file serving route
+                    'location': f"/images/{file_data['slug']}",  # Use our file serving route
                     'file_data': file_data
                 }),200
                 
