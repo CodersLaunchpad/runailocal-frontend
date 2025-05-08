@@ -27,7 +27,9 @@ Local{% endblock %} {% block head %} {{ super() }}
 <meta property="og:description" content="{{ article.excerpt }}" />
 <!-- <meta property="og:image" content="{{ article.image }}" /> -->
 <meta
-content="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}" property="og:image" />
+  content="{{ article.main_image_file.slug and '/images/' + article.main_image_file.slug or url_for('static', filename='images/placeholder.jpg') }}"
+  property="og:image"
+/>
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:site_name" content="Run AI Local" />
@@ -226,6 +228,8 @@ content="{{ article.main_image_file.slug and '/images/' + article.main_image_fil
                 title="like Article"
                 class="icon-button like-btn {{'active' if article.is_liked else ''}}"
                 style="width: max-content; gap: 4px"
+                data-article-id="{{ article.id }}"
+                data-user-authenticated="{{ 'true' if (current_user is defined and current_user.id is defined) else 'false' }}"
                 onclick="likeArticle('{{ article.id }}')"
               >
                 <img
@@ -245,6 +249,7 @@ content="{{ article.main_image_file.slug and '/images/' + article.main_image_fil
             <button
               class="icon-button bookmark-btn {{ 'active' if article.is_bookmarked else '' }}"
               data-article-id="{{ article.id }}"
+              data-user-authenticated="{{ 'true' if (current_user is defined and current_user.id is defined) else 'false' }}"
               onclick="bookmarkArticle('{{ article.id }}')"
               title="Save to bookmark"
             >
@@ -377,6 +382,7 @@ content="{{ article.main_image_file.slug and '/images/' + article.main_image_fil
       <button
         class="primary-btn follow-btn {% if article.author.is_following %}followed{% endif %}"
         data-author-id="{{ article.author.username }}"
+        data-user-authenticated="{{ 'true' if (current_user is defined and current_user.id is defined) else 'false' }}"
         onclick="toggleFollow('{{ article.author.username }}')"
       >
         {{ 'Following' if article.author.is_following else 'Follow' }}
@@ -413,6 +419,7 @@ related_articles|length > 0 %}
             <button
               class="icon-button bookmark-btn {{ 'active' if related_article.is_bookmarked else '' }}"
               data-article-id="{{ related_article.id }}"
+              data-user-authenticated="{{ 'true' if (current_user is defined and current_user.id is defined) else 'false' }}"
               onclick="bookmarkArticle('{{ related_article.id }}')"
             >
               <img
@@ -474,6 +481,11 @@ related_articles|length > 0 %}
                     src="{{url_for('static', filename='icons/Like.svg')}}"
                     loading="lazy"
                     alt=""
+                    onclick="likeArticle('{{ related_article.id }}')"
+                    style="cursor: pointer"
+                    data-article-id="{{ related_article.id }}"
+                    data-user-authenticated="{{ 'true' if (current_user is defined and current_user.id is defined) else 'false' }}"
+                    class="like-btn {{'active' if related_article.is_liked else ''}}"
                   />
                   <div class="small-text">
                     <span
@@ -515,11 +527,27 @@ related_articles|length > 0 %}
       `.icon-button.bookmark-btn[data-article-id="${articleId}"]`
     );
 
+    if (bookmarkBtns.length === 0) {
+      console.error("Bookmark button not found");
+      return;
+    }
+
+    // Check if user is authenticated
+    const firstButton = bookmarkBtns[0];
+    const authValue = firstButton.getAttribute("data-user-authenticated");
+    console.log("Bookmark auth value:", authValue);
+
+    // Check if auth value is explicitly "true" (lowercase as set in template)
+    const isAuthenticated = authValue === "true";
+
+    if (!isAuthenticated) {
+      // User is not logged in, show authentication message via flash
+      showAuthFlash();
+      return; // Exit immediately without changing anything
+    }
+
     // Check if any button has the active class - since we're using NodeList, we need to check individual elements
-    const firstButton = bookmarkBtns.length > 0 ? bookmarkBtns[0] : null;
-    const isBookmarked = firstButton
-      ? firstButton.classList.contains("active")
-      : false;
+    const isBookmarked = firstButton.classList.contains("active");
 
     // Use different endpoints for adding vs removing bookmarks
     const endpoint = isBookmarked ? "/bookmark/delete" : "/bookmark";
@@ -546,9 +574,15 @@ related_articles|length > 0 %}
     })
       .then((response) => {
         if (!response.ok) {
-          return response.json().then((data) => {
-            throw new Error(data.message || "Failed to bookmark article");
-          });
+          // Check if response is JSON before trying to parse it
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            return response.json().then((data) => {
+              throw new Error(data.message || "Failed to bookmark article");
+            });
+          } else {
+            throw new Error("Failed to bookmark article - not logged in");
+          }
         }
         return response.json();
       })
@@ -673,7 +707,7 @@ related_articles|length > 0 %}
   }
 
   function likeArticle(articleId) {
-    // Get the like button
+    // Check if user is authenticated using a data attribute set on the like button
     const likeBtn =
       document.querySelector(`.like-btn[data-article-id="${articleId}"]`) ||
       document.querySelector(".like-btn");
@@ -683,9 +717,21 @@ related_articles|length > 0 %}
       return;
     }
 
-    // Check current state - if it has 'active' class, we need to unlike
-    const isLiked = likeBtn.classList.contains("active");
+    // Get the auth attribute value and log it for debugging
+    const authValue = likeBtn.getAttribute("data-user-authenticated");
+    console.log("Like auth value:", authValue);
 
+    // Check if auth value is explicitly "true" (lowercase as set in template)
+    const isAuthenticated = authValue === "true";
+
+    if (!isAuthenticated) {
+      // User is not logged in, show authentication message via flash
+      showAuthFlash();
+      return; // Exit immediately without changing like count or button state
+    }
+
+    // Rest of existing likeArticle code for authenticated users
+    const isLiked = likeBtn.classList.contains("active");
     const endpoint = isLiked ? `/unlike/${articleId}` : `/like/${articleId}`;
 
     // Show loading state on the button
@@ -733,9 +779,16 @@ related_articles|length > 0 %}
             el.textContent = newCount;
           });
           likeBtn.classList.toggle("active");
-          return response.json().then((data) => {
-            throw new Error(data.message || "Failed to update like status");
-          });
+
+          // Check if response is JSON before trying to parse it
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            return response.json().then((data) => {
+              throw new Error(data.message || "Failed to update like status");
+            });
+          } else {
+            throw new Error("Failed to update like status - not logged in");
+          }
         }
         return response.json();
       })
@@ -925,6 +978,24 @@ related_articles|length > 0 %}
       `.follow-btn[data-author-id="${authorId}"]`
     );
 
+    if (!followBtn) {
+      console.error("Follow button not found");
+      return;
+    }
+
+    // Check if user is authenticated
+    const authValue = followBtn.getAttribute("data-user-authenticated");
+    console.log("Follow auth value:", authValue);
+
+    // Check if auth value is explicitly "true" (lowercase as set in template)
+    const isAuthenticated = authValue === "true";
+
+    if (!isAuthenticated) {
+      // User is not logged in, show authentication message via flash
+      showAuthFlash();
+      return; // Exit immediately without changing follow status
+    }
+
     // Determine if user is currently following the author (check button text/class)
     const isFollowing = followBtn.classList.contains("followed");
 
@@ -967,26 +1038,15 @@ related_articles|length > 0 %}
     })
       .then((response) => {
         if (!response.ok) {
-          // Revert UI changes if request fails
-          followerCounts.forEach((el) => {
-            const currentCount = parseInt(el.textContent) || 0;
-            const newCount = isFollowing
-              ? currentCount + 1
-              : Math.max(0, currentCount - 1);
-            el.textContent = newCount;
-          });
-
-          followBtns.forEach((btn) => {
-            if (isFollowing) {
-              btn.textContent = "Following";
-              btn.classList.add("followed");
-            } else {
-              btn.textContent = "Follow";
-              btn.classList.remove("followed");
-            }
-          });
-
-          throw new Error("Network response was not ok");
+          // Check if response is JSON before trying to parse it
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            return response.json().then((data) => {
+              throw new Error(data.message || "Failed to update follow status");
+            });
+          } else {
+            throw new Error("Failed to update follow status - not logged in");
+          }
         }
         return response.json();
       })
@@ -1008,13 +1068,29 @@ related_articles|length > 0 %}
         }
       })
       .catch((error) => {
+        // Revert UI changes if request fails
+        followerCounts.forEach((el) => {
+          const currentCount = parseInt(el.textContent) || 0;
+          const newCount = isFollowing
+            ? currentCount + 1
+            : Math.max(0, currentCount - 1);
+          el.textContent = newCount;
+        });
+
+        followBtns.forEach((btn) => {
+          if (isFollowing) {
+            btn.textContent = "Following";
+            btn.classList.add("followed");
+          } else {
+            btn.textContent = "Follow";
+            btn.classList.remove("followed");
+          }
+        });
+
         if (typeof showToast === "function") {
-          showToast(
-            "Failed to update follow status. Please try again.",
-            "error"
-          );
+          showToast(`Error: ${error.message}`, "error");
         } else {
-          alert("Failed to update follow status. Please try again.");
+          alert(`Error: ${error.message}`);
         }
       });
   }
@@ -1285,5 +1361,56 @@ related_articles|length > 0 %}
 
   // Initialize sharing functionality when the DOM is loaded
   document.addEventListener("DOMContentLoaded", initializeShareButton);
+
+  // Function to show authentication flash message with sign in/register links
+  function showAuthFlash() {
+    // Create flash container if it doesn't exist
+    let flashContainer = document.querySelector(".flash-messages-container");
+
+    if (!flashContainer) {
+      flashContainer = document.createElement("div");
+      flashContainer.className = "flash-messages-container";
+      document.body.appendChild(flashContainer);
+    }
+
+    // Create the auth flash message
+    const flashMessage = document.createElement("div");
+    flashMessage.className = "flash-message info";
+    flashMessage.innerHTML = `
+      Sign in required to perform this action
+      <div style="margin-top: 10px;">
+        <a href="/login" class="primary-btn" style="padding: 5px 10px; margin-right: 10px; text-decoration: none; background-color: var(--blue); color: white; border-radius: 4px;">Sign In</a>
+        <a href="/register" style="padding: 5px 10px; text-decoration: none; background-color: #f5f5f5; color: var(--blue); border-radius: 4px;">Register</a>
+      </div>
+      <button class="close-flash">&times;</button>
+    `;
+
+    // Add to container
+    flashContainer.appendChild(flashMessage);
+
+    // Add close button functionality
+    const closeBtn = flashMessage.querySelector(".close-flash");
+    closeBtn.addEventListener("click", function () {
+      flashMessage.style.display = "none";
+      setTimeout(() => {
+        if (flashContainer.contains(flashMessage)) {
+          flashContainer.removeChild(flashMessage);
+        }
+      }, 300);
+    });
+
+    // Auto-remove after 10 seconds (longer than normal flash messages)
+    setTimeout(() => {
+      flashMessage.style.opacity = "0";
+      flashMessage.style.transform = "translateX(100%)";
+      flashMessage.style.transition = "opacity 0.3s, transform 0.3s";
+
+      setTimeout(() => {
+        if (flashContainer.contains(flashMessage)) {
+          flashContainer.removeChild(flashMessage);
+        }
+      }, 300);
+    }, 10000);
+  }
 </script>
 {% endblock %}
