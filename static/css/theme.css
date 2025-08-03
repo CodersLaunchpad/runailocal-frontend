@@ -48,6 +48,7 @@
   --dark-blue: #000b36;
   --dark-blue-70: #000b36b3;
   --black-70: #000000b3;
+  --white: white;
 }
 
 /* Dark Theme */
@@ -93,6 +94,12 @@
   --color-warning: #ffd43b;
   --color-error: #ff6b6b;
   --color-info: #22b8cf;
+  
+  /* Dark Theme Overrides for existing colors */
+  --dark-blue: #ffffff;
+  --dark-blue-70: #cccccc;
+  --white: #000000;
+  --black-70: #666666;
 }
 
 /* Base styles that respond to theme */
@@ -129,6 +136,56 @@ html[data-theme="light"] {
 
 [data-theme="dark"] .brand-img {
   filter: brightness(0) invert(1);
+}
+
+/* Icon visibility fixes for dark mode */
+[data-theme="dark"] img:not(.brand-img):not(.article-thumbnail):not(.dy-profile-picture):not(.dy-author-img):not(.dy-commenter-img):not(.featured-post-bg):not(.post-header-img):not(.profile-grid-post-bg):not(.profile-list-post-bg):not(.search-result-thumbnail):not(.image-preview) {
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
+}
+
+/* Specific icon elements that need dark mode treatment */
+[data-theme="dark"] .action-btn img,
+[data-theme="dark"] .mobile-nav-item img,
+[data-theme="dark"] .icon-button img,
+[data-theme="dark"] .w-dropdown-toggle img,
+[data-theme="dark"] .nav-menu-button img,
+[data-theme="dark"] .w-pagination-previous img,
+[data-theme="dark"] .w-pagination-next img,
+[data-theme="dark"] .swiper-button-next img,
+[data-theme="dark"] .swiper-button-prev img {
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
+}
+
+/* Theme toggle icons should be colored appropriately */
+[data-theme="dark"] #theme-icon,
+[data-theme="dark"] #mobile-theme-icon {
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
+}
+
+[data-theme="light"] #theme-icon,
+[data-theme="light"] #mobile-theme-icon {
+  filter: none;
+  transition: filter 0.3s ease;
+}
+
+/* SVG icons and decorative elements */
+[data-theme="dark"] svg:not(.logo):not(.brand-img) {
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
+}
+
+/* Icon buttons should have proper background in dark mode */
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] .theme-toggle-mobile {
+  color: var(--text-primary) !important;
+}
+
+/* Ensure icons in category tags remain visible */
+[data-theme="dark"] .category-wrap img {
+  filter: none !important;
 }
 
 .action-btn:hover,
@@ -495,6 +552,124 @@ h1, h2, h3, h4, h5, h6 {
 
 .swiper-button-next, .swiper-button-prev {
   background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Remove the universal selector - too broad and can cause issues */
+
+/* Elements that specifically use dark blue color need override */
+[data-theme="dark"] .dy-author-name,
+[data-theme="dark"] .dy-commenter-name,
+[data-theme="dark"] .dy-post-title,
+[data-theme="dark"] .profile-post-grid-title,
+[data-theme="dark"] .profile-post-list-title,
+[data-theme="dark"] .search-result-title,
+[data-theme="dark"] .article-author-name,
+[data-theme="dark"] .section-heading,
+[data-theme="dark"] .auth-heading,
+[data-theme="dark"] .featured-post-title,
+[data-theme="dark"] .normal-text,
+[data-theme="dark"] .large-text,
+[data-theme="dark"] .username,
+[data-theme="dark"] .auth-link,
+[data-theme="dark"] .view-all-results {
+  color: var(--text-primary) !important;
+}
+
+/* Category elements */
+[data-theme="dark"] .dy-category {
+  color: var(--text-inverse) !important;
+}
+
+/* Tab elements need special treatment */
+[data-theme="dark"] .tab {
+  color: var(--text-secondary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+[data-theme="dark"] .tab.active,
+[data-theme="dark"] .tab:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--text-primary) !important;
+}
+
+/* Profile and button text */
+[data-theme="dark"] .profile-posts-tab-button {
+  color: var(--text-secondary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+[data-theme="dark"] .profile-posts-tab-button.w--current {
+  color: var(--text-primary) !important;
+  border-color: var(--text-primary) !important;
+}
+
+/* Text blocks and descriptions */
+[data-theme="dark"] .text-block,
+[data-theme="dark"] .small-text,
+[data-theme="dark"] .dy-post-summary,
+[data-theme="dark"] .dy-comment-text {
+  color: var(--text-secondary) !important;
+}
+
+/* Special white text elements that should remain white in light mode but be dark in dark mode */
+[data-theme="dark"] .small-text.white {
+  color: var(--text-primary) !important;
+}
+
+/* Additional text elements that might use dark blue */
+[data-theme="dark"] .article-link,
+[data-theme="dark"] .author-link,
+[data-theme="dark"] .link,
+[data-theme="dark"] .link-block,
+[data-theme="dark"] .link-block-2 {
+  color: var(--text-link) !important;
+}
+
+/* Ensure buttons and interactive elements have proper contrast */
+[data-theme="dark"] .primary-btn,
+[data-theme="dark"] .auth-primary-btn {
+  background-color: var(--color-primary) !important;
+  color: var(--text-inverse) !important;
+}
+
+/* Navigation specific overrides */
+[data-theme="dark"] .w-nav-link {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .w-dropdown-link {
+  color: var(--text-primary) !important;
+}
+
+/* Red text should remain visible in dark mode */
+[data-theme="dark"] .red-text {
+  color: var(--color-error) !important;
+}
+
+/* Ensure proper contrast for interactive states */
+[data-theme="dark"] .w-nav-link.w--current {
+  color: var(--color-primary) !important;
+}
+
+[data-theme="dark"] .w-dropdown-link.w--current {
+  color: var(--color-primary) !important;
+}
+
+/* Form labels and text */
+[data-theme="dark"] .checkbox-label,
+[data-theme="dark"] .checkbox-label-2,
+[data-theme="dark"] .black-70-text {
+  color: var(--text-secondary) !important;
+}
+
+/* Bold text elements */
+[data-theme="dark"] .bold-text {
+  color: var(--text-primary) !important;
+}
+
+/* Ensure paragraph and basic text elements are visible */
+[data-theme="dark"] p {
   color: var(--text-primary) !important;
 }
 
