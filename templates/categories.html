@@ -1,0 +1,388 @@
+{% extends "layout/base.html" %}
+{% block title %}All Categories - RunAI Local{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .categories-container {
+        padding: 40px 0;
+        min-height: 60vh;
+    }
+
+    .categories-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .categories-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--dark-blue);
+        margin-bottom: 16px;
+    }
+
+    .categories-subtitle {
+        font-size: 1.1rem;
+        color: #666;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+
+    .category-card {
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .category-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .category-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--category-color, #b8e986);
+    }
+
+    .category-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .category-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--category-color, #b8e986);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+        flex-shrink: 0;
+    }
+
+    .category-icon img {
+        width: 24px;
+        height: 24px;
+        filter: brightness(0) invert(1);
+    }
+
+    .category-icon.default-icon {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .category-info h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--dark-blue);
+        margin: 0 0 4px 0;
+    }
+
+    .category-slug {
+        font-size: 0.875rem;
+        color: #666;
+        font-family: 'Courier New', monospace;
+    }
+
+    .category-description {
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        min-height: 48px;
+    }
+
+    .category-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 16px;
+        border-top: 1px solid #eee;
+    }
+
+    .article-count {
+        display: flex;
+        align-items: center;
+        color: #666;
+        font-size: 0.875rem;
+    }
+
+    .article-count img {
+        width: 16px;
+        height: 16px;
+        margin-right: 6px;
+        opacity: 0.6;
+    }
+
+    .category-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        background: var(--category-color, #b8e986);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .category-link:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        color: white;
+        text-decoration: none;
+    }
+
+    .category-link img {
+        width: 14px;
+        height: 14px;
+        margin-left: 6px;
+        filter: brightness(0) invert(1);
+    }
+
+    .search-container {
+        max-width: 500px;
+        margin: 0 auto 40px;
+    }
+
+    .search-bar {
+        position: relative;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .search-bar input {
+        width: 100%;
+        padding: 16px 20px 16px 50px;
+        border: none;
+        outline: none;
+        font-size: 1rem;
+        background: transparent;
+    }
+
+    .search-bar img {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        opacity: 0.5;
+    }
+
+    .no-categories {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .no-categories img {
+        width: 80px;
+        height: 80px;
+        opacity: 0.3;
+        margin-bottom: 20px;
+    }
+
+    .no-categories h3 {
+        font-size: 1.5rem;
+        margin-bottom: 12px;
+        color: #333;
+    }
+
+    .no-categories p {
+        font-size: 1rem;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+        .categories-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .categories-title {
+            font-size: 2rem;
+        }
+
+        .category-card {
+            padding: 20px;
+        }
+
+        .category-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .category-icon {
+            margin-right: 0;
+            margin-bottom: 12px;
+        }
+    }
+
+    .body-bg {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 80vw;
+        height: 80vh;
+        opacity: 0.03;
+        z-index: -1;
+        pointer-events: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="categories-container">
+    <div class="container">
+        <!-- Background decoration -->
+        <img src="{{ url_for('static', filename='images/bg-circle.svg') }}" alt="" class="body-bg" />
+
+        <!-- Header -->
+        <div class="categories-header">
+            <h1 class="categories-title">All Categories</h1>
+            <p class="categories-subtitle">
+                Explore our comprehensive collection of AI categories, from machine learning to computer vision and
+                everything in between.
+            </p>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <div class="search-bar">
+                <img src="{{ url_for('static', filename='icons/search.svg') }}" alt="search" />
+                <input type="text" id="category-search" placeholder="Search categories..." />
+            </div>
+        </div>
+
+        <!-- Categories Grid -->
+        <div id="categories-grid" class="categories-grid">
+            {% if categories %}
+            {% for category in categories %}
+            <div class="category-card" data-category-name="{{ category.name|lower }}"
+                data-category-slug="{{ category.slug|lower }}">
+                <div class="category-header">
+                    <div class="category-icon {% if not category.icon_url %}default-icon{% endif %}"
+                        style="--category-color: {{ category.color|default('#b8e986') }}">
+                        {% if category.icon_url %}
+                        <img src="{{ category.icon_url }}" alt="{{ category.name }}" />
+                        {% else %}
+                        <img src="{{ url_for('static', filename='icons/grid.svg') }}" alt="{{ category.name }}" />
+                        {% endif %}
+                    </div>
+                    <div class="category-info">
+                        <h3>{{ category.name }}</h3>
+                        <div class="category-slug">{{ category.slug }}</div>
+                    </div>
+                </div>
+
+                <div class="category-description">
+                    {{ category.description }}
+                </div>
+
+                <div class="category-stats">
+                    <div class="article-count">
+                        <img src="{{ url_for('static', filename='icons/archive.svg') }}" alt="articles" />
+                        <span>{{ category.article_count|default(0) }} articles</span>
+                    </div>
+                    <a href="{{ url_for('article.home', category=category.slug) }}" class="category-link"
+                        style="--category-color: {{ category.color|default('#b8e986') }}">
+                        View Articles
+                        <img src="{{ url_for('static', filename='icons/arrow-right.svg') }}" alt="arrow" />
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="no-categories">
+                <img src="{{ url_for('static', filename='icons/archive.svg') }}" alt="no categories" />
+                <h3>No Categories Found</h3>
+                <p>There are currently no categories available. Check back later for new content.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('category-search');
+        const categoriesGrid = document.getElementById('categories-grid');
+        const categoryCards = document.querySelectorAll('.category-card');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase().trim();
+
+                categoryCards.forEach(card => {
+                    const categoryName = card.dataset.categoryName;
+                    const categorySlug = card.dataset.categorySlug;
+
+                    if (categoryName.includes(searchTerm) || categorySlug.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        // Add a subtle animation for visible cards
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Show/hide no results message
+                const visibleCards = document.querySelectorAll('.category-card[style*="display: block"]');
+                const noCategoriesDiv = document.querySelector('.no-categories');
+
+                if (visibleCards.length === 0 && searchTerm !== '') {
+                    if (!noCategoriesDiv) {
+                        const noResults = document.createElement('div');
+                        noResults.className = 'no-categories';
+                        noResults.innerHTML = `
+             <img src="{{ url_for('static', filename='icons/archive.svg') }}" alt="no results" />
+             <h3>No Categories Found</h3>
+             <p>No categories match your search term "${searchTerm}". Try a different search term.</p>
+           `;
+                        categoriesGrid.appendChild(noResults);
+                    }
+                } else if (noCategoriesDiv) {
+                    noCategoriesDiv.remove();
+                }
+            });
+        }
+
+        // Add hover effects and smooth transitions
+        categoryCards.forEach(card => {
+            card.addEventListener('mouseenter', function () {
+                this.style.transform = 'translateY(-4px)';
+            });
+
+            card.addEventListener('mouseleave', function () {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>
+{% endblock %}

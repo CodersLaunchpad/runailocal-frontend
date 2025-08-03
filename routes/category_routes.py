@@ -10,9 +10,15 @@ category_blueprint = Blueprint('category', __name__)
 def categories():
     all_categories = data_store.categories
     
-    # For each category, count articles
+    # For each category, count articles and add metadata
     for category in all_categories:
         category["article_count"] = len(data_store.get_articles_by_category(category["id"]))
+        # Add default description if not present
+        if "description" not in category:
+            category["description"] = f"Explore articles and insights in the {category['name']} category."
+        # Add slug if not present
+        if "slug" not in category:
+            category["slug"] = category["name"].lower().replace(' ', '-')
     
     return render_template('categories.html', categories=all_categories)
 
