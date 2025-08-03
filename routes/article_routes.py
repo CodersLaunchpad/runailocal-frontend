@@ -201,6 +201,21 @@ def search():
             print(f"API search failed, falling back to local search: {str(e)}")
             # Continue to local search if API search fails
         
+        # If we reach here, either API failed or returned non-200 status
+        # Return empty results
+        return render_template(
+            'search_results.html',
+            query=query,
+            articles=[],
+            current_user=get_current_user(),
+            filters={
+                'category': category,
+                'author': author,
+                'start_date': start_date,
+                'end_date': end_date
+            }
+        )
+        
     except Exception as e:
         print(f"Error during search: {str(e)}")
         # In case of error, show empty results
