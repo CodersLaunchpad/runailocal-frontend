@@ -1,0 +1,541 @@
+/* Theme System CSS Variables */
+
+/* Base/Light Theme */
+:root {
+  /* Colors */
+  --color-primary: #05f;
+  --color-primary-hover: #0044cc;
+  --color-primary-light: rgba(0, 85, 255, 0.1);
+  
+  /* Backgrounds */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f4f4f4;
+  --bg-tertiary: #fafafa;
+  --bg-accent: rgba(0, 85, 255, 0.05);
+  --bg-hover: rgba(0, 0, 0, 0.05);
+  --bg-card: #ffffff;
+  --bg-modal: rgba(0, 0, 0, 0.5);
+  
+  /* Text Colors */
+  --text-primary: #000000;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-muted: #cccccc;
+  --text-inverse: #ffffff;
+  --text-link: #05f;
+  --text-link-hover: #0044cc;
+  
+  /* Border Colors */
+  --border-primary: #e1e1e1;
+  --border-secondary: #f0f0f0;
+  --border-focus: #05f;
+  --border-error: #dc3545;
+  --border-success: #28a745;
+  
+  /* Shadow */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  
+  /* Status Colors */
+  --color-success: #28a745;
+  --color-warning: #ffc107;
+  --color-error: #dc3545;
+  --color-info: #17a2b8;
+  
+  /* Dark Blue Theme Colors (existing) */
+  --dark-blue: #000b36;
+  --dark-blue-70: #000b36b3;
+  --black-70: #000000b3;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  /* Colors */
+  --color-primary: #4da6ff;
+  --color-primary-hover: #66b3ff;
+  --color-primary-light: rgba(77, 166, 255, 0.1);
+  
+  /* Backgrounds */
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #2d2d2d;
+  --bg-tertiary: #404040;
+  --bg-accent: rgba(77, 166, 255, 0.1);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-card: #262626;
+  --bg-modal: rgba(0, 0, 0, 0.8);
+  
+  /* Text Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #cccccc;
+  --text-tertiary: #999999;
+  --text-muted: #666666;
+  --text-inverse: #000000;
+  --text-link: #4da6ff;
+  --text-link-hover: #66b3ff;
+  
+  /* Border Colors */
+  --border-primary: #404040;
+  --border-secondary: #333333;
+  --border-focus: #4da6ff;
+  --border-error: #ff6b6b;
+  --border-success: #51cf66;
+  
+  /* Shadow */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4);
+  
+  /* Status Colors */
+  --color-success: #51cf66;
+  --color-warning: #ffd43b;
+  --color-error: #ff6b6b;
+  --color-info: #22b8cf;
+}
+
+/* Base styles that respond to theme */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* High priority theme overrides */
+html[data-theme="dark"] {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="light"] {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Theme-aware component styles */
+.w-nav, .navbar {
+  background-color: var(--bg-primary) !important;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.brand-img {
+  transition: filter 0.3s ease;
+}
+
+[data-theme="dark"] .brand-img {
+  filter: brightness(0) invert(1);
+}
+
+.action-btn:hover,
+.mobile-nav-item:hover {
+  background-color: var(--bg-hover);
+}
+
+.mobile-bottom-nav {
+  background-color: var(--bg-primary);
+  border-top: 1px solid var(--border-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-nav-item {
+  color: var(--text-secondary);
+}
+
+.mobile-nav-item:hover {
+  color: var(--text-primary);
+}
+
+/* Flash messages */
+.flash-message {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.flash-message.success {
+  background-color: var(--color-success);
+  color: var(--text-inverse);
+}
+
+.flash-message.error {
+  background-color: var(--color-error);
+  color: var(--text-inverse);
+}
+
+.flash-message.warning {
+  background-color: var(--color-warning);
+  color: var(--text-primary);
+}
+
+/* Links */
+a {
+  color: var(--text-link);
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--text-link-hover);
+}
+
+/* Form elements */
+input, textarea, select {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--border-focus);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+/* Buttons */
+.primary-btn, .btn-primary {
+  background-color: var(--color-primary);
+  color: var(--text-inverse);
+  border: 1px solid var(--color-primary);
+}
+
+.primary-btn:hover, .btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+/* Cards and containers */
+.card, .article-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.card:hover, .article-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Dropdown menus */
+.profile-dropdown, .w-dropdown-list {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.w-dropdown-link {
+  color: var(--text-primary);
+}
+
+.w-dropdown-link:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Footer */
+.footer {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-primary);
+}
+
+/* Navigation overlay */
+.w-nav-overlay {
+  background-color: var(--bg-modal);
+}
+
+.w-nav-menu {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-primary);
+}
+
+.w-nav-link {
+  color: var(--text-primary);
+}
+
+.w-nav-link:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Theme toggle button specific styles */
+.theme-toggle, .theme-toggle-mobile {
+  color: var(--text-secondary);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.theme-toggle:hover, .theme-toggle-mobile:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+/* Scrollbar theming */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Selection */
+::selection {
+  background-color: var(--color-primary-light);
+  color: var(--text-primary);
+}
+
+/* Smooth transitions for theme switching */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Additional comprehensive theme overrides */
+
+/* Container and layout elements */
+.container, .auth-container {
+  background-color: var(--bg-primary) !important;
+}
+
+.container.profile, .container.body-text-wrap, .auth-container.profile, .auth-container.body-text-wrap {
+  background-color: var(--bg-card) !important;
+}
+
+/* Article cards and content blocks */
+.article-card, .article-list-card, .article-grid-card {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.featured-post-author-card, .post-author-wrap {
+  background-color: var(--bg-card) !important;
+}
+
+/* Text elements */
+.dy-post-title, .profile-post-grid-title, .profile-post-list-title {
+  color: var(--text-primary) !important;
+}
+
+.dy-post-summary, .dy-comment-text {
+  color: var(--text-secondary) !important;
+}
+
+.dy-author-name, .dy-commenter-name {
+  color: var(--text-primary) !important;
+}
+
+.text-block, .small-text {
+  color: var(--text-secondary) !important;
+}
+
+.search-result-title, .search-result-meta {
+  color: var(--text-primary) !important;
+}
+
+/* Comment system */
+.comment-block, .sub-comment-block {
+  background-color: var(--bg-card) !important;
+}
+
+.comment-input-wrap {
+  background-color: var(--bg-card) !important;
+}
+
+.comment-input {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Search components */
+.search-bar, .search-results-dropdown {
+  background-color: var(--bg-card) !important;
+}
+
+.search-result-item:hover {
+  background-color: var(--bg-hover) !important;
+}
+
+/* Form elements and inputs */
+.text-field, .comment-input, .general-input-wrap {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+.general-input-wrap {
+  background-color: var(--bg-card) !important;
+}
+
+/* Hero and featured sections */
+.post-header-section {
+  background-color: var(--dark-blue) !important;
+}
+
+/* Auth section overrides */
+.auth-block {
+  background-color: var(--bg-primary) !important;
+}
+
+.left-section {
+  background-color: var(--dark-blue) !important;
+}
+
+/* Empty states */
+.empty-state, .empty-state-container {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.empty-state h3, .empty-state-container h3 {
+  color: var(--text-primary) !important;
+}
+
+.empty-state p, .empty-state-container p {
+  color: var(--text-secondary) !important;
+}
+
+/* Pagination */
+.w-pagination-previous, .w-pagination-next {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.w-page-count {
+  color: var(--text-primary) !important;
+}
+
+/* Profile sections */
+.profile-section {
+  color: var(--text-primary) !important;
+}
+
+.username {
+  color: var(--text-primary) !important;
+}
+
+/* Headings and sections */
+.section-heading, .auth-heading {
+  color: var(--text-primary) !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary) !important;
+}
+
+/* Category and tag elements */
+.tab {
+  color: var(--text-secondary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+.tab.active, .tab:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--text-primary) !important;
+}
+
+/* Button overrides */
+.button {
+  background-color: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.icon-button {
+  background-color: var(--bg-card) !important;
+}
+
+.icon-button.primary {
+  background-color: var(--dark-blue) !important;
+  color: var(--text-inverse) !important;
+}
+
+/* Loading and placeholders */
+.loading-indicator::after {
+  border-color: var(--border-primary) !important;
+  border-top-color: var(--color-primary) !important;
+}
+
+.image-placeholder {
+  background-color: var(--bg-secondary) !important;
+}
+
+.content-placeholder-line {
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Filter buttons */
+.filter-button {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-primary) !important;
+}
+
+.filter-button:hover, .filter-button.active {
+  background-color: var(--color-primary) !important;
+  color: var(--text-inverse) !important;
+  border-color: var(--color-primary) !important;
+}
+
+/* Swiper/Slider components */
+.swiper-pagination-bullet {
+  background-color: var(--border-primary) !important;
+}
+
+.swiper-pagination-bullet.swiper-pagination-bullet-active {
+  background-color: var(--color-primary) !important;
+}
+
+.swiper-button-next, .swiper-button-prev {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Media query for respecting system theme preference */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    /* Apply dark theme variables if no theme is explicitly set */
+    --color-primary: #4da6ff;
+    --color-primary-hover: #66b3ff;
+    --color-primary-light: rgba(77, 166, 255, 0.1);
+    
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --bg-tertiary: #404040;
+    --bg-accent: rgba(77, 166, 255, 0.1);
+    --bg-hover: rgba(255, 255, 255, 0.05);
+    --bg-card: #262626;
+    --bg-modal: rgba(0, 0, 0, 0.8);
+    
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --text-tertiary: #999999;
+    --text-muted: #666666;
+    --text-inverse: #000000;
+    --text-link: #4da6ff;
+    --text-link-hover: #66b3ff;
+    
+    --border-primary: #404040;
+    --border-secondary: #333333;
+    --border-focus: #4da6ff;
+    --border-error: #ff6b6b;
+    --border-success: #51cf66;
+    
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4);
+    
+    --color-success: #51cf66;
+    --color-warning: #ffd43b;
+    --color-error: #ff6b6b;
+    --color-info: #22b8cf;
+  }
+}

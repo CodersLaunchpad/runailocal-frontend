@@ -67,6 +67,20 @@
           height="24"
         />
       </a>
+      <button
+        id="theme-toggle"
+        class="action-btn theme-toggle"
+        title="Toggle theme"
+        aria-label="Toggle dark/light theme"
+      >
+        <img
+          id="theme-icon"
+          src="{{url_for('static', filename='icons/sun.svg')}}"
+          alt="Theme toggle"
+          width="24"
+          height="24"
+        />
+      </button>
       <a
         href="{{ url_for('user.profile') }}"
         class="action-btn"
@@ -190,6 +204,20 @@
     />
     <span>Write</span>
   </a>
+  <button
+    id="mobile-theme-toggle"
+    class="mobile-nav-item theme-toggle-mobile"
+    title="Toggle theme"
+  >
+    <img
+      id="mobile-theme-icon"
+      src="{{url_for('static', filename='icons/sun.svg')}}"
+      alt="Theme"
+      width="24"
+      height="24"
+    />
+    <span>Theme</span>
+  </button>
   <a
     href="{{ url_for('user.profile') }}"
     class="mobile-nav-item"
@@ -223,6 +251,18 @@
 
   .action-btn:hover {
     background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .theme-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .theme-toggle-mobile {
+    background: none;
+    border: none;
+    cursor: pointer;
   }
 
   .mobile-bottom-nav {
