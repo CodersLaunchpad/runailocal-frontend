@@ -16,6 +16,30 @@ Profile | Run AI Local{% endblock %} {% block content %}
               @<span>{{ user.username|default('user') }}</span>
             </div>
             <div class="bio">{{ user.bio|default('No bio available') }}</div>
+            
+            <!-- Social Media Links -->
+            <!-- Debug: {{ user.social_media_links|tojson|safe if user.social_media_links else 'None' }} -->
+            {% if user.social_media_links %}
+            <div class="social-media-links" style="margin-top: 15px;">
+              <h4 style="margin-bottom: 10px; font-size: 14px; color: #666;">Social Media</h4>
+              <div class="social-links-grid" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                {% for link in user.social_media_links %}
+                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" 
+                   class="social-link" 
+                   style="display: inline-flex; align-items: center; padding: 8px 12px; background: #f5f5f5; border-radius: 6px; text-decoration: none; color: #333; font-size: 13px; border: 1px solid #e0e0e0;">
+                  <img src="{{ url_for('static', filename='icons/' + link.icon + '.svg') }}" 
+                       alt="{{ link.label }}" width="16" height="16" style="margin-right: 6px;" 
+                       onerror="this.style.display='none'">
+                  {{ link.label }}
+                </a>
+                {% endfor %}
+              </div>
+            </div>
+            {% else %}
+            <div class="social-media-links" style="margin-top: 15px;">
+              <p style="font-size: 13px; color: #999;">No social media links added yet</p>
+            </div>
+            {% endif %}
           </div>
         </div>
         {% else %}

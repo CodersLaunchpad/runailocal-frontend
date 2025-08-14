@@ -281,6 +281,36 @@ def edit_user(user_id):
                 "date_of_birth": request.form.get('date_of_birth', user.get('date_of_birth', ''))
             }
             
+            # Handle social media links
+            social_media_links = []
+            platform_count = int(request.form.get('social_platform_count', 0))
+            
+            print(f"DEBUG ADMIN: social_platform_count = {platform_count}")
+            
+            for i in range(platform_count):
+                label = request.form.get(f'social_label_{i}')
+                icon = request.form.get(f'social_icon_{i}')
+                url = request.form.get(f'social_url_{i}')
+                
+                print(f"DEBUG ADMIN: social_label_{i} = {label}")
+                print(f"DEBUG ADMIN: social_icon_{i} = {icon}")
+                print(f"DEBUG ADMIN: social_url_{i} = {url}")
+                
+                if label and icon and url:
+                    social_media_links.append({
+                        "label": label,
+                        "icon": icon,
+                        "url": url
+                    })
+            
+            print(f"DEBUG ADMIN: Final social_media_links = {social_media_links}")
+            
+            if social_media_links:
+                import json
+                json_data = json.dumps(social_media_links)
+                form_data['social_media_links'] = json_data
+                print(f"DEBUG ADMIN: JSON string sent to API = {json_data}")
+            
             # Prepare files for upload
             files = {}
             if 'profile_picture' in request.files:

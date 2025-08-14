@@ -204,7 +204,7 @@ endblock %} {% from 'components/profile_image.html' import render_profile_image
 
   <div class="user-header">
     <img
-      src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+      src="{{ '/images/' + user.profile_file.slug if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
       alt="{{ user.username }}"
       class="user-avatar"
     />
@@ -337,7 +337,7 @@ endblock %} {% from 'components/profile_image.html' import render_profile_image
       <div class="image-upload-container">
         <div class="general-input-wrap">
           <img
-            src="{{ user.profile_file.slug and '/images/' + user.profile_file.slug or url_for('static', filename='images/default-avatar.png') }}"
+            src="{{ '/images/' + user.profile_file.slug if user.profile_file and user.profile_file.slug else url_for('static', filename='images/default-avatar.png') }}"
             loading="lazy"
             alt="profile picture"
             width="36"
@@ -362,6 +362,17 @@ endblock %} {% from 'components/profile_image.html' import render_profile_image
           />
         </div>
       </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Social Media Links</h3>
+      <div id="social-media-container">
+        <!-- Social media fields will be dynamically added here -->
+      </div>
+      <button type="button" id="add-social-platform" class="button" style="margin-top: 10px;">
+        <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" width="16" height="16" style="margin-right: 5px;" />
+        Add Social Media Platform
+      </button>
     </div>
 
     <div class="form-actions">
@@ -559,6 +570,74 @@ endblock %} {% from 'components/profile_image.html' import render_profile_image
       croppedPreview.style.display = "block";
       closeModal();
     });
+    
+    // Social Media Management
+    const socialMediaContainer = document.getElementById('social-media-container');
+    const addSocialPlatformBtn = document.getElementById('add-social-platform');
+    let socialPlatformCount = 0;
+    
+    // Load existing social media links if any
+    const existingSocialLinks = {{ user.social_media_links|tojson|safe if user.social_media_links else '[]' }};
+    existingSocialLinks.forEach(link => {
+      addSocialMediaField(link.label, link.icon, link.url);
+    });
+    
+    addSocialPlatformBtn.addEventListener('click', function() {
+      addSocialMediaField();
+    });
+    
+    function addSocialMediaField(label = '', icon = '', url = '') {
+      const fieldId = socialPlatformCount;
+      const fieldHtml = `
+        <div class="social-media-field" data-field-id="${fieldId}" style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px; background: #f9f9f9;">
+          <div class="flex gap-12 wrap">
+            <div class="general-input-wrap" style="flex: 1;">
+              <img src="{{ url_for('static', filename='icons/user.svg') }}" loading="lazy" alt="" width="24" height="24" />
+              <input class="comment-input w-input" maxlength="256" name="social_label_${fieldId}" placeholder="Platform Name (e.g., LinkedIn, Instagram)" type="text" value="${label}" required />
+            </div>
+            <div class="general-input-wrap" style="flex: 1;">
+              <img src="{{ url_for('static', filename='icons/user.svg') }}" loading="lazy" alt="" width="24" height="24" />
+              <input class="comment-input w-input" maxlength="256" name="social_icon_${fieldId}" placeholder="Icon Name (e.g., linkedin, instagram)" type="text" value="${icon}" required />
+            </div>
+            <div class="general-input-wrap" style="flex: 1;">
+              <img src="{{ url_for('static', filename='icons/user.svg') }}" loading="lazy" alt="" width="24" height="24" />
+              <img src="{{ url_for('static', filename='icons/link.svg') }}" loading="lazy" alt="" width="24" height="24" />
+              <input class="comment-input w-input" maxlength="256" name="social_url_${fieldId}" placeholder="Profile URL" type="url" value="${url}" required />
+            </div>
+            <button type="button" class="button" onclick="removeSocialMediaField(${fieldId})" style="background: #ff4444; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;">
+              <img src="{{ url_for('static', filename='icons/bin.svg') }}" alt="" width="16" height="16" />
+            </button>
+          </div>
+        </div>
+      `;
+      
+      socialMediaContainer.insertAdjacentHTML('beforeend', fieldHtml);
+      socialPlatformCount++;
+      updateSocialPlatformCount();
+    }
+    
+    function removeSocialMediaField(fieldId) {
+      const field = document.querySelector(`[data-field-id="${fieldId}"]`);
+      if (field) {
+        field.remove();
+        updateSocialPlatformCount();
+      }
+    }
+    
+    function updateSocialPlatformCount() {
+      // Update hidden input with current count
+      let hiddenInput = document.querySelector('input[name="social_platform_count"]');
+      if (!hiddenInput) {
+        hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'social_platform_count';
+        document.getElementById('edit-user-form').appendChild(hiddenInput);
+      }
+      hiddenInput.value = socialPlatformCount;
+    }
+    
+    // Initialize count
+    updateSocialPlatformCount();
   });
 </script>
 {% endblock %}

@@ -12,8 +12,36 @@ user_blueprint = Blueprint('user', __name__)
 def profile():
     """View the current user's profile"""
     
-    # Get user from session only, bypassing data_store completely
+        # Get user from session only, bypassing data_store completely
     user = get_current_user()
+    
+    # Debug: Print user data to see what we're getting
+    print(f"DEBUG PROFILE: User data keys: {list(user.keys()) if user else 'None'}")
+    print(f"DEBUG PROFILE: Full user data: {user}")
+    
+    if user:
+        # Handle social_media_links field
+        social_links = user.get('social_media_links', [])
+        print(f"DEBUG PROFILE: social_media_links raw: {social_links}")
+        print(f"DEBUG PROFILE: social_media_links type: {type(social_links)}")
+        
+        # Handle case where social_media_links might be a JSON string
+        if isinstance(social_links, str) and social_links.strip():
+            try:
+                import json
+                user['social_media_links'] = json.loads(social_links)
+                print(f"DEBUG PROFILE: Parsed JSON string to: {user['social_media_links']}")
+            except json.JSONDecodeError as e:
+                print(f"DEBUG PROFILE: Failed to parse JSON: {e}")
+                user['social_media_links'] = []
+        elif not social_links:
+            user['social_media_links'] = []
+        
+        # Handle bio field
+        bio = user.get('bio', '')
+        print(f"DEBUG PROFILE: bio raw: '{bio}'")
+        if not bio:
+            user['bio'] = ""
     
     if not user:
         flash('User not found', 'error')
@@ -116,6 +144,34 @@ def author(author_id):
             return render_template('404.html', current_user=get_current_user()), 404
             
         author = author_response.json()
+        
+        # Debug: Print author data to see what we're getting
+        print(f"DEBUG AUTHOR: Author data keys: {list(author.keys()) if author else 'None'}")
+        print(f"DEBUG AUTHOR: Full author data: {author}")
+        
+        if author:
+            # Handle social_media_links field
+            social_links = author.get('social_media_links', [])
+            print(f"DEBUG AUTHOR: social_media_links raw: {social_links}")
+            print(f"DEBUG AUTHOR: social_media_links type: {type(social_links)}")
+            
+            # Handle case where social_media_links might be a JSON string
+            if isinstance(social_links, str) and social_links.strip():
+                try:
+                    import json
+                    author['social_media_links'] = json.loads(social_links)
+                    print(f"DEBUG AUTHOR: Parsed JSON string to: {author['social_media_links']}")
+                except json.JSONDecodeError as e:
+                    print(f"DEBUG AUTHOR: Failed to parse JSON: {e}")
+                    author['social_media_links'] = []
+            elif not social_links:
+                author['social_media_links'] = []
+            
+            # Handle bio field
+            bio = author.get('bio', '')
+            print(f"DEBUG AUTHOR: bio raw: '{bio}'")
+            if not bio:
+                author['bio'] = ""
         
         # Make second API call to get author's published articles
         articles_response = requests.get(
@@ -255,6 +311,39 @@ def update_settings():
         date_of_birth = request.form.get('date_of_birth')
         if date_of_birth:
             update_data['date_of_birth'] = date_of_birth
+        
+        # Handle social media links
+        social_media_links = []
+        platform_count = int(request.form.get('social_platform_count', 0))
+        
+        print(f"DEBUG: social_platform_count = {platform_count}")
+        
+        for i in range(platform_count):
+            label = request.form.get(f'social_label_{i}')
+            icon = request.form.get(f'social_icon_{i}')
+            url = request.form.get(f'social_url_{i}')
+            
+            print(f"DEBUG: social_label_{i} = {label}")
+            print(f"DEBUG: social_icon_{i} = {icon}")
+            print(f"DEBUG: social_url_{i} = {url}")
+            
+            if label and icon and url:
+                social_media_links.append({
+                    "label": label,
+                    "icon": icon,
+                    "url": url
+                })
+        
+        print(f"DEBUG: Final social_media_links = {social_media_links}")
+        
+        if social_media_links:
+            import json
+            json_data = json.dumps(social_media_links)
+            update_data['social_media_links'] = json_data
+            print(f"DEBUG: JSON string sent to API = {json_data}")
+        else:
+            # Explicitly set empty array if no social media links
+            update_data['social_media_links'] = "[]"
         
         # Prepare files dict only if profile picture is uploaded
         files = {}
