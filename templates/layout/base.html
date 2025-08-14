@@ -26,6 +26,11 @@
       rel="stylesheet"
       type="text/css"
     />
+    <link
+      href="{{ url_for('static', filename='css/behavior-tracking.css') }}"
+      rel="stylesheet"
+      type="text/css"
+    />
     <!-- Font Preloads -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -95,6 +100,15 @@
     <!-- Page-specific scripts go here -->
     {% endblock %}
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <!-- Behavior Tracking Scripts -->
+    <script src="{{ url_for('static', filename='js/privacy-consent.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/behavior-tracking.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/article-tracking.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/search-tracking.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/user-preferences.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/behavior-dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/behavior-testing.js') }}"></script>
     <script>
       // Handle flash message close buttons
       document.addEventListener("DOMContentLoaded", function () {
